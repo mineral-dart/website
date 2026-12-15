@@ -1,0 +1,59 @@
+---
+title: Production
+description: "Configure and run a Mineral bot in production: DART_ENV, .env.production, log level, compiled executable and clean shutdown."
+icon: server
+order: 1
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/infrastructure/internals/environment/app_env.dart, packages/core/lib/src/domains/client/client_builder.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/domains/common/kernel.dart, packages/core/lib/src/infrastructure/services/logger/logger.dart, packages/core/lib/src/api/common/commands/builder/command_definition_builder.dart; env_guard package 1.3.3 (lib/src/env.dart) */}
+
+# Production
+
+## Configure the environment
+
+Create a `.env.production` file next to your development `.env`. It holds the same keys, with production values:
+
+<Snippet file="docs_en/deploiement/production.env" lang="ini" label=".env.production" />
+
+- **`TOKEN`**: use a separate bot from your development one, so test commands and production commands do not mix.
+- **`LOG_LEVEL`**: `WARN` only shows warnings and errors. `INFO` also shows informational messages. See [Logger](/en/tooling/logger).
+
+With `DART_ENV=production`, Mineral reads `.env.production` instead of `.env`, and writes its logs without colors.
+
+`DART_ENV` must come from the process environment: a `DART_ENV=production` line in a file does not select `.env.production`. See [One file per environment](/en/tooling/environment#one-file-per-environment).
+
+If your platform provides the environment variables, for example a container or a managed service, you can do without a file: set every required variable in the process. See [Docker image](/en/deployment/docker-image#run-the-container).
+
+## Run the bot
+
+`dart run` is enough:
+
+<Snippet file="docs_en/deploiement/run_jit.sh" lang="sh" />
+
+You can also compile the bot to a native executable. The production machine then does not need the Dart SDK. By default, `dart compile exe` builds an executable for the system you compile on:
+
+<Snippet file="docs_en/deploiement/compile.sh" lang="sh" />
+
+<Snippet file="docs_en/deploiement/run_exe.sh" lang="sh" />
+
+:::callout{variant="warning"}
+With a compiled executable, pass `DART_ENV` as a process variable. A value passed at compile time with `--define=DART_ENV=production` is ignored: the bot starts in `development` (see [#550](https://github.com/mineral-dart/mineral/issues/550)).
+:::
+
+Start the bot from the folder that contains `.env.production`. Mineral looks for `.env` files in the current directory, not next to the executable. The same goes for [command files](/en/guides/commands/file-definitions): paths passed to `File` are relative to the current directory. Copy them along with the bot.
+
+Do not use [`hmr`](/en/tooling/hot-reload) in production: it is a development tool.
+
+## Shut down cleanly
+
+Mineral does not listen to process signals. A service manager or a container stops the bot with `SIGTERM`, and Ctrl+C sends `SIGINT`. Listen to both and call `client.dispose()`:
+
+<Snippet file="lib/docs_en/deploiement/shutdown.dart" region="shutdown" before="minimal" beforeFile="lib/docs_en/concepts/client.dart" />
+
+`dispose()` closes the gateway connections, then calls `dispose()` on each provider. See [Providers](/en/guides/concepts/providers#when-dispose-is-called).
+
+:::callout{variant="info"}
+On Windows, Dart cannot listen to `SIGTERM`. On that system, only listen to `SIGINT`.
+:::

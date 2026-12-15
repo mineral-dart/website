@@ -1,0 +1,81 @@
+---
+title: Docker image
+description: Build a Docker image for a Mineral bot, run it with its environment variables and stop it cleanly.
+icon: container
+order: 2
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/infrastructure/internals/environment/app_env.dart, packages/core/lib/src/domains/client/client.dart; env_guard package 1.3.3 (lib/src/env.dart, lib/src/loader.dart); official dart image on Docker Hub (https://hub.docker.com/_/dart, /runtime/ folder); docker stop (https://docs.docker.com/reference/cli/docker/container/stop/); docker run --env-file (https://docs.docker.com/reference/cli/docker/container/run/) */}
+
+# Docker image
+
+The image is built in two stages. The first compiles the bot with the Dart SDK. The second keeps only the executable and the system files it needs. The final image contains neither the SDK nor the source code, and is about 12 MB.
+
+## The bot
+
+The example reuses the bot from the [quickstart](/en/discover/quickstart), with the [clean shutdown](/en/deployment/production#shut-down-cleanly):
+
+<Snippet file="lib/docs_en/deploiement/docker_bot.dart" before="quickstart" beforeFile="lib/docs_en/introduction/quickstart.dart" label="bin/my_bot.dart" />
+
+Without these two `watch()` lines, `docker stop` cannot stop the bot cleanly. See [Stop the container](#stop-the-container).
+
+## The Dockerfile
+
+Put these two files at the project root, next to `pubspec.yaml`:
+
+<Snippet file="docs_en/deploiement/docker/Dockerfile" lang="dockerfile" label="Dockerfile" />
+
+<Snippet file="docs_en/deploiement/docker/.dockerignore" lang="text" label=".dockerignore" />
+
+- **`FROM dart:3.14.3`**: pin an exact version, not `latest`, so two builds give the same result. Any version compatible with the `sdk` constraint in your `pubspec.yaml` works.
+- **`COPY pubspec.* ./`** then **`dart pub get`**: Docker caches this step as long as `pubspec.yaml` and `pubspec.lock` do not change. Editing the code does not download the dependencies again.
+- **`FROM scratch`**: the final image starts from an empty image. The `/runtime/` folder of the `dart` image holds the system libraries and TLS certificates the executable needs to reach Discord.
+- **`WORKDIR /app`**: the bot's working directory. Mineral looks for `.env` files there, and relative paths start from it.
+- **`ENV DART_ENV=production`**: `DART_ENV` must be a process variable. `ENV` sets it for every container started from the image.
+- **`USER 10001:10001`**: the bot does not run as root. Mineral writes no files, and a numeric ID is enough: the user does not need to exist in the image.
+- **`CMD ["/app/my_bot"]`**: the exec form starts the executable without a shell, and `SIGTERM` reaches the bot directly. The shell form `CMD /app/my_bot` goes through `/bin/sh`, which does not exist in this image.
+
+The `.dockerignore` file keeps `.env` files out of the image. The token must not end up in an image layer: it arrives when the container starts.
+
+If your bot loads [command files](/en/guides/commands/file-definitions), copy them next to the executable, for example with `COPY --from=build /app/commands/ /app/commands/`. Their paths are relative to `/app`.
+
+## Build the image
+
+From the project root:
+
+<Snippet file="docs_en/deploiement/docker/build.sh" lang="sh" />
+
+## Run the container
+
+The image contains no `.env` file. Pass the variables to the container with `--env-file`. The `.env.production` file described in [Production](/en/deployment/production#configure-the-environment) works as is:
+
+<Snippet file="docs_en/deploiement/docker/run.sh" lang="sh" />
+
+You can also pass each variable with `-e`, for example `-e LOG_LEVEL=INFO`. Do not wrap values in quotes in the file: `--env-file` keeps them as they are.
+
+The bot opens no port: `-p` is not needed. To have Docker restart the bot when it exits on an error, replace `--rm` with `--restart unless-stopped`.
+
+:::callout{variant="info"}
+The image has no shell: `docker exec -it my-bot sh` fails. Read the bot's output with `docker logs my-bot`.
+:::
+
+## Stop the container
+
+<Snippet file="docs_en/deploiement/docker/stop.sh" lang="sh" />
+
+`docker stop` sends `SIGTERM` to the bot. The bot calls `client.dispose()` and exits right away, with exit code 0.
+
+If the bot does not listen to `SIGTERM`, the signal is ignored: the bot is process 1 in the container, and that process does not stop on a signal it does not listen to. Docker then waits 10 seconds and kills the bot with `SIGKILL` (exit code 137).
+
+## Deploy the image
+
+::::card-group{cols=2}
+:::card{label="Docker Swarm" icon="lucide:boxes" href="/en/deployment/docker-swarm"}
+A stack with one replica and the token in a Docker secret.
+:::
+:::card{label="Kubernetes" icon="lucide:ship-wheel" href="/en/deployment/kubernetes"}
+Manifests or a Helm chart, with the `Recreate` strategy.
+:::
+::::
