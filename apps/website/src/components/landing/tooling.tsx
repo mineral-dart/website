@@ -140,7 +140,7 @@ function EnvPanel({ code }: { code: ReactNode }) {
                 <span>{ENV_FILES[key].file}</span>
                 <em className={`text-ok not-italic ${on ? 'opacity-100' : 'opacity-0'}`}>{t('tooling.env.loaded')}</em>
               </div>
-              <pre className="m-0 overflow-x-auto px-3 py-2.5 font-mono text-xs leading-[1.7]">{ENV_FILES[key].body}</pre>
+              <pre className="m-0 overflow-x-auto px-3 py-2.5 font-mono text-[13px] leading-[1.7]">{ENV_FILES[key].body}</pre>
             </div>
           )
         })}

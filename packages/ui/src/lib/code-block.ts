@@ -7,5 +7,5 @@
 export const codeBlockClasses = {
   frame: 'overflow-hidden border border-border bg-card',
   header: 'border-b border-border bg-card px-3 py-1.5 font-mono text-xs text-muted-foreground',
-  body: 'overflow-x-auto text-[14px] leading-relaxed [&_pre]:m-0 [&_pre]:min-w-fit [&_pre]:bg-[#F6F8FA]! [&_pre]:font-mono [&_pre]:text-(--shiki-light) dark:[&_pre]:bg-[#303446]! dark:[&_pre]:text-(--shiki-dark) [&_span]:text-(--shiki-light) dark:[&_span]:text-(--shiki-dark)',
+  body: 'overflow-x-auto text-[13px] leading-relaxed [&_pre]:m-0 [&_pre]:min-w-fit [&_pre]:bg-[#F6F8FA]! [&_pre]:font-mono [&_pre]:text-(--shiki-light) dark:[&_pre]:bg-[#303446]! dark:[&_pre]:text-(--shiki-dark) [&_span]:text-(--shiki-light) dark:[&_span]:text-(--shiki-dark)',
 } as const
