@@ -11,6 +11,10 @@ dependencies:
     path: ../../../core/packages/core
   mineral_cache:
     path: ../../../core/packages/cache
+  # Docs "Tests" page: mineral_test is not on pub.dev yet.
+  mineral_test:
+    path: ../../../core/packages/test
+  test: ^1.28.0
 
 dev_dependencies:
   lints: ^6.0.0

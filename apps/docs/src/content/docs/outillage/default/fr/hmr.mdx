@@ -1,0 +1,54 @@
+---
+title: Rechargement à chaud
+description: Lancer le bot avec hmr pour recharger le code à chaque sauvegarde.
+icon: refresh-cw
+order: 1
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/CHANGELOG.md (5.0.0, migration HMR), packages/core/pubspec.yaml, packages/core/example/main.dart, packages/core/lib/src/infrastructure/services/logger/logger.dart; paquet externe hmr 2.1.0 (https://pub.dev/packages/hmr) */}
+
+# Rechargement à chaud
+
+Mineral ne recharge pas le code lui-même. Il s'appuie sur [`hmr`](https://pub.dev/packages/hmr), un paquet Dart qui lance votre programme et le recharge quand un fichier change. Le bot tourne dans un seul processus : le rechargement garde la connexion à la gateway Discord et l'état en mémoire.
+
+## Installer hmr
+
+Ajoutez `hmr` aux dépendances de développement de votre projet :
+
+<Snippet file="docs/outillage/hmr_install.sh" lang="sh" />
+
+## Lancer le bot
+
+Depuis la racine du projet :
+
+<Snippet file="docs/outillage/hmr_run.sh" lang="sh" />
+
+`hmr` surveille les fichiers `.dart` du projet. À chaque sauvegarde, il recharge le code du bot.
+
+## Choisir le point d'entrée
+
+Par défaut, `hmr` lance `bin/<nom du paquet>.dart`. Dans un projet créé par `dart create mon_bot`, c'est `bin/mon_bot.dart` : aucune configuration n'est nécessaire.
+
+Si votre `main` est ailleurs, indiquez-le dans `pubspec.yaml`, sous la clé `hmr` :
+
+<Snippet file="docs/outillage/hmr_pubspec.yaml" lang="yaml" title="pubspec.yaml" />
+
+Les exemples du dépôt Mineral utilisent cette configuration.
+
+## Ce qui s'affiche
+
+Au démarrage, `hmr` affiche sa version, le temps de démarrage et le point d'entrée. Chaque rechargement ajoute une ligne `[hmr]`. Ici, `bin/main.dart` a été modifié deux fois de suite :
+
+<Snippet file="docs/outillage/hmr_output.txt" lang="text" />
+
+Une modification du point d'entrée relance `main` (`hot restart`). Le compteur `(x2)` indique combien de fois de suite le même fichier a déclenché un rechargement.
+
+Les logs de Mineral restent en couleur sous `hmr`, sauf avec `DART_ENV=production`. Voir [Logger](/fr/outillage/logger).
+
+:::callout{variant="info"}
+`hmr` est un outil de développement. En production, lancez le bot directement : voir [Production](/fr/deploiement/production).
+:::
+
+Les autres options de `hmr` (fichiers surveillés, délai, sortie JSON, raccourcis clavier) sont décrites sur la [page du paquet](https://pub.dev/packages/hmr).

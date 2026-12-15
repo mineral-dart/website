@@ -1,0 +1,62 @@
+---
+title: Placeholders
+description: Remplacer des marqueurs dans les fichiers de commandes par des valeurs fixes ou des variables d'environnement.
+icon: braces
+order: 4
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/domains/services/placeholder/placeholder.dart, packages/core/lib/src/infrastructure/services/placeholder/placeholder.dart, packages/core/lib/src/infrastructure/services/placeholder/env_placeholder.dart, packages/core/lib/src/domains/common/utils/redact.dart, packages/core/lib/src/api/common/commands/builder/command_definition_builder.dart, packages/core/lib/services.dart */}
+
+# Placeholders
+
+Un placeholder remplace des marqueurs comme `{{ bot.name }}` par des valeurs. Mineral l'applique au contenu d'un [fichier de commandes](/fr/guides/commandes/definitions-fichier), avant de le lire : `using` accepte un paramètre `placeholder`.
+
+`Placeholder` et `EnvPlaceholder` sont exportés par `package:mineral/services.dart`.
+
+## Placeholder
+
+`Placeholder` prend des valeurs fixes. Avec un `identifier`, chaque clé est préfixée : la clé `name` devient `bot.name`. `addEntry` ajoute une valeur :
+
+<Snippet file="lib/docs/outillage/placeholders.dart" region="placeholder" />
+
+Les espaces dans les accolades sont facultatifs : `{{ bot.name }}` et `{{bot.name}}` donnent le même résultat. Un marqueur sans valeur correspondante n'est pas remplacé.
+
+Les valeurs doivent être des `String` ou des `int`. Une autre valeur, par exemple un `bool`, lève une exception quand le placeholder est appliqué.
+
+## EnvPlaceholder
+
+`EnvPlaceholder` donne accès aux variables d'environnement, sous l'identifiant `env`. Il n'expose que les variables listées dans `keys` : sans `keys`, il n'expose rien.
+
+Il lit les variables du processus et celles que vous avez déclarées avec `env.defineOf` (voir [Environnement](/fr/outillage/environnement#déclarer-vos-propres-variables)). Une variable écrite dans `.env` sans être déclarée n'est pas visible. Créez-le après `build()` : avant, l'environnement n'est pas encore chargé et `EnvPlaceholder` est vide.
+
+Utilisé seul, `EnvPlaceholder` reconnaît deux écritures :
+
+- `{{ env.GUILD_NAME }}`, avec exactement une espace de chaque côté ;
+- `{env.GUILD_NAME}`.
+
+`{{env.GUILD_NAME}}`, sans espaces, est remplacé à moitié : il reste des accolades autour de la valeur, par exemple `{Mineral HQ}`.
+
+### Ce qui n'est jamais exposé
+
+Les valeurs d'un `EnvPlaceholder` peuvent finir dans les métadonnées des commandes, visibles sur Discord. Deux protections s'appliquent :
+
+- `TOKEN` est toujours exclu, même s'il figure dans `keys`.
+- Les clés qui ressemblent à un secret sont remplacées par `***`. Par exemple `PASSWORD`, `SECRET`, `API_KEY`, `CLIENT_SECRET`, `WEBHOOK_URL`, et toute clé qui se termine par `_TOKEN`, `_SECRET` ou `_KEY`.
+
+:::callout{variant="warning"}
+N'appliquez jamais un placeholder à un texte venant de Discord, comme une option de commande ou le contenu d'un message. Le remplacement ne filtre pas le texte : un utilisateur pourrait y glisser `{env.GUILD_NAME}` et lire la valeur.
+:::
+
+## Combiner les deux
+
+`using` accepte un seul placeholder. Pour utiliser des valeurs fixes et des variables d'environnement dans le même fichier, fusionnez l'`EnvPlaceholder` dans un `Placeholder` avec `merge` :
+
+<Snippet file="docs/outillage/placeholders.json" lang="json" title="commands/status.json" />
+
+<Snippet file="lib/docs/outillage/placeholders.dart" region="merge" />
+
+Après `merge`, c'est le `Placeholder` qui applique les valeurs : les espaces deviennent facultatifs pour `{{ env.GUILD_NAME }}` aussi. En revanche, `{env.GUILD_NAME}` à une seule accolade n'est plus reconnu. La règle des types s'applique aussi : une variable listée dans `keys` et déclarée avec `env.boolean()` est un `bool`, et fait échouer le `Placeholder`.
+
+Pour la liste complète des membres, voir [`Placeholder`](https://pub.dev/documentation/mineral/latest/mineral/Placeholder-class.html) et [`EnvPlaceholder`](https://pub.dev/documentation/mineral/latest/mineral/EnvPlaceholder-class.html) sur pub.dev.

@@ -1,8 +1,23 @@
 ---
 title: Déploiement
-description: Déployer un bot Mineral.
+description: Faire tourner un bot Mineral en dehors de votre machine de développement.
 icon: rocket
-order: 1
+order: 0
 ---
 
-Cette page est en cours de rédaction.
+{/* source: packages/core/lib/src/infrastructure/internals/environment/app_env.dart, packages/core/lib/src/infrastructure/services/logger/logger.dart, packages/core/lib/src/domains/client/client.dart */}
+
+# Déploiement
+
+Un bot Mineral est un programme Dart. Il tourne partout où Dart tourne : un serveur, une machine virtuelle, un conteneur. Il n'a pas besoin de port ouvert : c'est lui qui se connecte à Discord.
+
+En production, trois choses changent par rapport au développement : la configuration, la façon de lancer le bot et son arrêt.
+
+::::card-group{cols=2}
+:::card{label="Production" icon="lucide:server" href="/fr/deploiement/production"}
+`DART_ENV=production`, fichier `.env.production`, exécutable compilé et arrêt propre.
+:::
+:::card{label="Environnement" icon="lucide:file-key" href="/fr/outillage/environnement"}
+Toutes les variables lues par Mineral.
+:::
+::::
