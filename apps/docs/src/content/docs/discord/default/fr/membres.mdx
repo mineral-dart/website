@@ -7,7 +7,7 @@ order: 3
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/api/guild/member.dart, packages/core/lib/src/api/guild/managers/member_manager.dart, packages/core/lib/src/api/guild/builders/member_builder.dart, packages/core/lib/src/api/private/user.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/member_part.dart, packages/core/lib/src/infrastructure/internals/wss/websocket_orchestrator.dart, packages/core/lib/src/api/common/intent.dart, packages/core/example/welcome/ */}
+{/* source: packages/core/lib/src/api/guild/member.dart, packages/core/lib/src/api/guild/managers/member_manager.dart, packages/core/lib/src/api/guild/builders/member_builder.dart, packages/core/lib/src/api/private/user.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/member_part.dart, packages/core/lib/src/infrastructure/internals/wss/websocket_orchestrator.dart, packages/core/lib/src/api/common/intent.dart, packages/core/example/welcome/, https://docs.discord.com/developers/resources/guild */}
 
 # Membres
 
@@ -33,10 +33,10 @@ Dans Mineral 5.1.0, `guild.members.fetch()` appelle l'API sans paramètre `limit
 
 <Snippet file="lib/docs/discord/membres.dart" region="nickname" />
 
-Le bot a besoin de la permission Gérer les pseudos, et son rôle doit être au-dessus de celui du membre.
+Le bot a besoin de la permission `Permission.managerUsernames` (le bit `MANAGE_NICKNAMES` de Discord), et son rôle doit être au-dessus de celui du membre.
 
 :::callout{variant="warning"}
-Dans Mineral 5.1.0, `member.edit(MemberBuilder(...))` envoie le pseudo actuel du membre, pas celui du builder. Utilisez `setNickname` pour le pseudo et les méthodes de [la voix](/fr/discord/voix#agir-sur-un-membre-en-vocal) pour couper le micro ou le son. N'utilisez pas `setUsername` : Discord ne permet pas à un bot de changer le nom d'utilisateur d'un membre.
+Dans Mineral 5.1.0, `member.edit(MemberBuilder(...))` envoie le pseudo actuel du membre, pas celui du builder. Il envoie aussi `mute` et `deaf`, que Discord refuse pour un membre qui n'est pas dans un salon vocal. Utilisez `setNickname` pour le pseudo et les méthodes de [la voix](/fr/discord/voix#agir-sur-un-membre-en-vocal) pour couper le micro ou le son. N'utilisez pas `setUsername` : Discord ne permet pas à un bot de changer le nom d'utilisateur d'un membre.
 :::
 
 ## Rôles et sanctions

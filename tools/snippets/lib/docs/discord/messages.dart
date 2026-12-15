@@ -72,7 +72,9 @@ void listenMessages(Client client) {
 
 Future<void> actions(GuildMessage received) async {
   // #region actions
-  await received.edit(MessageBuilder.text('Message modifié'));
+  final answer = await received.reply(MessageBuilder.text('Je regarde…'));
+  await answer.edit(MessageBuilder.text('C\'est corrigé.'));
+
   await received.reactions.add(PartialEmoji.fromUnicode('👍'));
   await received.forward(Snowflake.parse('1091121140090535958'));
 

@@ -18,8 +18,10 @@ Future<void> timeout(Member member) async {
     reason: 'Langage inapproprié',
   );
 
-  if (member.timeout.isTimeout) {
-    print('Exclu jusqu\'au ${member.timeout.duration}');
+  final guild = await member.resolveServer();
+  final updated = await guild.members.get(member.id.value, force: true);
+  if (updated != null && updated.timeout.isTimeout) {
+    print('Exclu jusqu\'au ${updated.timeout.duration}');
   }
 
   await member.unExclude(reason: 'Exclusion levée');
@@ -64,6 +66,15 @@ final class AutoModAlert extends GuildRuleExecutionEvent {
         '(mot-clé : ${execution.matchedKeyword})',
       ),
     );
+  }
+}
+// #endregion
+
+// #region audit_class
+final class AuditLogger extends GuildAuditLogEvent {
+  @override
+  Future<void> handle(audit) async {
+    print('Journal d\'audit : ${audit.type} par ${audit.userId}');
   }
 }
 // #endregion

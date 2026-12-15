@@ -7,7 +7,7 @@ order: 2
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/api/guild/guild.dart, packages/core/lib/src/api/guild/guild_settings.dart, packages/core/lib/src/api/guild/managers/channel_manager.dart, packages/core/lib/src/api/guild/managers/scheduled_event_manager.dart, packages/core/lib/src/api/guild/guild_scheduled_event.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/guild_scheduled_event_part.dart, packages/core/example/scheduled_events/ */}
+{/* source: packages/core/lib/src/api/guild/guild.dart, packages/core/lib/src/api/guild/guild_settings.dart, packages/core/lib/src/api/guild/managers/channel_manager.dart, packages/core/lib/src/api/guild/managers/scheduled_event_manager.dart, packages/core/lib/src/api/guild/guild_scheduled_event.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/guild_scheduled_event_part.dart, packages/core/example/scheduled_events/, https://docs.discord.com/developers/resources/guild-scheduled-event */}
 
 # Serveurs
 
@@ -37,7 +37,7 @@ Les méthodes `set…` modifient un champ à la fois. Elles acceptent toutes un 
 
 <Snippet file="lib/docs/discord/guildes.dart" region="update" />
 
-Le bot a besoin de la permission Gérer le serveur. `setSystemChannel`, `setRulesChannel`, `setAfkChannel` et `setPublicUpdatesChannel` sont sur `guild.channels`.
+Le bot a besoin de la permission `Permission.manageGuilds`. `setSystemChannel`, `setRulesChannel`, `setAfkChannel` et `setPublicUpdatesChannel` sont sur `guild.channels`.
 
 ## Salons spéciaux
 

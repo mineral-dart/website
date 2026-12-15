@@ -7,7 +7,7 @@ order: 1
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/api/common/components/builder/message_builder.dart, packages/core/lib/src/api/common/components/container.dart, packages/core/lib/src/api/common/components/section.dart, packages/core/lib/src/api/common/components/message_thumbnail.dart, packages/core/lib/src/api/common/components/media_item.dart, packages/core/lib/src/api/common/components/attached_file.dart, packages/core/lib/src/api/common/components/separator.dart, packages/core/lib/src/api/common/message.dart, packages/core/lib/src/api/common/managers/message_manager.dart, packages/core/lib/src/api/common/managers/reaction_manager.dart, packages/core/lib/src/api/common/channel_methods.dart, packages/core/lib/src/api/guild/channels/guild_text_channel.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/message_part.dart, packages/core/lib/src/api/common/intent.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart */}
+{/* source: packages/core/lib/src/api/common/components/builder/message_builder.dart, packages/core/lib/src/api/common/components/container.dart, packages/core/lib/src/api/common/components/section.dart, packages/core/lib/src/api/common/components/message_thumbnail.dart, packages/core/lib/src/api/common/components/media_item.dart, packages/core/lib/src/api/common/components/attached_file.dart, packages/core/lib/src/api/common/components/separator.dart, packages/core/lib/src/api/common/message.dart, packages/core/lib/src/api/common/managers/message_manager.dart, packages/core/lib/src/api/common/managers/reaction_manager.dart, packages/core/lib/src/api/common/channel_methods.dart, packages/core/lib/src/api/guild/channels/guild_text_channel.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/message_part.dart, packages/core/lib/src/api/common/intent.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, https://docs.discord.com/developers/resources/message, https://docs.discord.com/developers/components/reference */}
 
 # Messages
 
@@ -63,7 +63,7 @@ L'event demande aussi l'intent `Intent.guildMessages`.
 
 ## Agir sur un message
 
-Un message reçu permet de répondre (`reply`), de modifier (`edit`), de réagir (`reactions.add`) et de transférer vers un autre salon (`forward`). `edit` ne fonctionne que sur un message envoyé par le bot.
+Un message reçu permet de répondre (`reply`), de modifier (`edit`), de réagir (`reactions.add`) et de transférer vers un autre salon (`forward`). `edit` ne fonctionne que sur un message envoyé par le bot : l'exemple modifie la réponse du bot, pas le message reçu.
 
 Les events donnent un `GuildMessage`. `pin`, `unpin`, `delete`, `crosspost` et `createThread` sont déclarées sur la classe `Message` : vérifiez le type avec `is Message` pour y accéder.
 

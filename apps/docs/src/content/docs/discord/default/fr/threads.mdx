@@ -7,7 +7,7 @@ order: 6
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/api/common/message.dart, packages/core/lib/src/api/guild/managers/threads_manager.dart, packages/core/lib/src/api/guild/threads/thread_channel.dart, packages/core/lib/src/api/guild/threads/thread_result.dart, packages/core/lib/src/api/guild/channels/public_thread_channel.dart, packages/core/lib/src/api/common/builder/channel_builder.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/thread_part.dart, packages/core/lib/src/infrastructure/services/http/response.dart, packages/core/lib/src/infrastructure/internals/marshaller/serializers/channel_serializer.dart, packages/core/lib/api.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart */}
+{/* source: packages/core/lib/src/api/common/message.dart, packages/core/lib/src/api/guild/managers/threads_manager.dart, packages/core/lib/src/api/guild/threads/thread_channel.dart, packages/core/lib/src/api/guild/threads/thread_result.dart, packages/core/lib/src/api/guild/channels/public_thread_channel.dart, packages/core/lib/src/api/common/builder/channel_builder.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/thread_part.dart, packages/core/lib/src/infrastructure/services/http/response.dart, packages/core/lib/src/infrastructure/internals/marshaller/serializers/channel_serializer.dart, packages/core/lib/api.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, https://docs.discord.com/developers/resources/channel, https://docs.discord.com/developers/resources/guild, https://docs.discord.com/developers/topics/threads */}
 
 # Fils
 
@@ -25,7 +25,7 @@ Un fil (*thread*) est une conversation rattachée à un salon. Mineral crée les
 
 <Snippet file="lib/docs/discord/threads.dart" region="without_message" />
 
-Le bot a besoin de la permission Créer des fils publics.
+Le bot a besoin de la permission `Permission.createPublicThreads`.
 
 :::callout{variant="warning"}
 Dans Mineral 5.1.0, les fils privés (`ChannelType.guildPrivateThread`) et les fils d'annonce ne sont pas reconnus : Mineral les lit comme des salons inconnus. Créer un fil privé avec `createWithoutMessage` crée bien le fil sur Discord, mais l'appel lève ensuite une exception.
@@ -33,9 +33,11 @@ Dans Mineral 5.1.0, les fils privés (`ChannelType.guildPrivateThread`) et les f
 
 ## Écrire dans un fil
 
-Les méthodes de création renvoient un `ThreadChannel`, qui ne donne que `id`, `type` et `createdAt`. La classe complète, `PublicThreadChannel`, porte `send`, mais `package:mineral` ne l'exporte pas dans la 5.1.0 : votre code ne peut pas la nommer.
+Les méthodes de création renvoient un `ThreadChannel`, qui ne donne que `id`, `type` et `createdAt`. La classe réelle, `PublicThreadChannel`, n'est pas exportée par `package:mineral` dans la 5.1.0 : votre code ne peut pas la nommer. Elle hérite de `GuildChannel`, qui est exporté. Convertissez le fil en `GuildChannel`, puis envoyez avec `methods.send` :
 
-Pour répondre dans un fil, répondez aux messages qui y sont postés :
+<Snippet file="lib/docs/discord/threads.dart" region="send" />
+
+Pour répondre dans un fil existant, répondez aux messages qui y sont postés :
 
 <Snippet file="lib/docs/discord/threads.dart" region="reply_in_thread" />
 

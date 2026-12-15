@@ -7,7 +7,7 @@ order: 7
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/api/common/polls/poll_builder.dart, packages/core/lib/src/api/common/polls/poll.dart, packages/core/lib/src/api/common/polls/poll_answer.dart, packages/core/lib/src/api/common/polls/poll_answer_vote.dart, packages/core/lib/src/api/common/channel_methods.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/message_part.dart, packages/core/lib/src/infrastructure/internals/marshaller/serializers/poll_serializer.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/message_poll_vote_add_packet.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/api.dart */}
+{/* source: packages/core/lib/src/api/common/polls/poll_builder.dart, packages/core/lib/src/api/common/polls/poll.dart, packages/core/lib/src/api/common/polls/poll_answer.dart, packages/core/lib/src/api/common/polls/poll_answer_vote.dart, packages/core/lib/src/api/common/channel_methods.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/message_part.dart, packages/core/lib/src/infrastructure/internals/marshaller/serializers/poll_serializer.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/message_poll_vote_add_packet.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/api.dart, https://docs.discord.com/developers/resources/poll */}
 
 # Sondages
 
@@ -41,9 +41,9 @@ Le handler reçoit la réponse concernée et l'utilisateur qui a voté. La répo
 
 Ces events demandent l'intent `Intent.guildMessagePolls` (`Intent.directMessagePolls` en message privé).
 
-:::callout{variant="info"}
-Écrivez ces handlers sous forme de fonction. La forme en classe (`GuildPollVoteAddEvent`) demande de nommer le type `PollAnswerVote`, que `package:mineral` n'exporte pas dans la 5.1.0.
-:::
+En classe, le type de la réponse, `PollAnswerVote`, ne peut pas être nommé : `package:mineral` ne l'exporte pas dans la 5.1.0. Omettez le type du paramètre : Dart le reprend de `GuildPollVoteAddEvent`, et `answer` reste typé.
+
+<Snippet file="lib/docs/discord/sondages.dart" region="votes_class" />
 
 ## Référence complète
 

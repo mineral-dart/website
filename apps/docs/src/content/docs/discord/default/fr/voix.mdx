@@ -7,7 +7,7 @@ order: 9
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/api/guild/member.dart, packages/core/lib/src/api/guild/managers/member_voice_manager.dart, packages/core/lib/src/api/guild/voice_state.dart, packages/core/lib/src/api/guild/channels/guild_voice_channel.dart, packages/core/lib/src/infrastructure/internals/marshaller/factories/channels/guild_voice_channel_factory.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/voice_state_update_packet.dart, packages/core/lib/src/domains/events/event_bucket.dart, packages/core/lib/src/api/guild/managers/soundboard_manager.dart, packages/core/lib/src/api/guild/soundboard_sound.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/soundboard_part.dart, packages/core/lib/src/domains/services/wss/constants/op_code.dart, packages/core/example/soundboard/ */}
+{/* source: packages/core/lib/src/api/guild/member.dart, packages/core/lib/src/api/guild/managers/member_voice_manager.dart, packages/core/lib/src/api/guild/voice_state.dart, packages/core/lib/src/api/guild/channels/guild_voice_channel.dart, packages/core/lib/src/infrastructure/internals/marshaller/factories/channels/guild_voice_channel_factory.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/voice_state_update_packet.dart, packages/core/lib/src/domains/events/event_bucket.dart, packages/core/lib/src/api/guild/managers/soundboard_manager.dart, packages/core/lib/src/api/guild/soundboard_sound.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/soundboard_part.dart, packages/core/lib/src/domains/services/wss/constants/op_code.dart, packages/core/example/soundboard/, https://docs.discord.com/developers/resources/soundboard, https://docs.discord.com/developers/resources/guild */}
 
 # Voix
 
@@ -21,10 +21,10 @@ Mineral lit et modifie l'état vocal des membres : salon, micro coupé, son coup
 
 | Méthode | Effet | Permission du bot |
 | --- | --- | --- |
-| `mute`, `unMute`, `setMute`, `toggleMute` | coupe ou rétablit le micro | Rendre les membres muets |
-| `deafen`, `unDeafen`, `setDeafen`, `toggleDeafen` | coupe ou rétablit le son | Mettre en sourdine les membres |
-| `move` | déplace dans un autre salon vocal | Déplacer des membres |
-| `disconnect` | déconnecte du salon vocal | Déplacer des membres |
+| `mute`, `unMute`, `setMute`, `toggleMute` | coupe ou rétablit le micro | `Permission.muteMembers` |
+| `deafen`, `unDeafen`, `setDeafen`, `toggleDeafen` | coupe ou rétablit le son | `Permission.deafenMembers` |
+| `move` | déplace dans un autre salon vocal | `Permission.moveMembers` |
+| `disconnect` | déconnecte du salon vocal | `Permission.moveMembers` |
 
 Si le membre n'est dans aucun salon vocal, ces méthodes n'appellent pas Discord : elles écrivent un avertissement dans le logger et s'arrêtent. Testez `isOnVoiceChannel` avant.
 
@@ -69,7 +69,7 @@ Ces events comparent le nouvel état à l'état précédent, lu dans le cache. S
 
 <Snippet file="lib/docs/discord/voix.dart" region="sounds_manage" />
 
-`fetchDefault` renvoie les sons fournis par Discord. Pour ajouter un son, le bot a besoin de la permission Créer des expressions. Pour modifier ou supprimer un son ajouté par quelqu'un d'autre, il lui faut Gérer les expressions.
+`fetchDefault` renvoie les sons fournis par Discord. Pour ajouter un son, Discord demande la permission `CREATE_GUILD_EXPRESSIONS`, qui n'a pas de valeur dans l'enum `Permission` de Mineral 5.1.0. Pour modifier ou supprimer un son ajouté par quelqu'un d'autre, il faut `Permission.manageEmojisAndStickers` (le bit `MANAGE_GUILD_EXPRESSIONS` de Discord).
 
 :::callout{variant="warning"}
 `GuildVoiceChannel.sendSoundboardSound` existe, mais Discord exige que l'auteur de la requête soit connecté au salon vocal. Mineral 5.1.0 ne sait pas connecter le bot à un salon vocal : cet appel échoue.

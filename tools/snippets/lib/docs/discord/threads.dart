@@ -23,6 +23,23 @@ Future<void> withoutMessage(GuildTextChannel channel) async {
   print(thread.id);
 }
 
+Future<void> sendInThread(GuildTextChannel channel) async {
+  // #region send
+  final thread = await channel.threads.createWithoutMessage(
+    ChannelBuilder.thread(ChannelType.guildPublicThread)
+      ..setName('Idées pour la v2'),
+  );
+
+  if (thread is GuildChannel) {
+    final guildThread = thread as GuildChannel;
+    await guildThread.methods.send(
+      guildId: guildThread.guildId,
+      builder: MessageBuilder.text('Proposez vos idées ici.'),
+    );
+  }
+  // #endregion
+}
+
 // #region reply_in_thread
 void answerInThreads(Client client) {
   client.events.guild.messageCreate((message) async {

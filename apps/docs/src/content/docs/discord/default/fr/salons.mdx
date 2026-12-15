@@ -33,7 +33,7 @@ Dans Mineral 5.1.0, le champ `category` des salons (`GuildTextChannel`, `GuildVo
 
 <Snippet file="lib/docs/discord/salons.dart" region="create" />
 
-`setParentId` range le salon dans une catégorie. Le bot a besoin de la permission Gérer les salons.
+`setParentId` range le salon dans une catégorie. Le bot a besoin de la permission `Permission.manageChannels`.
 
 ## Modifier un salon
 
@@ -51,7 +51,7 @@ Pour modifier plusieurs réglages en une requête, passez un builder à `update`
 
 ## Messages privés
 
-Un `PrivateChannel` représente une conversation privée avec le bot. Il donne ses destinataires et ses messages (`messages`), mais pas de méthode `send`. Mineral 5.1.0 n'a pas de méthode publique pour ouvrir une conversation privée avec un utilisateur. Pour répondre à un message privé reçu, utilisez `message.reply` : voir [Serveur ou privé](/fr/guides/events/serveur-ou-prive).
+Un `PrivateChannel` représente une conversation privée avec le bot. Il donne ses destinataires et ses messages (`messages`), mais pas de méthode `send`. Mineral 5.1.0 n'a pas de méthode sur `User` ou `Member` pour ouvrir une conversation privée. Pour répondre à un message privé reçu, utilisez `message.reply` : voir [Serveur ou privé](/fr/guides/events/serveur-ou-prive).
 
 ## Events
 
