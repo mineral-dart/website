@@ -46,7 +46,7 @@ Un conteneur ne peut pas contenir un autre conteneur.
 Pour les boutons et menus de sélection, voir [Boutons](/fr/guides/composants/boutons) et [Menus de sélection](/fr/guides/composants/menus-selection).
 
 :::callout{variant="warning"}
-Dans Mineral 5.1.0, vous ne pouvez pas envoyer d'embed. `MessageBuilder` ne produit que des composants, et Discord refuse les embeds dans un message Components V2. Pour un rendu proche, utilisez `addContainer`. Vous pouvez lire les embeds d'un message reçu avec `message.embeds`.
+Dans la version actuelle de Mineral, vous ne pouvez pas envoyer d'embed. `MessageBuilder` ne produit que des composants, et Discord refuse les embeds dans un message Components V2. Pour un rendu proche, utilisez `addContainer`. Vous pouvez lire les embeds d'un message reçu avec `message.embeds`.
 :::
 
 ## Recevoir des messages
@@ -78,7 +78,7 @@ Les events donnent un `GuildMessage`. `pin`, `unpin`, `delete`, `crosspost` et `
 <Snippet file="lib/docs/discord/messages.dart" region="fetch" />
 
 :::callout{variant="warning"}
-Dans Mineral 5.1.0, `messages.fetch` ignore ses paramètres `around`, `before`, `after` et `limit` : ils ne sont pas transmis à Discord. Discord renvoie alors ses 50 derniers messages, sa valeur par défaut.
+Dans la version actuelle de Mineral, `messages.fetch` ignore ses paramètres `around`, `before`, `after` et `limit` : ils ne sont pas transmis à Discord. Discord renvoie alors ses 50 derniers messages, sa valeur par défaut.
 :::
 
 ## Référence complète

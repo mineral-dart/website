@@ -28,12 +28,12 @@ Un fil (*thread*) est une conversation rattachée à un salon. Mineral crée les
 Le bot a besoin de la permission `Permission.createPublicThreads`.
 
 :::callout{variant="warning"}
-Dans Mineral 5.1.0, les fils privés (`ChannelType.guildPrivateThread`) et les fils d'annonce ne sont pas reconnus : Mineral les lit comme des salons inconnus. Créer un fil privé avec `createWithoutMessage` crée bien le fil sur Discord, mais l'appel lève ensuite une exception.
+Dans la version actuelle de Mineral, les fils privés (`ChannelType.guildPrivateThread`) et les fils d'annonce ne sont pas reconnus : Mineral les lit comme des salons inconnus. Créer un fil privé avec `createWithoutMessage` crée bien le fil sur Discord, mais l'appel lève ensuite une exception.
 :::
 
 ## Écrire dans un fil
 
-Les méthodes de création renvoient un `ThreadChannel`, qui ne donne que `id`, `type` et `createdAt`. La classe réelle, `PublicThreadChannel`, n'est pas exportée par `package:mineral` dans la 5.1.0 : votre code ne peut pas la nommer. Elle hérite de `GuildChannel`, qui est exporté. Convertissez le fil en `GuildChannel`, puis envoyez avec `methods.send` :
+Les méthodes de création renvoient un `ThreadChannel`, qui ne donne que `id`, `type` et `createdAt`. La classe réelle, `PublicThreadChannel`, n'est pas exportée par `package:mineral` pour l'instant : votre code ne peut pas la nommer. Elle hérite de `GuildChannel`, qui est exporté. Convertissez le fil en `GuildChannel`, puis envoyez avec `methods.send` :
 
 <Snippet file="lib/docs/discord/threads.dart" region="send" />
 
@@ -51,10 +51,10 @@ Une commande lancée dans un fil peut aussi répondre avec `ctx.interaction.repl
 
 `threadUpdate`, `threadDelete` et les events de membres d'un fil sont dans la [liste des events](/fr/guides/events/liste).
 
-## Limites de Mineral 5.1.0
+## Limites actuelles de Mineral
 
 :::callout{variant="warning"}
-Ces méthodes échouent dans Mineral 5.1.0 :
+Ces méthodes échouent dans la version actuelle de Mineral :
 
 - `guild.threads.fetchActives()` attend une liste, alors que Discord renvoie un objet (`threads`, `members`). L'appel lève une exception.
 - `channel.threads.fetchPublicArchived()` et `fetchPrivateArchived()` appellent `/channels/{id}/archived/...` au lieu de `/channels/{id}/threads/archived/...`. Discord répond par une erreur.

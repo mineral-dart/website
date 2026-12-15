@@ -1,6 +1,6 @@
 ---
 title: Liste des events
-description: Tous les events de Mineral 5.1 - contrat de classe, méthode de client.events et arguments du handler.
+description: Tous les events de Mineral - contrat de classe, méthode de client.events et arguments du handler.
 icon: list
 order: 3
 ---
@@ -11,7 +11,7 @@ order: 3
 
 # Liste des events
 
-Cette page liste les contrats d'events de Mineral 5.1, lus dans les fichiers `contracts/*_events.dart` du core. Pour chaque event :
+Cette page liste les contrats d'events de Mineral, lus dans les fichiers `contracts/*_events.dart` du core. Pour chaque event :
 
 - **Classe** : le contrat à étendre, importé depuis `package:mineral/events.dart`. Voir [Écouter un event](/fr/guides/events/ecouter).
 - **Méthode** : la méthode à appeler sur le client, par exemple `client.events.guild.memberAdd`. `(customId)` indique que la méthode accepte le paramètre `customId`. Un tiret indique qu'aucune méthode n'existe : utilisez la classe, ou `client.events.make(Event.x, (XArgs args) {…})`, décrit dans [Écouter un event](/fr/guides/events/ecouter#avec-une-fonction).
@@ -140,7 +140,7 @@ Pour `GuildModalSubmitEvent`, `T` est le type des données de la modale, que vou
 | `PrivateUserSelectEvent` | `events.private.selectUser` (`customId`) | `PrivateSelectContext ctx, List<User> users` |
 
 :::callout{variant="warning"}
-Dans Mineral 5.1.0, `PrivateChannelDeleteEvent` existe mais n'est jamais déclenché : une classe qui l'étend ne reçoit rien.
+Dans la version actuelle de Mineral, `PrivateChannelDeleteEvent` existe mais n'est jamais déclenché : une classe qui l'étend ne reçoit rien.
 :::
 
 :::callout{variant="warning"}

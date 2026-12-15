@@ -52,7 +52,7 @@ Un logger implémente les cinq méthodes de `LoggerContract` :
 <Snippet file="lib/docs/concepts/client.dart" region="custom_logger" />
 
 :::callout{variant="warning"}
-`validateEnvironment` existe sur `ClientBuilder`, mais dans Mineral 5.1 il n'a aucun effet : les schémas passés sont stockés et jamais validés. Pour valider vos propres variables, utilisez `env.defineOf`, décrit dans [Environnement](/fr/outillage/environnement).
+`validateEnvironment` existe sur `ClientBuilder`, mais dans la version actuelle de Mineral il n'a aucun effet : les schémas passés sont stockés et jamais validés. Pour valider vos propres variables, utilisez `env.defineOf`, décrit dans [Environnement](/fr/outillage/environnement).
 :::
 
 ## Enregistrer et démarrer
