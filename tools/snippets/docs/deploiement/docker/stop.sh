@@ -1,0 +1,1 @@
+docker stop mon-bot
