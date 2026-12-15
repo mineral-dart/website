@@ -1,35 +1,26 @@
-import type { ReactNode } from 'react'
+import { Icon } from '@iconify/react'
 import { useLocale } from '../../lib/landing/use-locale'
 import { useTranslations } from '../../i18n/utils'
-import { docsPageHref, type DocsPage } from '../../lib/landing/docs-link'
 
 const REASONS = [
-  ['test', 'testing'],
-  ['cache', 'cache'],
-  ['data', 'serverOrPrivate'],
-  ['deploy', 'deployment'],
-] as const satisfies readonly (readonly [string, DocsPage])[]
+  ['openSource', 'lucide:lock-open'],
+  ['dart', 'lucide:flame'],
+  ['light', 'lucide:activity'],
+  ['modular', 'lucide:box'],
+  ['hmr', 'lucide:zap'],
+  ['api', 'lucide:feather'],
+] as const
 
-type Reason = (typeof REASONS)[number][0]
+// Border rules: 3 columns from 901px, 2 from 601px, 1 below; no double rule on the column frame.
+const cell = [
+  'flex min-w-0 flex-col gap-1.5 border-b border-border px-5 py-7 min-[901px]:px-[26px]',
+  'min-[601px]:max-[900px]:odd:border-r min-[601px]:max-[900px]:nth-last-[-n+2]:border-b-0',
+  'min-[901px]:not-nth-[3n]:border-r min-[901px]:nth-last-[-n+3]:border-b-0',
+  'max-[600px]:last:border-b-0',
+].join(' ')
 
-const cell =
-  'flex min-w-0 flex-col border-b border-border last:border-b-0 min-[901px]:odd:border-r min-[901px]:nth-[n+3]:border-b-0'
-const text = 'flex flex-col gap-2.5 px-5 py-7 min-[901px]:px-[26px]'
-const link =
-  'mt-1 w-max font-mono text-[11px] font-medium tracking-[.14em] text-muted-foreground uppercase transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
-
-interface Props {
-  docsUrl: string
-  testCode?: ReactNode
-  cacheCode?: ReactNode
-  dataCode?: ReactNode
-  deployCode?: ReactNode
-}
-
-export function WhyMineral({ docsUrl, testCode, cacheCode, dataCode, deployCode }: Props) {
-  const locale = useLocale()
-  const t = useTranslations(locale)
-  const code: Record<Reason, ReactNode> = { test: testCode, cache: cacheCode, data: dataCode, deploy: deployCode }
+export function WhyMineral() {
+  const t = useTranslations(useLocale())
 
   return (
     <>
@@ -40,28 +31,18 @@ export function WhyMineral({ docsUrl, testCode, cacheCode, dataCode, deployCode 
         <h2 className="mt-4 max-w-[15em] text-[clamp(32px,4.4vw,52px)] leading-[1.04] font-medium tracking-[-.035em]">
           {t('why.heading')}
         </h2>
-        <p className="mt-4 max-w-[36em] text-muted-foreground">{t('why.lead')}</p>
       </div>
-      <div className="grid grid-cols-1 border-b border-border min-[901px]:grid-cols-2">
-        {REASONS.map(([reason, page], index) => (
+      <div className="grid grid-cols-1 border-b border-border min-[601px]:grid-cols-2 min-[901px]:grid-cols-3">
+        {REASONS.map(([reason, icon]) => (
           <article key={reason} className={cell}>
-            <div className={text}>
-              <span className="font-mono text-[11px] tracking-[.14em] text-accent-text uppercase">
-                {String(index + 1).padStart(2, '0')}
-              </span>
-              <h3 id={`why-${reason}-title`} className="text-xl font-medium tracking-[-.01em]">
-                {t(`why.${reason}.title`)}
-              </h3>
-              <p className="text-[14.5px] text-muted-foreground">{t(`why.${reason}.body`)}</p>
-              <a
-                href={docsPageHref(docsUrl, locale, page)}
-                aria-describedby={`why-${reason}-title`}
-                className={link}
-              >
-                {t('why.link')}
-              </a>
+            <div className="flex items-center gap-2.5">
+              <Icon icon={icon} className="size-[18px] shrink-0 text-accent-text" aria-hidden="true" />
+              <h3 className="text-[17px] font-medium tracking-[-.01em]">{t(`why.${reason}.title`)}</h3>
             </div>
-            <div className="flex min-w-0 flex-1 flex-col border-t border-border">{code[reason]}</div>
+            <span className="font-mono text-[11px] tracking-[.14em] text-muted-foreground uppercase">
+              {t(`why.${reason}.sub`)}
+            </span>
+            <p className="mt-3 text-[14.5px] leading-normal text-muted-foreground">{t(`why.${reason}.body`)}</p>
           </article>
         ))}
       </div>
