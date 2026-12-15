@@ -7,7 +7,7 @@ order: 4
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/infrastructure/internals/wss/websocket_orchestrator.dart, packages/core/lib/src/infrastructure/internals/environment/app_env.dart, packages/core/lib/src/domains/client/client.dart; Kubernetes Deployments, stratégie Recreate (https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#recreate-deployment); Secrets (https://kubernetes.io/docs/concepts/configuration/secret/); securityContext (https://kubernetes.io/docs/tasks/configure-pod-container/security-context/); sondes (https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/); Helm, bonnes pratiques des charts (https://helm.sh/docs/chart_best_practices/) */}
+{/* source: packages/core/lib/src/infrastructure/internals/wss/websocket_orchestrator.dart, packages/core/lib/src/infrastructure/internals/environment/app_env.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/domains/client/client_builder.dart, packages/cache/lib/src/providers/memory/memory_provider.dart; Kubernetes Deployments, stratégie Recreate (https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#recreate-deployment); Secrets (https://kubernetes.io/docs/concepts/configuration/secret/); securityContext (https://kubernetes.io/docs/tasks/configure-pod-container/security-context/); sondes (https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/); Helm, bonnes pratiques des charts (https://helm.sh/docs/chart_best_practices/) */}
 
 # Kubernetes
 
@@ -40,7 +40,7 @@ Le token est écrit en clair dans `secret.yaml`. Ne committez pas ce fichier : p
 - **`strategy`** : `Recreate`, voir [Une seule réplique](#une-seule-réplique).
 - **`env`** : `TOKEN` vient du Secret, les autres variables sont écrites dans le manifeste. `DART_ENV` est déjà défini dans l'image.
 - **`terminationGracePeriodSeconds`** : le délai entre `SIGTERM` et `SIGKILL`. Le bot a le temps d'appeler `client.dispose()`.
-- **`resources`** : un point de départ. Le cache en mémoire grandit avec le nombre de serveurs du bot. Ajustez les valeurs d'après `kubectl top pod`.
+- **`resources`** : un point de départ. Si vous utilisez le cache en mémoire (`MemoryProvider`, voir [Cache](/fr/outillage/cache)), la mémoire grandit avec le nombre de serveurs du bot. Ajustez les valeurs d'après `kubectl top pod`.
 - **`runAsUser`** et **`runAsGroup`** : l'utilisateur de l'image. Kubernetes ne peut vérifier `runAsNonRoot` qu'avec un identifiant numérique.
 - **`readOnlyRootFilesystem`** : Mineral n'écrit aucun fichier. Si votre code écrit sur le disque, montez un volume `emptyDir` à cet endroit.
 - **`automountServiceAccountToken: false`** : le bot n'appelle pas l'API de Kubernetes.
@@ -60,6 +60,8 @@ L'ancien pod s'arrête, puis le nouveau démarre. Si vos manifestes sont version
 ## Chart Helm
 
 Ce chart minimal produit le même Deployment. `replicas` et `strategy` sont écrits dans le template, pas dans `values.yaml` : aucune valeur ne peut lancer un deuxième bot.
+
+Le chart remplace les manifestes de la section précédente : utilisez l'un ou l'autre. Si vous avez déjà appliqué `deployment.yaml`, supprimez ce Deployment avant `helm install` avec `kubectl delete deployment mon-bot`. Helm refuse d'installer un objet qui existe déjà sans avoir été créé par lui.
 
 <Snippet file="docs/deploiement/helm/mon-bot/Chart.yaml" lang="yaml" label="mon-bot/Chart.yaml" />
 
@@ -84,4 +86,4 @@ Pour une nouvelle version :
 
 <Snippet file="docs/deploiement/helm/upgrade.sh" lang="sh" />
 
-`--reuse-values` garde les valeurs passées à l'installation, dont `existingSecret`.
+Répétez les valeurs passées à l'installation, dont `existingSecret`. Évitez `--reuse-values` : Helm reprend alors les valeurs de la release précédente et ignore une clé ajoutée depuis dans `values.yaml`.

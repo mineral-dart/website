@@ -11,7 +11,7 @@ import Snippet from '@/components/snippet.astro'
 
 # Docker Swarm
 
-Cette page déploie l'image construite dans [Image Docker](/fr/deploiement/image-docker) sur un cluster Swarm. Poussez l'image dans un registre que tous les nœuds du cluster peuvent lire.
+Cette page déploie l'image construite dans [Image Docker](/fr/deploiement/image-docker) sur un cluster Swarm. Poussez l'image dans un registre que tous les nœuds du cluster peuvent lire. Avec un registre privé, connectez-vous avec `docker login` sur le nœud manager : `--with-registry-auth`, dans les commandes plus bas, transmet ces identifiants aux autres nœuds.
 
 Si Swarm n'est pas encore activé, lancez cette commande sur la machine qui sera le nœud manager :
 
@@ -34,7 +34,7 @@ Le bot lit ce fichier et passe le token à `setToken` :
 Avec `setToken`, la variable `TOKEN` devient facultative.
 
 :::callout{variant="warning"}
-Ce comportement vient de la correction de [#520](https://github.com/mineral-dart/mineral/issues/520). Avec Mineral 5.1.0, `TOKEN` reste obligatoire et sa valeur l'emporte sur `setToken`.
+Ce comportement vient de la correction de [#520](https://github.com/mineral-dart/mineral/issues/520), publiée après Mineral 5.1.0. Avec Mineral 5.1.0, `TOKEN` reste obligatoire et sa valeur l'emporte sur `setToken` : le bot s'arrête au démarrage. Avec cette version, n'utilisez pas `setToken` et ajoutez `TOKEN` sous `environment` dans `docker-stack.yml`. Le token est alors lisible par toute personne qui peut lancer `docker service inspect`.
 :::
 
 ## Le fichier de stack
@@ -43,7 +43,7 @@ Ce comportement vient de la correction de [#520](https://github.com/mineral-dart
 
 - **`environment`** : les autres variables de Mineral. `DART_ENV` est déjà défini dans l'image.
 - **`secrets`** : monte le secret dans `/run/secrets/discord_token`. Avec `external: true`, la stack utilise le secret créé plus haut au lieu d'en créer un.
-- **`stop_grace_period`** : le délai entre `SIGTERM` et `SIGKILL`, 10 secondes par défaut. Le bot a le temps d'appeler `client.dispose()`.
+- **`stop_grace_period`** : le délai entre `SIGTERM` et `SIGKILL`, ici 30 secondes (10 par défaut). Le bot a le temps d'appeler `client.dispose()`.
 - **`replicas: 1`** : voir [Une seule réplique](#une-seule-réplique).
 - **`restart_policy`** : Swarm relance le bot 10 secondes après l'arrêt du processus. Un token invalide fait donc redémarrer le bot en boucle : lisez les logs.
 - **`update_config`** : avec `order: stop-first`, Swarm arrête l'ancien bot avant de lancer le nouveau. Avec `start-first`, les deux tourneraient en même temps quelques secondes. Si le nouveau bot s'arrête juste après son démarrage, `failure_action: rollback` remet l'image précédente.
