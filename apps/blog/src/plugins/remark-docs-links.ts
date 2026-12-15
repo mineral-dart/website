@@ -1,6 +1,6 @@
 import type { Root } from 'mdast'
 
-const docsPathPattern = /^\/(en|fr)\/explainer\//
+const docsPathPattern = /^\/(en|fr)\/(decouvrir|guides|discord|outillage|deploiement)(\/|#|$)/
 
 function visitNodes(node: any, visitor: (n: any) => void) {
   visitor(node)
@@ -13,7 +13,7 @@ function visitNodes(node: any, visitor: (n: any) => void) {
 
 /**
  * Remark plugin that rewrites internal docs links to point to the docs app URL.
- * Links matching `/(en|fr)/explainer/...` are prefixed with the docs base URL.
+ * Links into a docs section (`/fr/outillage/...`, `/en/guides`...) are prefixed with the docs base URL.
  */
 export function remarkDocsLinks(options?: { docsUrl?: string }) {
   const docsUrl = (options?.docsUrl ?? '').replace(/\/$/, '')
@@ -22,12 +22,12 @@ export function remarkDocsLinks(options?: { docsUrl?: string }) {
     if (!docsUrl) return
 
     visitNodes(tree, (node: any) => {
-      // Rewrite markdown links: [text](/en/explainer/...)
+      // Rewrite markdown links: [text](/fr/outillage/hmr)
       if (node.type === 'link' && typeof node.url === 'string' && docsPathPattern.test(node.url)) {
         node.url = docsUrl + node.url
       }
 
-      // Rewrite directive href attributes: :::card{href="/en/explainer/..."}
+      // Rewrite directive href attributes: :::card{href="/fr/guides/..."}
       if (
         (node.type === 'containerDirective' || node.type === 'leafDirective') &&
         node.attributes?.href &&
