@@ -18,22 +18,30 @@ for (const locale of locales) {
   }
 }
 
-const defaultRedirect = localeRedirects['fr'] ?? Object.values(localeRedirects)[0] ?? '/'
+// No-JS fallback: English when it has pages, else the first locale that does.
+const defaultRedirect = localeRedirects['en'] ?? Object.values(localeRedirects)[0] ?? '/'
 ---
 
 <!doctype html>
-<html>
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>Redirection...</title>
-    <meta http-equiv="refresh" content={`0;url=${defaultRedirect}`} />
+    <title>Redirecting...</title>
+    <script is:inline define:vars={{ localeRedirects, defaultRedirect }}>
+      // Saved choice (locale cookie), then the browser language, then English.
+      const cookie = document.cookie.match(/(?:^|;\s*)locale=([^;]*)/)
+      const candidates = [
+        cookie && decodeURIComponent(cookie[1]),
+        navigator.language,
+      ]
+      const lang = candidates
+        .map((value) => value && value.split('-')[0].toLowerCase())
+        .find((value) => value && localeRedirects[value])
+      window.location.replace(lang ? localeRedirects[lang] : defaultRedirect)
+    </script>
+    <noscript><meta http-equiv="refresh" content={`0;url=${defaultRedirect}`} /></noscript>
   </head>
   <body>
-    <script is:inline define:vars={{ localeRedirects, defaultRedirect }}>
-      const lang = navigator.language?.split('-')[0]?.toLowerCase()
-      const target = localeRedirects[lang] || defaultRedirect
-      window.location.replace(target)
-    </script>
-    <p>Redirection vers la <a href={defaultRedirect}>documentation</a>...</p>
+    <p>Redirecting to the <a href={defaultRedirect}>documentation</a>...</p>
   </body>
 </html>

@@ -1,5 +1,8 @@
 {
   "title": "Déploiement",
+  "titles": {
+    "en": "Deployment"
+  },
   "icon": "rocket",
   "order": 5
 }

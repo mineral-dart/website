@@ -8,6 +8,7 @@ import { remarkAutoImport } from '@explainer/mdx/remark-auto-import'
 import { remarkDirectiveHandler } from '@explainer/mdx/remark-directive-handler'
 import { remarkCodeBlocks } from '@explainer/mdx/remark-code-blocks'
 import { thumbnailIntegration } from '@explainer/thumbnail/integration'
+import { urlPathFromFile } from './src/lib/url-slugs'
 
 export default defineConfig({
   site: process.env.PUBLIC_DOCS_URL || undefined,
@@ -19,7 +20,7 @@ export default defineConfig({
     }),
     thumbnailIntegration({
       appName: 'Docs',
-      content: { type: 'collection', dir: './src/content/docs' },
+      content: { type: 'collection', dir: './src/content/docs', urlPath: urlPathFromFile },
     }),
   ],
   vite: {

@@ -1,8 +1,12 @@
 import type { CollectionEntry } from 'astro:content'
 import { resolvePageAccess } from '@explainer/auth'
+import { localizedHref } from './url-slugs'
 
 export interface MetaFile {
+  /** Default (French) title. */
   title?: string
+  /** Title per locale, e.g. `{ "en": "Discover" }`; falls back to `title`. */
+  titles?: Record<string, string>
   icon?: string
   order?: number
   type?: 'group' | 'category'
@@ -76,12 +80,15 @@ export function buildHrefFromParts(
   locale: string,
   segments: string[],
 ): string {
-  const versionSegment = version === 'default' ? '' : `/${version}`
-  return `/${locale}/${project}${versionSegment}/${segments.join('/')}`
+  return localizedHref(project, version, locale, segments)
 }
 
-/** Extract all unique projects with their versions, sorted by `_meta.json` order */
-export function getProjects(entries: CollectionEntry<'docs'>[], metaFiles?: Record<string, MetaFile>): ProjectInfo[] {
+/** Extract all unique projects with their versions, sorted by `_meta.json` order; titles in `locale` when set. */
+export function getProjects(
+  entries: CollectionEntry<'docs'>[],
+  metaFiles?: Record<string, MetaFile>,
+  locale?: string,
+): ProjectInfo[] {
   const projectMap = new Map<string, Set<string>>()
 
   for (const entry of entries) {
@@ -98,7 +105,7 @@ export function getProjects(entries: CollectionEntry<'docs'>[], metaFiles?: Reco
       versions: Array.from(versions).sort(),
       hasVersioning: versions.size > 1 || !versions.has('default'),
       icon: metaFiles?.[name]?.icon,
-      title: metaFiles?.[name]?.title,
+      title: (locale ? metaFiles?.[name]?.titles?.[locale] : undefined) ?? metaFiles?.[name]?.title,
       order: metaFiles?.[name]?.order,
     }))
     .sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity) || a.name.localeCompare(b.name))
@@ -124,7 +131,7 @@ export function buildDocsContext(
     project,
     version,
     locale,
-    projects: getProjects(entries, metaFiles),
+    projects: getProjects(entries, metaFiles, locale),
     locales: getLocales(entries),
   }
 }

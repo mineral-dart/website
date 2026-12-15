@@ -1,5 +1,8 @@
 {
   "title": "Outillage",
+  "titles": {
+    "en": "Tooling"
+  },
   "icon": "wrench",
   "order": 4
 }

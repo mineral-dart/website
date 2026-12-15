@@ -1,5 +1,8 @@
 {
   "title": "Discord",
+  "titles": {
+    "en": "Discord"
+  },
   "icon": "message-square",
   "order": 3
 }

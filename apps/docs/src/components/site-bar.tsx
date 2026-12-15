@@ -10,7 +10,7 @@ interface SiteBarProps {
 
 /** The shared top bar, wired to the docs locale pages. */
 export function SiteBar({ locale, localeSwitchUrls = {}, getStartedHref, appUrlOverrides }: SiteBarProps) {
-  const links = siteHeaderLinks(appUrlOverrides)
+  const links = siteHeaderLinks(appUrlOverrides, locale)
 
   const toggleLocale = (next: string) => {
     setCookie('locale', next)
