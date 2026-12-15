@@ -28,12 +28,12 @@ Un fil (*thread*) est une conversation rattachée à un salon. Mineral crée les
 Le bot a besoin de la permission `Permission.createPublicThreads`.
 
 :::callout{variant="warning"}
-Dans la version actuelle de Mineral, les fils privés (`ChannelType.guildPrivateThread`) et les fils d'annonce ne sont pas reconnus : Mineral les lit comme des salons inconnus. Créer un fil privé avec `createWithoutMessage` crée bien le fil sur Discord, mais l'appel lève ensuite une exception.
+Dans la version actuelle de Mineral, les fils privés (`ChannelType.guildPrivateThread`) et les fils d'annonce ne sont pas reconnus : Mineral les lit comme des salons inconnus. Créer un fil privé avec `createWithoutMessage` crée bien le fil sur Discord, mais l'appel lève ensuite une exception (voir [#542](https://github.com/mineral-dart/mineral/issues/542)).
 :::
 
 ## Écrire dans un fil
 
-Les méthodes de création renvoient un `ThreadChannel`, qui ne donne que `id`, `type` et `createdAt`. La classe réelle, `PublicThreadChannel`, n'est pas exportée par `package:mineral` pour l'instant : votre code ne peut pas la nommer. Elle hérite de `GuildChannel`, qui est exporté. Convertissez le fil en `GuildChannel`, puis envoyez avec `methods.send` :
+Les méthodes de création renvoient un `ThreadChannel`, qui ne donne que `id`, `type` et `createdAt`. La classe réelle, `PublicThreadChannel`, n'est pas exportée par `package:mineral` pour l'instant (voir [#544](https://github.com/mineral-dart/mineral/issues/544)) : votre code ne peut pas la nommer. Elle hérite de `GuildChannel`, qui est exporté. Convertissez le fil en `GuildChannel`, puis envoyez avec `methods.send` :
 
 <Snippet file="lib/docs/discord/threads.dart" region="send" />
 
@@ -56,9 +56,9 @@ Une commande lancée dans un fil peut aussi répondre avec `ctx.interaction.repl
 :::callout{variant="warning"}
 Ces méthodes échouent dans la version actuelle de Mineral :
 
-- `guild.threads.fetchActives()` attend une liste, alors que Discord renvoie un objet (`threads`, `members`). L'appel lève une exception.
-- `channel.threads.fetchPublicArchived()` et `fetchPrivateArchived()` appellent `/channels/{id}/archived/...` au lieu de `/channels/{id}/threads/archived/...`. Discord répond par une erreur.
-- `setDefaultAutoArchiveDuration` sur un builder de fil n'a pas d'effet à la création : Mineral envoie `default_auto_archive_duration`, alors que Discord attend `auto_archive_duration` pour un fil.
+- `guild.threads.fetchActives()` attend une liste, alors que Discord renvoie un objet (`threads`, `members`). L'appel lève une exception (voir [#539](https://github.com/mineral-dart/mineral/issues/539)).
+- `channel.threads.fetchPublicArchived()` et `fetchPrivateArchived()` appellent `/channels/{id}/archived/...` au lieu de `/channels/{id}/threads/archived/...`. Discord répond par une erreur (voir [#540](https://github.com/mineral-dart/mineral/issues/540)).
+- `setDefaultAutoArchiveDuration` sur un builder de fil n'a pas d'effet à la création : Mineral envoie `default_auto_archive_duration`, alors que Discord attend `auto_archive_duration` pour un fil (voir [#541](https://github.com/mineral-dart/mineral/issues/541)).
 :::
 
 ## Référence complète

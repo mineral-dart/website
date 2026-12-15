@@ -78,7 +78,7 @@ Pour une modale, déclarez `T` en `Map<String, dynamic>`, pour la même raison q
 
 <Snippet file="lib/docs/composants/routage.dart" region="modal" />
 
-Pour un menu, `SelectMenu.text` renvoie un `SelectMenu` sans type précis : implémentez `InteractiveSelectMenu` sans paramètre de type et précisez le type des valeurs avec `covariant`. Un menu d'options reçoit une `List<String>` :
+Pour un menu, `SelectMenu.text` renvoie un `SelectMenu` sans type précis. Implémenter `InteractiveSelectMenu<List<String>>` avec un type concret ne passe pas l'analyse quand `strict-casts` est activé, comme dans les options d'analyse de ce dépôt. Implémentez plutôt `InteractiveSelectMenu` sans paramètre de type et précisez le type des valeurs avec `covariant`. Un menu d'options reçoit une `List<String>` :
 
 <Snippet file="lib/docs/composants/routage.dart" region="select" />
 

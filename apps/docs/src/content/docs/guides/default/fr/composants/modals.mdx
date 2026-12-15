@@ -50,7 +50,7 @@ La map associe le `customId` de chaque champ à sa valeur :
 - un menu donne une liste. Mineral résout les entités d'après le `customId` du menu : s'il contient `user_select`, `role_select`, `channel_select` ou `mentionable_select`, la liste contient des membres (ou des utilisateurs en message privé), des rôles, des salons ou un mélange. Sinon, la liste contient les valeurs brutes, des `String`.
 
 :::callout{variant="warning"}
-Déclarez la map en `Map<String, dynamic>`. Dans la version actuelle de Mineral, Mineral transmet toujours une `Map<String, dynamic>` : un handler déclaré avec `Map<String, String>` échoue à l'appel, l'erreur est écrite dans le logger et le handler ne s'exécute pas. L'exemple `feedback` du dépôt Mineral utilise `Map<String, String>` et rencontre ce problème.
+Déclarez la map en `Map<String, dynamic>`. Dans la version actuelle de Mineral, Mineral transmet toujours une `Map<String, dynamic>` : un handler déclaré avec `Map<String, String>` échoue à l'appel, l'erreur est écrite dans le logger et le handler ne s'exécute pas (voir [#528](https://github.com/mineral-dart/mineral/issues/528)). L'exemple `feedback` du dépôt Mineral utilise `Map<String, String>` et rencontre ce problème.
 :::
 
 Le handler reçoit un `GuildModalContext`, qui donne le membre dans `ctx.member`. Répondez avec `ctx.interaction.reply`.

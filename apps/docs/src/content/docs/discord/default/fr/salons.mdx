@@ -24,7 +24,7 @@ Dans une commande, `ctx.channel` est le salon où elle a été lancée. Son type
 <Snippet file="lib/docs/discord/salons.dart" region="context" />
 
 :::callout{variant="warning"}
-Dans la version actuelle de Mineral, le champ `category` des salons (`GuildTextChannel`, `GuildVoiceChannel`, `GuildAnnouncementChannel`, `GuildForumChannel`, `GuildStageChannel`) n'est jamais rempli : le lire lève une `LateInitializationError`. Utilisez `categoryId`, puis `guild.channels.get<GuildCategoryChannel>`.
+Dans la version actuelle de Mineral, le champ `category` des salons (`GuildTextChannel`, `GuildVoiceChannel`, `GuildAnnouncementChannel`, `GuildForumChannel`, `GuildStageChannel`) n'est jamais rempli : le lire lève une `LateInitializationError` (voir [#538](https://github.com/mineral-dart/mineral/issues/538)). Utilisez `categoryId`, puis `guild.channels.get<GuildCategoryChannel>`.
 :::
 
 ## Créer un salon
@@ -51,7 +51,7 @@ Pour modifier plusieurs réglages en une requête, passez un builder à `update`
 
 ## Messages privés
 
-Un `PrivateChannel` représente une conversation privée avec le bot. Il donne ses destinataires et ses messages (`messages`), mais pas de méthode `send`. La version actuelle de Mineral n'a pas de méthode sur `User` ou `Member` pour ouvrir une conversation privée. Pour répondre à un message privé reçu, utilisez `message.reply` : voir [Serveur ou privé](/fr/guides/events/serveur-ou-prive).
+Un `PrivateChannel` représente une conversation privée avec le bot. Il donne ses destinataires et ses messages (`messages`), mais pas de méthode `send`. La version actuelle de Mineral n'a pas de méthode sur `User` ou `Member` pour ouvrir une conversation privée (voir [#545](https://github.com/mineral-dart/mineral/issues/545)). Pour répondre à un message privé reçu, utilisez `message.reply` : voir [Serveur ou privé](/fr/guides/events/serveur-ou-prive).
 
 ## Events
 

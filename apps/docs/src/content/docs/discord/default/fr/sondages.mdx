@@ -28,7 +28,7 @@ Pour un vote avec des boutons et un décompte maison, voir plutôt l'exemple [po
 <Snippet file="lib/docs/discord/sondages.dart" region="command" />
 
 :::callout{variant="warning"}
-Dans la version actuelle de Mineral, `setExpireAt` n'a pas d'effet : Mineral envoie la durée dans un champ `expiry`, en millisecondes, alors que Discord attend un champ `duration`, en heures. Discord applique sa durée par défaut, 24 heures.
+Dans la version actuelle de Mineral, `setExpireAt` n'a pas d'effet : Mineral envoie la durée dans un champ `expiry`, en millisecondes, alors que Discord attend un champ `duration`, en heures. Discord applique sa durée par défaut, 24 heures (voir [#543](https://github.com/mineral-dart/mineral/issues/543)).
 :::
 
 ## Suivre les votes
@@ -41,7 +41,7 @@ Le handler reçoit la réponse concernée et l'utilisateur qui a voté. La répo
 
 Ces events demandent l'intent `Intent.guildMessagePolls` (`Intent.directMessagePolls` en message privé).
 
-En classe, le type de la réponse, `PollAnswerVote`, ne peut pas être nommé : `package:mineral` ne l'exporte pas pour l'instant. Omettez le type du paramètre : Dart le reprend de `GuildPollVoteAddEvent`, et `answer` reste typé.
+En classe, le type de la réponse, `PollAnswerVote`, ne peut pas être nommé : `package:mineral` ne l'exporte pas pour l'instant (voir [#544](https://github.com/mineral-dart/mineral/issues/544)). Omettez le type du paramètre : Dart le reprend de `GuildPollVoteAddEvent`, et `answer` reste typé.
 
 <Snippet file="lib/docs/discord/sondages.dart" region="votes_class" />
 

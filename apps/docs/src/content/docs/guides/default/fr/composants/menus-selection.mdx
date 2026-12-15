@@ -32,7 +32,7 @@ Quatre constructeurs remplissent la liste à partir du serveur, sans options à 
 
 <Snippet file="lib/docs/composants/menus_selection.dart" region="entity_menus" />
 
-`defaultValues` présélectionne des entités par leur identifiant. `SelectMenu.mentionable` accepte aussi ce paramètre, mais dans la version actuelle de Mineral la conversion du menu lève alors une `InvalidComponentException` : laissez-le vide.
+`defaultValues` présélectionne des entités par leur identifiant. `SelectMenu.mentionable` accepte aussi ce paramètre, mais dans la version actuelle de Mineral la conversion du menu lève alors une `InvalidComponentException` : laissez-le vide (voir [#530](https://github.com/mineral-dart/mineral/issues/530)).
 
 ## Recevoir la sélection
 
@@ -73,10 +73,10 @@ Sur un serveur, le handler reçoit un `GuildSelectContext`. En plus de `customId
 <Snippet file="lib/docs/composants/menus_selection.dart" region="context" />
 
 :::callout{variant="warning"}
-`GuildSelectContext` propose aussi `resolveMessage()`, mais dans la version actuelle de Mineral cette méthode cherche le message avec l'identifiant du serveur à la place de celui du salon : ne l'utilisez pas.
+`GuildSelectContext` propose aussi `resolveMessage()`, mais dans la version actuelle de Mineral cette méthode cherche le message avec l'identifiant du serveur à la place de celui du salon : ne l'utilisez pas (voir [#532](https://github.com/mineral-dart/mineral/issues/532)).
 :::
 
-Comme pour les boutons, `ctx.interaction.reply` répond à l'interaction. `wait()` et `noReply()` ne fonctionnent pas dans la version actuelle de Mineral : voir [Boutons](/fr/guides/composants/boutons#le-contexte-du-clic).
+Comme pour les boutons, `ctx.interaction.reply` répond à l'interaction. `wait()` et `noReply()` ne fonctionnent pas dans la version actuelle de Mineral (voir [#531](https://github.com/mineral-dart/mineral/issues/531)) : voir [Boutons](/fr/guides/composants/boutons#le-contexte-du-clic).
 
 ## En message privé
 

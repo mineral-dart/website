@@ -43,9 +43,9 @@ Les options `choice.*` listent leurs `choices`, chacun avec un `name` et une `va
 :::callout{variant="warning"}
 Limites actuelles de Mineral :
 
-- Un fichier ne contient qu'une commande principale. Toutes les clés sans point de `commands` écrivent dans la même commande : une deuxième clé remplace le nom et la description de la première, et ses options s'ajoutent aux siennes.
-- Le type `boolean` n'est pas reconnu : le chargement lève une `InvalidCommandException`.
-- Les options ne lisent que leur valeur `_default` : leurs traductions sont ignorées.
+- Un fichier ne contient qu'une commande principale. Toutes les clés sans point de `commands` écrivent dans la même commande : une deuxième clé remplace le nom et la description de la première, et ses options s'ajoutent aux siennes (voir [#521](https://github.com/mineral-dart/mineral/issues/521)).
+- Le type `boolean` n'est pas reconnu : le chargement lève une `InvalidCommandException` (voir [#524](https://github.com/mineral-dart/mineral/issues/524)).
+- Les options ne lisent que leur valeur `_default` : leurs traductions sont ignorées (voir [#523](https://github.com/mineral-dart/mineral/issues/523)).
 
 Pour une option booléenne ou traduite, déclarez la commande [dans le code](/fr/guides/commandes/slash-commands).
 :::

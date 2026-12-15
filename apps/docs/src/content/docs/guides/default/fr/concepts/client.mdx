@@ -21,7 +21,7 @@ Le client est l'objet central de votre bot. Vous le construisez avec `ClientBuil
 
 Le [Démarrage rapide](/fr/decouvrir/demarrage-rapide) donne un fichier `.env` complet. La page [Environnement](/fr/outillage/environnement) détaille chaque variable.
 
-`ClientBuilder` propose aussi `setToken`, `setIntent`, `setDiscordRestHttpVersion` et `setDiscordWssVersion`. Pour chacune de ces valeurs, la clé du `.env` est prioritaire. Comme ces clés sont obligatoires, c'est toujours la valeur du `.env` que Mineral utilise.
+`ClientBuilder` propose aussi `setToken`, `setIntent`, `setDiscordRestHttpVersion` et `setDiscordWssVersion`. Pour chacune de ces valeurs, la clé du `.env` est prioritaire. Comme ces clés sont obligatoires, c'est toujours la valeur du `.env` que Mineral utilise (voir [#520](https://github.com/mineral-dart/mineral/issues/520)).
 
 ## Intents
 
@@ -52,7 +52,7 @@ Un logger implémente les cinq méthodes de `LoggerContract` :
 <Snippet file="lib/docs/concepts/client.dart" region="custom_logger" />
 
 :::callout{variant="warning"}
-`validateEnvironment` existe sur `ClientBuilder`, mais dans la version actuelle de Mineral il n'a aucun effet : les schémas passés sont stockés et jamais validés. Pour valider vos propres variables, utilisez `env.defineOf`, décrit dans [Environnement](/fr/outillage/environnement).
+`validateEnvironment` existe sur `ClientBuilder`, mais dans la version actuelle de Mineral il n'a aucun effet : les schémas passés sont stockés et jamais validés (voir [#519](https://github.com/mineral-dart/mineral/issues/519)). Pour valider vos propres variables, utilisez `env.defineOf`, décrit dans [Environnement](/fr/outillage/environnement).
 :::
 
 ## Enregistrer et démarrer
