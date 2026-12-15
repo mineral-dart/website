@@ -20,12 +20,15 @@ final class JoinButton implements InteractiveButton {
 }
 // #endregion
 
-void registerComponents(Client client) {
+Future<void> registerComponents() async {
   // #region register
+  final client = ClientBuilder().build();
+
   client
     ..register(JoinButton.new)
     ..register(SuggestionModal.new)
     ..register(TopicMenu.new);
+  await client.init();
   // #endregion
 }
 

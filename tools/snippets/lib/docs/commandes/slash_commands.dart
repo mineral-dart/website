@@ -18,9 +18,12 @@ final class PingCommand implements CommandDeclaration {
 }
 // #endregion
 
-void registerClass(Client client) {
+Future<void> registerClass() async {
   // #region register
+  final client = ClientBuilder().build();
+
   client.register(PingCommand.new);
+  await client.init();
   // #endregion
 }
 
@@ -77,8 +80,14 @@ void registerContexts(Client client) {
         InteractionContextType.botDm,
       ])
       ..setHandle((CommandContext ctx, CommandOptions options) async {
+        final where = switch (ctx) {
+          GuildCommandContext(:final guild) => 'on ${guild.name}',
+          GlobalCommandContext() => 'in a private message',
+          _ => 'here',
+        };
+
         await ctx.interaction.reply(
-          builder: MessageBuilder.text('Mineral bot.'),
+          builder: MessageBuilder.text('Mineral bot, running $where.'),
         );
       });
   });

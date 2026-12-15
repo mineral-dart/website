@@ -16,9 +16,9 @@ Future<void> redisFromEnv() async {
   final client = ClientBuilder()
       .setCache(RedisProvider.fromEnvironment)
       .build();
-  // #endregion
 
   await client.init();
+  // #endregion
 }
 
 Future<void> redisManual() async {
@@ -33,9 +33,9 @@ Future<void> redisManual() async {
         ),
       )
       .build();
-  // #endregion
 
   await client.init();
+  // #endregion
 }
 
 Future<void> ttl() async {
@@ -51,9 +51,9 @@ Future<void> ttl() async {
         ),
       )
       .build();
-  // #endregion
 
   await client.init();
+  // #endregion
 }
 
 Future<void> legacy() async {
@@ -61,7 +61,7 @@ Future<void> legacy() async {
   final client = ClientBuilder()
       .setCache(MemoryProvider.new, config: CacheConfig.legacy())
       .build();
-  // #endregion
 
   await client.init();
+  // #endregion
 }

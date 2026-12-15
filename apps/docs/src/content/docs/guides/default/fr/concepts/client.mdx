@@ -29,7 +29,7 @@ Les intents fixent les events que Discord envoie à votre bot. La classe `Intent
 
 `INTENT` attend un nombre : la combinaison des intents voulus. Pour l'obtenir, combinez les constantes avec `|` et affichez le résultat :
 
-<Snippet file="lib/docs/concepts/intent_value.dart" region="intent_value" />
+<Snippet file="lib/docs/concepts/intent_value.dart" region="intent_value" label="bin/intents.dart" />
 
 Ce programme affiche `33281`. Copiez ce nombre dans `INTENT`.
 
@@ -39,7 +39,7 @@ Un intent privilégié doit aussi être activé pour votre application, dans l'o
 
 ## Encodage, cache et logger
 
-<Snippet file="lib/docs/concepts/client.dart" region="builder" />
+<Snippet file="lib/docs/concepts/client.dart" region="builder" before="minimal" />
 
 - **`setEncoder`** choisit le format des messages de la gateway : `WebsocketEncoder.json` (par défaut) ou `WebsocketEncoder.etf`. La clé `DISCORD_WS_ENCODING` du `.env`, si elle est présente, est prioritaire.
 - **`setCache`** branche un cache. `MemoryProvider` vient du paquet `mineral_cache`. Sans cache, les lectures passent par l'API REST. Voir [Cache](/fr/outillage/cache).
@@ -49,7 +49,7 @@ Les fonctions passées à `setLogger` et `setCache` reçoivent l'`Env`, mais ell
 
 Un logger implémente les cinq méthodes de `LoggerContract` :
 
-<Snippet file="lib/docs/concepts/client.dart" region="custom_logger" />
+<Snippet file="lib/docs/concepts/client.dart" region="custom_logger" label="lib/console_logger.dart" />
 
 :::callout{variant="warning"}
 `validateEnvironment` existe sur `ClientBuilder`, mais dans la version actuelle de Mineral il n'a aucun effet : les schémas passés sont stockés et jamais validés (voir [#519](https://github.com/mineral-dart/mineral/issues/519)). Pour valider vos propres variables, utilisez `env.defineOf`, décrit dans [Environnement](/fr/outillage/environnement).

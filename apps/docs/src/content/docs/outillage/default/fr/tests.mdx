@@ -38,13 +38,13 @@ Ajoutez le paquet depuis le dépôt GitHub, à côté de `test`. `ref` fixe le c
 
 Un listener de commande répond avec `TestInteractionResponder.reply`, qui passe par le client HTTP enregistreur du bot de test :
 
-<Snippet file="lib/docs/outillage/tests.dart" region="listener" />
+<Snippet file="lib/docs/outillage/tests.dart" region="listener" label="test/ping_test.dart" />
 
 ## Écrire le test
 
 `TestBot.create()` démarre le bot de test. `dispose()` le libère : appelez-le dans `tearDown`. Enregistrez le listener avec `bot.events.register`, simulez la commande, puis vérifiez `bot.actions` :
 
-<Snippet file="lib/docs/outillage/tests.dart" region="test" />
+<Snippet file="lib/docs/outillage/tests.dart" region="test" label="test/ping_test.dart" />
 
 Lancez les tests avec la commande habituelle :
 

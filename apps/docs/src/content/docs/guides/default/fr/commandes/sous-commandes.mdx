@@ -26,7 +26,7 @@ La commande principale n'a pas de handler : chaque sous-commande a le sien, et r
 
 Une sous-commande peut aussi être une classe qui implémente `SubCommandDeclaration`. Passez son constructeur à `registerSubCommand` :
 
-<Snippet file="lib/docs/commandes/sous_commandes.dart" region="declaration" />
+<Snippet file="lib/docs/commandes/sous_commandes.dart" region="declaration" label="lib/commands/admin_command.dart" />
 
 `registerSubCommand` appelle le constructeur et lève une `InvalidCommandException` s'il ne renvoie pas une `SubCommandDeclaration`.
 

@@ -39,11 +39,11 @@ Dans la version actuelle de Mineral, Mineral cherche le bouton cliqué dans les 
 
 En classe, étendez `GuildButtonClickEvent` et redéfinissez `customId` :
 
-<Snippet file="lib/docs/composants/boutons.dart" region="class" />
+<Snippet file="lib/docs/composants/boutons.dart" region="class" label="lib/components/accept_request_button.dart" />
 
 Enregistrez la classe sur le client, directement ou depuis un [provider](/fr/guides/concepts/providers) :
 
-<Snippet file="lib/docs/composants/boutons.dart" region="register" />
+<Snippet file="lib/docs/composants/boutons.dart" region="register" before="minimal" beforeFile="lib/docs/concepts/client.dart" />
 
 En fonction, passez le `customId` à `client.events.guild.buttonClick` :
 
@@ -60,7 +60,7 @@ Le handler reçoit un `GuildButtonContext`. Il donne `customId`, `channelId` et 
 - `resolveChannel()` renvoie le salon du message ;
 - `resolveMessage()` renvoie le message qui porte le bouton.
 
-<Snippet file="lib/docs/composants/boutons.dart" region="message" />
+<Snippet file="lib/docs/composants/boutons.dart" region="message" label="lib/components/quote_button.dart" />
 
 `ctx.interaction` répond à l'interaction : `reply` envoie un message, `ephemeral: true` le rend visible du seul auteur du clic. Pour ouvrir un formulaire, utilisez `ctx.interaction.modal` : voir [Modales](/fr/guides/composants/modals).
 

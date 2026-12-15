@@ -17,9 +17,12 @@ final class MemberJoin extends GuildMemberAddEvent {
 }
 // #endregion
 
-void registerClass(Client client) {
+Future<void> registerClass() async {
   // #region register
+  final client = ClientBuilder().build();
+
   client.register(MemberJoin.new);
+  await client.init();
   // #endregion
 }
 

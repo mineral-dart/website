@@ -42,10 +42,13 @@ final class QuoteCommand implements MessageCommand {
 }
 // #endregion
 
-void register(Client client) {
+Future<void> register() async {
   // #region register
+  final client = ClientBuilder().build();
+
   client
     ..register(UserInfoCommand.new)
     ..register(QuoteCommand.new);
+  await client.init();
   // #endregion
 }

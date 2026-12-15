@@ -15,7 +15,7 @@ Un menu contextuel est une commande sans saisie. Le membre la trouve dans le men
 
 ## Sur un utilisateur
 
-<Snippet file="lib/docs/commandes/menus_contextuels.dart" region="user" />
+<Snippet file="lib/docs/commandes/menus_contextuels.dart" region="user" label="lib/commands/user_info_command.dart" />
 
 Le handler reçoit un `UserCommandContext` :
 
@@ -25,7 +25,7 @@ Le handler reçoit un `UserCommandContext` :
 
 ## Sur un message
 
-<Snippet file="lib/docs/commandes/menus_contextuels.dart" region="message" />
+<Snippet file="lib/docs/commandes/menus_contextuels.dart" region="message" label="lib/commands/quote_command.dart" />
 
 Le handler reçoit un `MessageCommandContext`. `target` est le message ciblé (`Message`), `guild` le serveur ou `null`.
 
@@ -35,7 +35,7 @@ Le nom d'un menu contextuel est le libellé affiché dans le menu. Contrairement
 
 Il n'existe pas d'écriture fonctionnelle : enregistrez les classes avec `client.register`.
 
-<Snippet file="lib/docs/commandes/menus_contextuels.dart" region="register" />
+<Snippet file="lib/docs/commandes/menus_contextuels.dart" region="register" before="minimal" beforeFile="lib/docs/concepts/client.dart" />
 
 Comme une commande slash, un menu contextuel est par défaut une commande de serveur. `setContext`, `setIntegrationTypes` et `setInteractionContexts` fonctionnent comme sur une [commande slash](/fr/guides/commandes/slash-commands#commandes-de-serveur-et-commandes-globales). Sans `setHandle`, l'enregistrement lève une `InvalidCommandException`.
 

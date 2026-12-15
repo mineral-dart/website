@@ -58,15 +58,15 @@ Pour une option booléenne ou traduite, déclarez la commande [dans le code](/fr
 
 La même définition sous forme de classe implémente `CommandDefinition`, et s'enregistre avec `client.register(GreetCommand.new)` :
 
-<Snippet file="lib/docs/commandes/definitions.dart" region="class" />
+<Snippet file="lib/docs/commandes/definitions.dart" region="class" label="lib/commands/greet_command.dart" />
 
 Le chemin passé à `File` est relatif au dossier depuis lequel vous lancez le bot.
 
 ## Compléter dans le code
 
-`configure` donne accès au builder créé depuis le fichier, pour régler ce que le fichier ne décrit pas. Ici, la commande devient [globale](/fr/guides/commandes/slash-commands#commandes-de-serveur-et-commandes-globales) :
+`configure` donne accès au builder créé depuis le fichier, pour régler ce que le fichier ne décrit pas. Ici, la commande devient [globale](/fr/guides/commandes/slash-commands#commandes-de-serveur-et-commandes-globales), et son handler est typé `CommandContext` :
 
-<Snippet file="lib/docs/commandes/definitions.dart" region="configure" />
+<Snippet file="lib/docs/commandes/definitions.dart" region="configure" before="functional" />
 
 Pour une sous-commande, `configure` et `setHandler` prennent la clé de la sous-commande. Voir [Sous-commandes](/fr/guides/commandes/sous-commandes#depuis-un-fichier).
 

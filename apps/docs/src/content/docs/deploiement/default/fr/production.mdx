@@ -50,7 +50,7 @@ N'utilisez pas [`hmr`](/fr/outillage/hmr) en production : c'est un outil de dév
 
 Mineral n'écoute pas les signaux du processus. Un gestionnaire de services ou un conteneur arrête le bot avec `SIGTERM`, et Ctrl+C envoie `SIGINT`. Écoutez les deux et appelez `client.dispose()` :
 
-<Snippet file="lib/docs/deploiement/shutdown.dart" region="shutdown" />
+<Snippet file="lib/docs/deploiement/shutdown.dart" region="shutdown" before="minimal" beforeFile="lib/docs/concepts/client.dart" />
 
 `dispose()` ferme les connexions à la gateway, puis appelle `dispose()` sur chaque provider. Voir [Providers](/fr/guides/concepts/providers#quand-dispose-est-appelée).
 

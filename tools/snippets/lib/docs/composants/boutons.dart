@@ -52,9 +52,12 @@ final class AcceptRequestButton extends GuildButtonClickEvent {
 }
 // #endregion
 
-void registerClass(Client client) {
+Future<void> registerClass() async {
   // #region register
+  final client = ClientBuilder().build();
+
   client.register(AcceptRequestButton.new);
+  await client.init();
   // #endregion
 }
 

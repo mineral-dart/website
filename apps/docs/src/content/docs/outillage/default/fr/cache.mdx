@@ -23,7 +23,7 @@ Les deux caches fournis sont dans le paquet `mineral_cache` :
 
 `MemoryProvider` garde les entités dans la mémoire du processus. Elles disparaissent à l'arrêt du bot.
 
-<Snippet file="lib/docs/outillage/cache.dart" region="memory" />
+<Snippet file="lib/docs/outillage/cache.dart" region="memory" before="minimal" beforeFile="lib/docs/concepts/client.dart" />
 
 `setCache` prend une fonction qui reçoit l'`Env` et renvoie le cache. `MemoryProvider.new` convient tel quel. Le cache est initialisé par `client.init()`, avant la connexion à Discord.
 
@@ -35,9 +35,9 @@ Les deux caches fournis sont dans le paquet `mineral_cache` :
 
 `RedisProvider.fromEnvironment` lit sa configuration dans le [fichier `.env`](/fr/outillage/environnement) ou les variables du processus :
 
-<Snippet file="docs/outillage/redis.env" lang="ini" label=".env (suite)" />
+<Snippet file="docs/outillage/redis.env" beforeFile="docs/introduction/quickstart.env" lang="ini" label=".env" />
 
-<Snippet file="lib/docs/outillage/cache.dart" region="redis_env" />
+<Snippet file="lib/docs/outillage/cache.dart" region="redis_env" before="minimal" beforeFile="lib/docs/concepts/client.dart" />
 
 `REDIS_HOST`, `REDIS_PORT` et `REDIS_PASSWORD` sont obligatoires. `REDIS_TLS=true` ouvre une connexion TLS, qui vérifie le certificat du serveur.
 
@@ -45,7 +45,7 @@ Les deux caches fournis sont dans le paquet `mineral_cache` :
 
 Le constructeur prend les mêmes réglages. `password` est facultatif : utilisez le constructeur pour un serveur Redis sans mot de passe.
 
-<Snippet file="lib/docs/outillage/cache.dart" region="redis_manual" />
+<Snippet file="lib/docs/outillage/cache.dart" region="redis_manual" before="minimal" beforeFile="lib/docs/concepts/client.dart" />
 
 Si la connexion à Redis échoue, `client.init()` lève une exception et le bot ne démarre pas.
 
@@ -59,7 +59,7 @@ Par défaut, chaque entrée expire après une durée qui dépend de son type : u
 
 Passez un `CacheConfig` à `setCache` pour changer ces durées. `CacheTtlPolicy.defaults().override` ajoute des règles, prioritaires sur celles par défaut :
 
-<Snippet file="lib/docs/outillage/cache.dart" region="ttl" />
+<Snippet file="lib/docs/outillage/cache.dart" region="ttl" before="memory" />
 
 Une règle qui commence par `/` s'applique aux clés qui contiennent ce segment, par exemple `'/members/'`. Les autres s'appliquent aux clés qui commencent par ce préfixe, par exemple `'users/'`. Une durée `null` garde l'entrée sans limite.
 
@@ -71,7 +71,7 @@ Une règle qui commence par `/` s'applique aux clés qui contiennent ce segment,
 
 `CacheConfig.legacy()` désactive tout : pas d'expiration, pas de vidage au démarrage, pas d'invalidation.
 
-<Snippet file="lib/docs/outillage/cache.dart" region="legacy" />
+<Snippet file="lib/docs/outillage/cache.dart" region="legacy" before="memory" />
 
 ## Écrire votre propre cache
 

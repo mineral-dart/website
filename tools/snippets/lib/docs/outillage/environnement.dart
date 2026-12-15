@@ -24,10 +24,11 @@ Future<void> main() async {
     BotEnv.welcomeEnabled,
     defaultValue: false,
   );
+
+  await client.init();
   // #endregion
 
   client.logger.info('$guildId $welcomeEnabled');
-  await client.init();
 }
 
 void readAppEnv() {

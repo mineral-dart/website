@@ -48,7 +48,7 @@ Chaque type de menu a son event. Le handler reçoit le contexte et les valeurs d
 
 En classe, redéfinissez `customId` :
 
-<Snippet file="lib/docs/composants/menus_selection.dart" region="text_class" />
+<Snippet file="lib/docs/composants/menus_selection.dart" region="text_class" label="lib/components/pick_language_menu.dart" />
 
 En fonction, passez le `customId` à la méthode de `client.events.guild` :
 
@@ -56,7 +56,7 @@ En fonction, passez le `customId` à la méthode de `client.events.guild` :
 
 Le menu `SelectMenu.mentionable` n'a pas de méthode : utilisez la classe. La liste mélange des `User` et des `Role`, filtrez-la avec `whereType` :
 
-<Snippet file="lib/docs/composants/menus_selection.dart" region="mentionable" />
+<Snippet file="lib/docs/composants/menus_selection.dart" region="mentionable" label="lib/components/pick_mention_menu.dart" />
 
 :::callout{variant="warning"}
 Mineral compare le `customId` du handler à celui du menu. Un handler de menu sans `customId` n'est jamais appelé.
@@ -70,7 +70,7 @@ Sur un serveur, le handler reçoit un `GuildSelectContext`. En plus de `customId
 - `resolveServer()` : le serveur ;
 - `resolveChannel<T>()` : le salon du message.
 
-<Snippet file="lib/docs/composants/menus_selection.dart" region="context" />
+<Snippet file="lib/docs/composants/menus_selection.dart" region="context" label="lib/components/pick_channel_menu.dart" />
 
 :::callout{variant="warning"}
 `GuildSelectContext` propose aussi `resolveMessage()`, mais dans la version actuelle de Mineral cette méthode cherche le message avec l'identifiant du serveur à la place de celui du salon : ne l'utilisez pas (voir [#532](https://github.com/mineral-dart/mineral/issues/532)).

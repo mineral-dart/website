@@ -34,11 +34,11 @@ Avec `DART_ENV=production`, les lignes sont écrites sans couleurs. Sinon, les c
 
 Le mixin `Logger`, exporté par `package:mineral/container.dart`, ajoute un getter `logger` à votre classe. Il fonctionne dans les events, les commandes, les composants et les providers :
 
-<Snippet file="lib/docs/outillage/logger.dart" region="mixin" />
+<Snippet file="lib/docs/outillage/logger.dart" region="mixin" label="lib/events/ready.dart" />
 
 Hors d'une classe, le client expose le même logger avec `client.logger` :
 
-<Snippet file="lib/docs/outillage/logger.dart" region="client" />
+<Snippet file="lib/docs/outillage/logger.dart" region="client" before="minimal" beforeFile="lib/docs/concepts/client.dart" />
 
 Le logger a cinq méthodes : `trace`, `info`, `warn` et `error` prennent un message, `fatal` prend une `Exception`.
 
@@ -50,11 +50,11 @@ Le logger a cinq méthodes : `trace`, `info`, `warn` et `error` prennent un mess
 
 Pour envoyer les logs ailleurs, implémentez `LoggerContract`, exporté par `package:mineral/contracts.dart` :
 
-<Snippet file="lib/docs/concepts/client.dart" region="custom_logger" />
+<Snippet file="lib/docs/concepts/client.dart" region="custom_logger" label="lib/console_logger.dart" />
 
 Passez-le à `setLogger`. La fonction reçoit l'`Env` et renvoie le logger :
 
-<Snippet file="lib/docs/outillage/logger.dart" region="set_logger" />
+<Snippet file="lib/docs/outillage/logger.dart" region="set_logger" before="minimal" beforeFile="lib/docs/concepts/client.dart" />
 
 Votre logger remplace celui de Mineral partout, y compris pour les parties internes : les préfixes `[websocket]`, `[http]` et les autres disparaissent. `LOG_LEVEL` ne s'applique plus : le filtrage est à votre charge.
 

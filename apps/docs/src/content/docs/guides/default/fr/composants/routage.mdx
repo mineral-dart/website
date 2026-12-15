@@ -46,11 +46,11 @@ Un composant interactif réunit dans une classe le `customId`, la construction d
 
 Un bouton interactif :
 
-<Snippet file="lib/docs/composants/routage.dart" region="button" />
+<Snippet file="lib/docs/composants/routage.dart" region="button" label="lib/components/join_button.dart" />
 
 Enregistrez les composants avec `client.register`, comme une commande ou un event :
 
-<Snippet file="lib/docs/composants/routage.dart" region="register" />
+<Snippet file="lib/docs/composants/routage.dart" region="register" before="minimal" beforeFile="lib/docs/concepts/client.dart" />
 
 Mineral range les composants par `customId`. Enregistrer un deuxième composant avec le même `customId` remplace le premier.
 
@@ -62,7 +62,7 @@ Mineral range les composants par `customId`. Enregistrer un deuxième composant 
 
 Hors du client, le mixin `Components`, importé depuis `package:mineral/container.dart`, donne le même accès par `components` :
 
-<Snippet file="lib/docs/composants/routage.dart" region="mixin" />
+<Snippet file="lib/docs/composants/routage.dart" region="mixin" label="lib/services/event_announcer.dart" />
 
 Si aucun composant ne porte ce `customId`, `get` lève une `InvalidComponentException`.
 
@@ -70,17 +70,17 @@ Si aucun composant ne porte ce `customId`, `get` lève une `InvalidComponentExce
 
 `handle` reçoit l'interface commune (`ButtonContext`, `SelectContext`, `ModalContext`), qui donne `customId` et `interaction`. Pour les méthodes propres au serveur ou au message privé, testez le type :
 
-<Snippet file="lib/docs/composants/routage.dart" region="guild_context" />
+<Snippet file="lib/docs/composants/routage.dart" region="guild_context" label="lib/components/locate_button.dart" />
 
 ### Modale et menu interactifs
 
 Pour une modale, déclarez `T` en `Map<String, dynamic>`, pour la même raison que dans [Modales](/fr/guides/composants/modals#recevoir-les-réponses) :
 
-<Snippet file="lib/docs/composants/routage.dart" region="modal" />
+<Snippet file="lib/docs/composants/routage.dart" region="modal" label="lib/components/suggestion_modal.dart" />
 
 Pour un menu, `SelectMenu.text` renvoie un `SelectMenu` sans type précis. Implémenter `InteractiveSelectMenu<List<String>>` avec un type concret ne passe pas l'analyse quand `strict-casts` est activé, comme dans les options d'analyse de ce dépôt. Implémentez plutôt `InteractiveSelectMenu` sans paramètre de type et précisez le type des valeurs avec `covariant`. Un menu d'options reçoit une `List<String>` :
 
-<Snippet file="lib/docs/composants/routage.dart" region="select" />
+<Snippet file="lib/docs/composants/routage.dart" region="select" label="lib/components/topic_menu.dart" />
 
 :::callout{variant="warning"}
 Dans la version actuelle de Mineral, les menus de membres, de rôles et de salons transmettent à un menu interactif des valeurs dont le type exact varie (`Iterable` paresseux, listes d'entités nullables). Pour ces menus, préférez les events de [Menus de sélection](/fr/guides/composants/menus-selection), dont les valeurs sont des listes typées.

@@ -28,7 +28,7 @@ Future<void> clientLogger() async {
 Future<void> customLogger() async {
   // #region set_logger
   final client = ClientBuilder().setLogger((_) => ConsoleLogger()).build();
-  // #endregion
 
   await client.init();
+  // #endregion
 }

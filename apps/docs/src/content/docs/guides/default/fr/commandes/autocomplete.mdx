@@ -17,7 +17,7 @@ L'autocomplétion affiche des suggestions sous une option pendant que le membre 
 
 Passez `autocomplete: true` et une fonction `onAutocomplete` à `Option.string`, `Option.integer` ou `Option.double` :
 
-<Snippet file="lib/docs/commandes/autocomplete.dart" region="search" />
+<Snippet file="lib/docs/commandes/autocomplete.dart" region="search" label="lib/commands/search_command.dart" />
 
 À chaque frappe, Discord envoie une interaction d'autocomplétion. Mineral appelle la fonction `onAutocomplete` de l'option en cours de saisie, puis renvoie à Discord la liste de `Choice` obtenue. Seuls les 25 premiers choix sont envoyés : c'est la limite fixée par Discord.
 

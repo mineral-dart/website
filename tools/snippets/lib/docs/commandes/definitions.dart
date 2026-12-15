@@ -49,7 +49,12 @@ void configure(Client client) {
         builder.setContext(CommandContextType.global);
       })
       ..setHandler('greet', (CommandContext ctx, CommandOptions options) async {
-        await ctx.interaction.reply(builder: MessageBuilder.text('Hello!'));
+        final member = options.require<Member>('member');
+        final tone = options.require<String>('tone');
+
+        await ctx.interaction.reply(
+          builder: MessageBuilder.text('$tone, ${member.username}!'),
+        );
       });
   });
   // #endregion
