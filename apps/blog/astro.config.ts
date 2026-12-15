@@ -68,6 +68,8 @@ export default defineConfig({
         '@explainer/ui > @radix-ui/react-tabs',
         '@explainer/ui > @radix-ui/react-toggle-group',
         '@explainer/ui > @radix-ui/react-dropdown-menu',
+        // Mermaid diagrams in the articles load it on the client.
+        '@explainer/mdx > mermaid',
       ],
     },
     // Pin the HMR websocket to the blog dev port (Vite defaults to 5173).

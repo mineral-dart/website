@@ -5,7 +5,7 @@ import { Resvg } from '@resvg/resvg-js'
 export async function renderThumbnail(svg: string): Promise<Buffer> {
   const resvg = new Resvg(svg, {
     background: 'transparent',
-    fitTo: { mode: 'width', value: 960 },
+    fitTo: { mode: 'width', value: 1200 },
   })
   const png = resvg.render()
   return png.asPng() as Buffer

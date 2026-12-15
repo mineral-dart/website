@@ -21,7 +21,7 @@ const t = useTranslations(locale)
   href={href}
   class="group flex h-full min-w-0 flex-col transition-colors hover:bg-soft focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
 >
-  <img src={cover} alt="" loading="lazy" class="aspect-16/10 w-full border-b border-border bg-muted object-cover" />
+  <img src={cover} alt="" loading="lazy" class="aspect-[1200/630] w-full border-b border-border bg-muted object-cover" />
   <div class="flex flex-1 flex-col gap-2.5 px-[26px] py-6 max-[900px]:px-5">
     <p class="font-mono text-[11px] tracking-[.14em] text-muted-foreground uppercase">
       <time datetime={date.toISOString()}>{formatDate(date, locale)}</time> · {readingTime} {t('post.minRead')}

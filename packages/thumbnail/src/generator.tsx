@@ -2,7 +2,9 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { resolve, dirname } from 'node:path'
 import satori from 'satori'
+import { GEM, GEM_PALETTE } from './gem'
 import { resolveColor } from './colors'
+import { generateStrata } from './strata'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const asset = (name: string) => readFileSync(resolve(__dirname, 'assets', name))
@@ -10,7 +12,7 @@ const asset = (name: string) => readFileSync(resolve(__dirname, 'assets', name))
 const groteskRegular = asset('space-grotesk-latin-400-normal.woff')
 const groteskMedium = asset('space-grotesk-latin-500-normal.woff')
 const monoMedium = asset('jetbrains-mono-latin-500-normal.woff')
-const logo = `data:image/svg+xml;base64,${asset('logo.svg').toString('base64')}`
+const logo = dataUri(asset('logo.svg').toString('utf8'))
 
 // Dark theme tokens of packages/ui/src/styles/globals.css.
 const color = {
@@ -18,13 +20,21 @@ const color = {
   foreground: '#ecf0f2',
   muted: '#8b979e',
   border: '#232a2e',
+  rock: ['#14191c', '#192024', '#1f282d', '#263137'],
 }
 
-const WIDTH = 960
-const HEIGHT = 540
-// Same framed column as the site: vertical rules and two horizontal bands.
-const GUTTER = 56
-const BAND = 64
+// Same size as the Open Graph images of ferriskey.rs, autharie.fr, ferristrace.dev.
+const WIDTH = 1200
+const HEIGHT = 630
+const FRAME = 60
+const PADDING = 84
+
+// Strata band at the bottom, in 8px pixels like the landing.
+const PIXEL = 8
+const STRATA_ROWS = 24
+
+// Big gem on the right, in 14px pixels.
+const GEM_PIXEL = 14
 
 export interface ThumbnailOptions {
   headline?: string
@@ -36,7 +46,18 @@ export interface ThumbnailOptions {
 export async function generateThumbnail(options: ThumbnailOptions): Promise<string> {
   const { headline, title, description } = options
   const accent = resolveColor(options.primaryColor)
-  const mono = { fontFamily: 'JetBrains Mono', fontWeight: 500, letterSpacing: '0.14em', textTransform: 'uppercase' as const }
+  const mono = {
+    fontFamily: 'JetBrains Mono',
+    fontWeight: 500,
+    letterSpacing: '0.14em',
+    textTransform: 'uppercase' as const,
+  }
+  const eyebrow = [headline, 'Dart', 'Discord'].filter(Boolean).join(' · ')
+
+  const gemWidth = GEM[0].length * GEM_PIXEL
+  const gemHeight = GEM.length * GEM_PIXEL
+  const gemLeft = WIDTH - FRAME - 80 - gemWidth
+  const gemTop = 92
 
   return satori(
     <div
@@ -44,50 +65,59 @@ export async function generateThumbnail(options: ThumbnailOptions): Promise<stri
         width: WIDTH,
         height: HEIGHT,
         display: 'flex',
-        flexDirection: 'column',
+        position: 'relative',
         backgroundColor: color.background,
         fontFamily: 'Space Grotesk',
         color: color.foreground,
-        position: 'relative',
       }}
     >
-      {/* Frame rules */}
-      <div style={{ position: 'absolute', left: GUTTER, top: 0, width: 1, height: HEIGHT, backgroundColor: color.border }} />
-      <div style={{ position: 'absolute', right: GUTTER, top: 0, width: 1, height: HEIGHT, backgroundColor: color.border }} />
-      <div style={{ position: 'absolute', left: 0, top: BAND, width: WIDTH, height: 1, backgroundColor: color.border }} />
-      <div style={{ position: 'absolute', left: 0, bottom: BAND, width: WIDTH, height: 1, backgroundColor: color.border }} />
-
-      {/* Top band: brand and section */}
+      {/* Glow behind the gem */}
       <div
         style={{
-          height: BAND,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: `0 ${GUTTER + 28}px`,
+          position: 'absolute',
+          left: gemLeft - 220,
+          top: gemTop - 200,
+          width: gemWidth + 440,
+          height: gemHeight + 400,
+          backgroundImage: `radial-gradient(circle at center, ${accent}33 0%, ${accent}12 35%, transparent 68%)`,
         }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <img src={logo} width={26} height={28} />
-          <span style={{ fontSize: 24, fontWeight: 500, letterSpacing: '-0.02em' }}>Mineral</span>
-        </div>
-        {headline && <span style={{ ...mono, fontSize: 15, color: accent }}>{headline}</span>}
-      </div>
+      />
 
-      {/* Body */}
+      {/* Frame rules, as the site's column */}
+      <div style={{ position: 'absolute', left: FRAME, top: 0, width: 1, height: HEIGHT, backgroundColor: color.border }} />
+      <div style={{ position: 'absolute', right: FRAME, top: 0, width: 1, height: HEIGHT, backgroundColor: color.border }} />
+
+      <img
+        src={strataSvg(title)}
+        width={WIDTH}
+        height={STRATA_ROWS * PIXEL}
+        style={{ position: 'absolute', left: 0, bottom: 0 }}
+      />
+      <img src={gemSvg()} width={gemWidth} height={gemHeight} style={{ position: 'absolute', left: gemLeft, top: gemTop }} />
+      <img src={sparklesSvg(accent)} width={WIDTH} height={HEIGHT} style={{ position: 'absolute', left: 0, top: 0 }} />
+
+      {/* Text column */}
       <div
         style={{
-          flex: 1,
+          position: 'absolute',
+          left: PADDING,
+          top: 56,
+          width: 700,
           display: 'flex',
           flexDirection: 'column',
-          justifyContent: 'center',
-          padding: `0 ${GUTTER + 28}px`,
         }}
       >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+          <img src={logo} width={30} height={32} />
+          <span style={{ fontSize: 28, fontWeight: 500, letterSpacing: '-0.02em' }}>Mineral</span>
+        </div>
+
+        <span style={{ ...mono, marginTop: 60, fontSize: 17, color: accent }}>{eyebrow}</span>
         <div
           style={{
             display: 'block',
-            fontSize: 58,
+            marginTop: 18,
+            fontSize: 52,
             fontWeight: 500,
             lineHeight: 1.05,
             letterSpacing: '-0.035em',
@@ -101,9 +131,9 @@ export async function generateThumbnail(options: ThumbnailOptions): Promise<stri
           <div
             style={{
               display: 'block',
-              marginTop: 24,
-              fontSize: 24,
-              lineHeight: 1.45,
+              marginTop: 18,
+              fontSize: 22,
+              lineHeight: 1.4,
               color: color.muted,
               lineClamp: 2,
               overflow: 'hidden',
@@ -112,24 +142,6 @@ export async function generateThumbnail(options: ThumbnailOptions): Promise<stri
             {description}
           </div>
         )}
-      </div>
-
-      {/* Bottom band */}
-      <div
-        style={{
-          height: BAND,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: `0 ${GUTTER + 28}px`,
-        }}
-      >
-        <span style={{ ...mono, fontSize: 14, color: color.muted }}>Taillé en Dart</span>
-        <div style={{ display: 'flex', gap: 6 }}>
-          <div style={{ width: 10, height: 10, backgroundColor: accent }} />
-          <div style={{ width: 10, height: 10, backgroundColor: accent, opacity: 0.55 }} />
-          <div style={{ width: 10, height: 10, backgroundColor: accent, opacity: 0.25 }} />
-        </div>
       </div>
     </div>,
     {
@@ -141,5 +153,83 @@ export async function generateThumbnail(options: ThumbnailOptions): Promise<stri
         { name: 'JetBrains Mono', data: monoMedium, weight: 500 },
       ],
     },
+  )
+}
+
+function dataUri(svg: string): string {
+  return `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`
+}
+
+/** Stable seed per title, so each page gets its own landscape and rebuilds give the same image. */
+function seedOf(text: string): number {
+  let hash = 7
+  for (const char of text) hash = (hash * 31 + char.charCodeAt(0)) % 2147483646
+  return hash + 1
+}
+
+function pixelColor(key: string): string | undefined {
+  if (key.startsWith('rock')) return color.rock[Number(key.slice(4)) - 1]
+  return GEM_PALETTE[key]
+}
+
+/** The landing's strata (rock bands, crystals, veins) as one SVG of merged pixel runs. */
+function strataSvg(title: string): string {
+  const columns = WIDTH / PIXEL
+  const { pixels } = generateStrata(columns, STRATA_ROWS, seedOf(title))
+  const grid = new Map<string, string>()
+  for (const [x, y, key] of pixels) {
+    const fill = pixelColor(key)
+    if (fill) grid.set(`${x},${y}`, fill)
+  }
+
+  const rects: string[] = []
+  for (let y = 0; y < STRATA_ROWS; y++) {
+    let x = 0
+    while (x < columns) {
+      const fill = grid.get(`${x},${y}`)
+      if (!fill) {
+        x++
+        continue
+      }
+      let end = x + 1
+      while (end < columns && grid.get(`${end},${y}`) === fill) end++
+      rects.push(`<rect x="${x}" y="${y}" width="${end - x}" height="1" fill="${fill}"/>`)
+      x = end
+    }
+  }
+
+  return dataUri(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${columns} ${STRATA_ROWS}" shape-rendering="crispEdges">${rects.join('')}</svg>`,
+  )
+}
+
+function gemSvg(): string {
+  const rects = GEM.flatMap((row, y) =>
+    row.split('').flatMap((key, x) =>
+      GEM_PALETTE[key] ? [`<rect x="${x}" y="${y}" width="1" height="1" fill="${GEM_PALETTE[key]}"/>`] : [],
+    ),
+  )
+  return dataUri(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${GEM[0].length} ${GEM.length}" shape-rendering="crispEdges">${rects.join('')}</svg>`,
+  )
+}
+
+/** A few pixel sparkles around the gem. */
+function sparklesSvg(accent: string): string {
+  const sparkles: Array<[number, number, number]> = [
+    [880, 120, 8],
+    [1068, 210, 6],
+    [905, 300, 6],
+    [1040, 92, 4],
+    [990, 352, 4],
+  ]
+  const shapes = sparkles
+    .map(([x, y, s]) => {
+      const h = s / 2
+      return `<rect x="${x - h}" y="${y - s * 1.5}" width="${s}" height="${s * 3}" fill="${accent}"/><rect x="${x - s * 1.5}" y="${y - h}" width="${s * 3}" height="${s}" fill="${accent}"/>`
+    })
+    .join('')
+  return dataUri(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${HEIGHT}" shape-rendering="crispEdges" opacity="0.8">${shapes}</svg>`,
   )
 }
