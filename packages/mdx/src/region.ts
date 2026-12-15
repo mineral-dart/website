@@ -6,12 +6,21 @@ function dedent(lines: string[]): string[] {
   return lines.map((line) => line.slice(Math.min(strip, line.length - line.trimStart().length)))
 }
 
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
 export function extractRegion(source: string, name?: string): string {
   const whole = source.replace(/\n+$/, '')
-  if (!name) return whole
+  if (!name) {
+    return whole
+      .split('\n')
+      .filter((line) => !/^\s*(\/\/|#) #(region(\s.*)?|endregion)\s*$/.test(line))
+      .join('\n')
+  }
 
   const lines = source.split('\n')
-  const start = lines.findIndex((line) => new RegExp(`^\\s*(//|#) #region ${name}\\s*$`).test(line))
+  const start = lines.findIndex((line) => new RegExp(`^\\s*(//|#) #region ${escapeRegExp(name)}\\s*$`).test(line))
   if (start === -1) throw new Error(`Region "${name}" not found`)
 
   const end = lines.findIndex((line, i) => i > start && /^\s*(\/\/|#) #endregion\s*$/.test(line))

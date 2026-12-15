@@ -23,8 +23,8 @@ export const defaultConfig: SiteConfig = {
     builtWith: 'footer.builtWith',
     links: {
       documentation: [
-        { label: 'footer.links.gettingStarted', href: '/{locale}/mineral/introduction' },
-        { label: 'footer.links.deployment', href: '/{locale}/mineral/deploiement' },
+        { label: 'footer.links.gettingStarted', href: '/{locale}/decouvrir/' },
+        { label: 'footer.links.deployment', href: '/{locale}/deploiement/' },
       ],
       resources: [
         { label: 'footer.links.github', href: 'https://github.com/mineral-dart/mineral', external: true },

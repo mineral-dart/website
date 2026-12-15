@@ -21,7 +21,7 @@ export function ProjectTabs({ projects, currentProject, switchUrls }: ProjectTab
               key={project.name}
               href={switchUrls[project.name] ?? '#'}
               className={cn(
-                'flex items-center gap-2 -mb-px border-b-2 px-4 py-2 text-sm whitespace-nowrap transition-colors',
+                'flex items-center gap-2 -mb-px border-b-2 px-4 py-2 font-mono text-xs uppercase tracking-widest whitespace-nowrap transition-colors',
                 index === 0 && 'pl-0',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-t-sm',
                 isActive
@@ -30,7 +30,7 @@ export function ProjectTabs({ projects, currentProject, switchUrls }: ProjectTab
               )}
             >
               {project.icon && <Icon icon={`lucide:${project.icon}`} className="size-4 shrink-0" />}
-              {project.name}
+              {project.title ?? project.name}
             </a>
           )
         })}

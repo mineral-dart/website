@@ -1,15 +1,17 @@
 ---
 import { getCollection } from 'astro:content'
-import { parsePath, buildHref, getLocales } from '../lib/docs'
+import { parsePath, buildHref, getLocales, getProjects, loadMetaFiles } from '../lib/docs'
 
 const allDocs = await getCollection('docs')
 const locales = getLocales(allDocs)
+const metaFiles = loadMetaFiles(import.meta.glob('../content/docs/**/_meta.json', { eager: true }))
+const firstProject = getProjects(allDocs, metaFiles)[0]?.name
 
 // Find the first entry per locale for the redirect map
 const localeRedirects: Record<string, string> = {}
 for (const locale of locales) {
   const first = allDocs
-    .filter((e) => parsePath(e.id).locale === locale)
+    .filter((e) => parsePath(e.id).locale === locale && parsePath(e.id).project === firstProject)
     .sort((a, b) => (a.data.order ?? Infinity) - (b.data.order ?? Infinity))[0]
   if (first) {
     localeRedirects[locale] = buildHref(first)

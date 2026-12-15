@@ -37,6 +37,19 @@ describe('extractRegion', () => {
     expect(extractRegion(source, 'r')).toBe('line1\n\nline2')
   })
 
+  it('strips marker lines when no name is given', () => {
+    expect(extractRegion(dart)).toBe(
+      "import 'a.dart';\n\nfinal a = 1;\n\nfinal b = 2;",
+    )
+  })
+
+  it('treats regex characters in the name literally', () => {
+    const source = '// #region a.b\nx\n// #endregion\n// #region aXb\ny\n// #endregion'
+    expect(extractRegion(source, 'a.b')).toBe('x')
+    expect(extractRegion('// #region (\nx\n// #endregion', '(')).toBe('x')
+    expect(() => extractRegion('// #region aXb\ny\n// #endregion', 'a.b')).toThrow()
+  })
+
   it('returns the whole file when there is no marker', () => {
     expect(extractRegion('a: 1\nb: 2\n')).toBe('a: 1\nb: 2')
   })

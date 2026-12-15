@@ -26,6 +26,8 @@ export interface ProjectInfo {
   versions: string[]
   hasVersioning: boolean
   icon?: string
+  title?: string
+  order?: number
 }
 
 export interface DocsContext {
@@ -72,8 +74,8 @@ export function buildHrefFromParts(
   return `/${locale}/${project}${versionSegment}/${segments.join('/')}`
 }
 
-/** Extract all unique projects with their versions from the collection */
-export function getProjectsInfo(entries: CollectionEntry<'docs'>[], metaFiles?: Record<string, MetaFile>): ProjectInfo[] {
+/** Extract all unique projects with their versions, sorted by `_meta.json` order */
+export function getProjects(entries: CollectionEntry<'docs'>[], metaFiles?: Record<string, MetaFile>): ProjectInfo[] {
   const projectMap = new Map<string, Set<string>>()
 
   for (const entry of entries) {
@@ -84,12 +86,16 @@ export function getProjectsInfo(entries: CollectionEntry<'docs'>[], metaFiles?: 
     projectMap.get(project)!.add(version)
   }
 
-  return Array.from(projectMap.entries()).map(([name, versions]) => ({
-    name,
-    versions: Array.from(versions).sort(),
-    hasVersioning: versions.size > 1 || !versions.has('default'),
-    icon: metaFiles?.[name]?.icon,
-  }))
+  return Array.from(projectMap.entries())
+    .map(([name, versions]) => ({
+      name,
+      versions: Array.from(versions).sort(),
+      hasVersioning: versions.size > 1 || !versions.has('default'),
+      icon: metaFiles?.[name]?.icon,
+      title: metaFiles?.[name]?.title,
+      order: metaFiles?.[name]?.order,
+    }))
+    .sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity) || a.name.localeCompare(b.name))
 }
 
 /** Extract all unique locales from the collection */
@@ -112,7 +118,7 @@ export function buildDocsContext(
     project,
     version,
     locale,
-    projects: getProjectsInfo(entries, metaFiles),
+    projects: getProjects(entries, metaFiles),
     locales: getLocales(entries),
   }
 }
