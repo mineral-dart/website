@@ -18,7 +18,7 @@ export function LandingHeader({ appUrlOverrides }: LandingHeaderProps) {
     <SiteHeader
       links={siteHeaderLinks(appUrlOverrides)}
       labels={siteHeaderLabels(locale)}
-      getStartedHref="#build"
+      getStartedHref="/#build"
       locale={locale}
       onLocaleToggle={toggle}
     />
