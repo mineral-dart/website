@@ -2,13 +2,21 @@
 import Base from './base.astro'
 import { formatDate } from '../lib/posts'
 import { TableOfContents } from '../components/TableOfContents'
+import { AuthorCard } from '../components/AuthorCard'
 import { ShareButtons } from '../components/ShareButtons'
+import PostPagination from '../components/PostPagination.astro'
 import { useTranslations } from '../i18n/utils'
+import type { Author } from '../lib/authors'
 
 interface Heading {
   depth: number
   slug: string
   text: string
+}
+
+interface AdjacentLink {
+  title: string
+  href: string
 }
 
 interface Props {
@@ -21,68 +29,72 @@ interface Props {
   readingTime: number
   headings: Heading[]
   url: string
-  author?: { name: string; title: string; avatar: string; href?: string }
-  locale?: string
+  author?: Author
+  locale: string
   localeSwitchUrls?: Record<string, string>
+  prev?: AdjacentLink
+  next?: AdjacentLink
 }
 
-const { title, description, date, tags, cover, thumbnail, readingTime, headings, url, author, locale = 'en', localeSwitchUrls } = Astro.props
+const { title, description, date, tags, cover, thumbnail, readingTime, headings, url, author, locale, localeSwitchUrls, prev, next } =
+  Astro.props
 const t = useTranslations(locale)
+
+// Same article styles as the docs pages (apps/docs/src/layouts/docs.astro).
+const articleClass =
+  'text-base leading-[1.7] text-foreground [&_:not(pre)>code]:rounded-[3px] [&_:not(pre)>code]:border [&_:not(pre)>code]:border-border [&_:not(pre)>code]:bg-soft [&_:not(pre)>code]:px-[0.35em] [&_:not(pre)>code]:py-[0.1em] [&_:not(pre)>code]:font-mono [&_:not(pre)>code]:text-[0.875em]'
 ---
 
 <Base title={title} description={description} thumbnail={thumbnail} locale={locale} localeSwitchUrls={localeSwitchUrls}>
-  <div class="mb-8">
-    <a href="/" class="text-sm font-medium text-primary hover:underline transition-colors">
-      &larr; {t('post.back')}
-    </a>
-  </div>
-
-  <div class="flex gap-8 relative">
-    <!-- Left column: Share buttons (sticky) -->
-    <aside class="hidden lg:block w-12 shrink-0">
-      <ShareButtons url={url} title={title} locale={locale} client:load />
-    </aside>
-
-    <!-- Center column: Article -->
-    <article class="min-w-0 flex-1 max-w-3xl">
-      <header class="mb-8">
-        <h1 class="text-4xl md:text-5xl font-bold tracking-tight leading-tight mb-4">{title}</h1>
-        <p class="text-lg text-muted-foreground mb-4">{description}</p>
-        <p class="text-sm text-muted-foreground">
-          {t('post.published')} {formatDate(date, locale)}
+  <div class="flex flex-1">
+    <div class="min-w-0 flex-1 px-5 pt-10 pb-16 sm:px-10">
+      <header>
+        <p class="mb-4 flex flex-wrap items-center gap-1.5 font-mono text-[11px] tracking-[.14em] text-accent-text uppercase">
+          <a href="/" class="underline-offset-4 hover:underline">Blog</a>
+          <span class="text-muted-foreground">/</span>
+          <time datetime={date.toISOString()}>{formatDate(date, locale)}</time>
+          <span class="text-muted-foreground">·</span>
+          <span>{readingTime} {t('post.minRead')}</span>
         </p>
+        <h1 class="mb-6 text-[clamp(32px,4vw,44px)] leading-[1.05] font-medium tracking-[-.035em]">{title}</h1>
+        <p class="mb-6 max-w-[40em] text-lg leading-[1.6] text-muted-foreground">{description}</p>
+        {tags.length > 0 && (
+          <ul class="mb-10 flex flex-wrap gap-2">
+            {tags.map((tag) => (
+              <li>
+                <a
+                  href={`/?tags=${encodeURIComponent(tag)}`}
+                  class="block border border-border px-2.5 py-1.5 font-mono text-[11px] leading-none tracking-[.14em] text-muted-foreground uppercase transition-colors hover:text-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  {tag}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+        {cover && <img src={cover} alt="" class="mb-10 aspect-2/1 w-full border border-border object-cover" />}
       </header>
-      {tags.length > 0 && (
-        <div class="flex flex-wrap gap-2 mb-10">
-          {tags.map((tag) => (
-            <a
-              href={`/?tags=${encodeURIComponent(tag)}`}
-              class="rounded-full border px-3 py-1 text-xs font-medium text-muted-foreground hover:text-primary hover:border-primary transition-colors"
-            >
-              {tag}
-            </a>
-          ))}
-        </div>
-      )}
-      {cover && (
-        <img
-          src={cover}
-          alt={title}
-          class="w-full aspect-2/1 object-cover rounded-xl mb-10"
-        />
-      )}
-      <div class="prose prose-neutral dark:prose-invert max-w-none">
-        <slot />
-      </div>
-      <!-- Share buttons mobile (bottom of article) -->
-      <div class="lg:hidden mt-10">
-        <ShareButtons url={url} title={title} locale={locale} horizontal client:load />
-      </div>
-    </article>
 
-    <!-- Right column: Table of Contents (sticky) -->
-    <aside class="hidden xl:block w-56 shrink-0">
-      <TableOfContents headings={headings} locale={locale} author={author} client:load />
+      <article class={articleClass}>
+        <slot />
+      </article>
+
+      <div class="mt-16 flex flex-col gap-8 border-t border-border pt-8 xl:hidden">
+        {author && <AuthorCard author={author} label={t('author.label')} />}
+        <ShareButtons url={url} title={title} locale={locale} client:visible />
+      </div>
+
+      <PostPagination prev={prev} next={next} labels={{ previous: t('post.previous'), next: t('post.next') }} />
+    </div>
+
+    <aside class="hidden w-56 shrink-0 border-l border-border xl:block">
+      <div class="sticky top-12 flex max-h-[calc(100vh-3rem)] flex-col gap-8 overflow-y-auto py-8">
+        <TableOfContents headings={headings} title={t('toc.title')} client:load />
+        {author && <AuthorCard author={author} label={t('author.label')} className="px-4" />}
+        <div class="px-4">
+          <ShareButtons url={url} title={title} locale={locale} client:visible />
+        </div>
+      </div>
     </aside>
   </div>
 </Base>

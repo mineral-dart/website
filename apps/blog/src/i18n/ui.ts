@@ -16,9 +16,9 @@ export const ui = {
 
 
     // Post layout
-    'post.back': 'Back to writing',
-    'post.published': 'Published',
     'post.minRead': 'min read',
+    'post.previous': 'Newer article',
+    'post.next': 'Older article',
 
 
     // Navbar
@@ -30,8 +30,6 @@ export const ui = {
     // Table of contents
     'toc.title': 'On this page',
 
-    // Sponsors
-    'sponsors.title': 'Sponsors',
 
     // Author
     'author.label': 'Written by',
@@ -41,6 +39,7 @@ export const ui = {
     'share.twitter': 'Share on Twitter',
     'share.facebook': 'Share on Facebook',
     'share.copyLink': 'Copy link',
+    'share.title': 'Share',
   },
   fr: {
     // Index page
@@ -57,9 +56,9 @@ export const ui = {
 
 
     // Post layout
-    'post.back': "Retour aux articles",
-    'post.published': 'Publié le',
     'post.minRead': 'min de lecture',
+    'post.previous': 'Article plus récent',
+    'post.next': 'Article plus ancien',
 
 
     // Navbar
@@ -71,8 +70,6 @@ export const ui = {
     // Table of contents
     'toc.title': 'Sur cette page',
 
-    // Sponsors
-    'sponsors.title': 'Sponsors',
 
     // Author
     'author.label': 'Écrit par',
@@ -82,6 +79,7 @@ export const ui = {
     'share.twitter': 'Partager sur Twitter',
     'share.facebook': 'Partager sur Facebook',
     'share.copyLink': 'Copier le lien',
+    'share.title': 'Partager',
   },
 } as const
 

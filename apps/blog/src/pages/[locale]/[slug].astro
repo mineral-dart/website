@@ -1,13 +1,16 @@
 ---
 import { getCollection, render } from 'astro:content'
 import PostLayout from '../../layouts/post.astro'
-import { getPublishedPosts, getPostSlug, getPostLocale, getPostHref, getLocales, getReadingTime, buildLocaleSwitchUrls } from '../../lib/posts'
+import { getPublishedPosts, getPostSlug, getPostLocale, getPostHref, getLocales, getReadingTime, buildLocaleSwitchUrls, getAdjacentPosts, type Post } from '../../lib/posts'
 import { getAuthor } from '../../lib/authors'
 import Pre from '@explainer/mdx/overrides/pre.astro'
 import Blockquote from '@explainer/mdx/overrides/blockquote.astro'
 import MathBlock from '@explainer/mdx/components/math.astro'
 import MermaidBlock from '@explainer/mdx/components/mermaid.astro'
-import { Code, H1, H2, H3, H4, H5, H6, Link, Paragraph, UnorderedList, OrderedList } from '@explainer/mdx'
+import {
+  Code, H1, H2, H3, H4, H5, H6, Link, Paragraph, UnorderedList, OrderedList,
+  Table, TableHead, TableRow, TableHeaderCell, TableCell,
+} from '@explainer/mdx'
 
 export async function getStaticPaths() {
   const allPosts = await getCollection('posts')
@@ -28,6 +31,8 @@ const readingTime = getReadingTime(post.body ?? '')
 const articleUrl = new URL(getPostHref(post), Astro.site ?? Astro.url.origin).href
 const localeSwitchUrls = buildLocaleSwitchUrls(allPosts, post, locales)
 const author = post.data.author ? getAuthor(post.data.author) : undefined
+const adjacent = getAdjacentPosts(allPosts, post)
+const toLink = (p?: Post) => (p ? { title: p.data.title, href: getPostHref(p) } : undefined)
 ---
 
 <PostLayout
@@ -43,11 +48,14 @@ const author = post.data.author ? getAuthor(post.data.author) : undefined
   author={author}
   locale={locale}
   localeSwitchUrls={localeSwitchUrls}
+  prev={toLink(adjacent.prev)}
+  next={toLink(adjacent.next)}
 >
   <Content components={{
     h1: H1, h2: H2, h3: H3, h4: H4, h5: H5, h6: H6,
     a: Link, p: Paragraph, ul: UnorderedList, ol: OrderedList,
     pre: Pre, code: Code, blockquote: Blockquote,
+    table: Table, thead: TableHead, tr: TableRow, th: TableHeaderCell, td: TableCell,
     MathBlock, MermaidBlock,
   }} />
 </PostLayout>
