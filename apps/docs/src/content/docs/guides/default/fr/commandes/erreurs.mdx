@@ -1,0 +1,48 @@
+---
+title: Erreurs
+description: Recevez les erreurs levées par vos handlers de commande avec client.onCommandError et CommandFailure.
+icon: triangle-alert
+order: 8
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/domains/commands/command_result.dart, packages/core/lib/src/domains/commands/command_interaction_dispatcher.dart, packages/core/lib/src/domains/commands/command_interaction_manager.dart, packages/core/lib/src/domains/commands/command_options.dart, packages/core/example/main.dart */}
+
+# Erreurs
+
+Quand un handler de commande lève une exception, Mineral l'attrape : le bot continue de tourner. L'erreur est journalisée, puis transmise à `client.onCommandError` si vous l'avez défini.
+
+## onCommandError
+
+`onCommandError` reçoit une fonction qui prend un `CommandFailure` :
+
+<Snippet file="lib/docs/commandes/erreurs.dart" region="on_error" />
+
+`CommandFailure` contient :
+
+- **`commandName`** : le nom de la commande. Pour une sous-commande, les noms sont joints par un point, par exemple `admin.members.kick`.
+- **`error`** : l'objet levé, `Exception` ou `Error`.
+- **`stackTrace`** : la pile d'appels.
+
+Sans `onCommandError`, l'erreur est seulement journalisée : le message au niveau `error`, la pile d'appels au niveau `trace`.
+
+## Ce que onCommandError ne reçoit pas
+
+`onCommandError` ne couvre que l'exécution du handler. Ne passent pas par lui :
+
+- une option obligatoire absente de l'interaction : Mineral journalise une erreur et n'appelle pas le handler ;
+- une erreur levée pendant la préparation du contexte, avant l'appel du handler ;
+- une erreur levée par une fonction d'[autocomplétion](/fr/guides/commandes/autocomplete).
+
+## Répondre au membre
+
+`CommandFailure` ne donne pas accès à l'interaction : vous ne pouvez pas répondre au membre depuis `onCommandError`. Traitez dans le handler les cas que vous pouvez prévoir, et répondez directement :
+
+<Snippet file="lib/docs/commandes/erreurs.dart" region="reply" />
+
+Pour une opération qui peut échouer, attrapez l'exception, répondez au membre, puis relancez-la si vous voulez qu'elle arrive aussi dans `onCommandError` :
+
+<Snippet file="lib/docs/commandes/erreurs.dart" region="catch" />
+
+`options.require` lève une `ArgumentError` si l'option manque ou n'a pas le type attendu. Cette erreur arrive dans `onCommandError` comme les autres. Voir [Options](/fr/guides/commandes/options#lire-les-valeurs).

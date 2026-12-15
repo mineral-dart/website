@@ -1,0 +1,47 @@
+---
+title: Sous-commandes
+description: Regroupez plusieurs actions sous une même commande avec addSubCommand, createGroup et SubCommandDeclaration.
+icon: git-branch
+order: 3
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/api/common/commands/builder/command_declaration_builder.dart, packages/core/lib/src/api/common/commands/builder/sub_command_builder.dart, packages/core/lib/src/api/common/commands/builder/command_group_builder.dart, packages/core/lib/src/api/common/commands/sub_command_declaration.dart, packages/core/lib/src/api/common/commands/builder/command_definition_builder.dart, packages/core/lib/src/domains/commands/command_interaction_dispatcher.dart */}
+
+# Sous-commandes
+
+Une sous-commande range plusieurs actions sous un même nom : `/admin status`, `/admin members kick`. Discord autorise deux niveaux : des sous-commandes, et des groupes qui contiennent des sous-commandes.
+
+## Déclarer des sous-commandes et des groupes
+
+<Snippet file="lib/docs/commandes/sous_commandes.dart" region="sub_commands" />
+
+- **`addSubCommand`** ajoute une sous-commande. Elle reçoit un `SubCommandBuilder`, qui a les mêmes méthodes qu'une commande : `setName`, `setDescription`, `addOption` et `setHandle`.
+- **`createGroup`** ajoute un groupe. Il reçoit un `CommandGroupBuilder` : un nom, une description, et ses sous-commandes avec `addSubCommand`.
+
+La commande principale n'a pas de handler : chaque sous-commande a le sien, et reçoit ses propres options. Une sous-commande sans handler fait échouer l'enregistrement de la commande.
+
+## Une sous-commande par classe
+
+Une sous-commande peut aussi être une classe qui implémente `SubCommandDeclaration`. Passez son constructeur à `registerSubCommand` :
+
+<Snippet file="lib/docs/commandes/sous_commandes.dart" region="declaration" />
+
+`registerSubCommand` appelle le constructeur et lève une `InvalidCommandException` s'il ne renvoie pas une `SubCommandDeclaration`.
+
+## Depuis un fichier
+
+Dans un [fichier de définition](/fr/guides/commandes/definitions-fichier), une clé qui contient un point déclare une sous-commande. Le champ `group` la range dans un groupe déclaré sous `groups` ; sa valeur est le nom par défaut du groupe.
+
+<Snippet file="docs/commandes/admin.json" lang="json" title="commands/admin.json" />
+
+Chaque handler est associé à la clé de sa sous-commande dans le fichier :
+
+<Snippet file="lib/docs/commandes/sous_commandes.dart" region="file" />
+
+:::callout{variant="info"}
+Dans Mineral 5.1.0, les traductions de la description d'un groupe déclaré dans un fichier ne sont pas envoyées à Discord. Le nom du groupe et ses sous-commandes gardent les leurs.
+:::
+
+Pour la liste complète des membres, voir [SubCommandBuilder](https://pub.dev/documentation/mineral/latest/mineral/SubCommandBuilder-class.html) et [CommandGroupBuilder](https://pub.dev/documentation/mineral/latest/mineral/CommandGroupBuilder-class.html) sur pub.dev.

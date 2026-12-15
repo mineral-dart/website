@@ -1,0 +1,46 @@
+---
+title: Autocomplétion
+description: Proposez des suggestions pendant que le membre tape, avec l'option autocomplete et la fonction onAutocomplete.
+icon: text-cursor-input
+order: 4
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/api/common/commands/command_option.dart, packages/core/lib/src/api/common/commands/command_choice_option.dart, packages/core/lib/src/domains/commands/contexts/autocomplete_context.dart, packages/core/lib/src/domains/commands/command_interaction_manager.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/command_interaction_create_packet.dart, packages/core/example/autocomplete/search_command.dart, packages/core/example/autocomplete/search_provider.dart */}
+
+# Autocomplétion
+
+L'autocomplétion affiche des suggestions sous une option pendant que le membre tape. Contrairement à [`ChoiceOption`](/fr/guides/commandes/options#proposer-des-choix), la liste est calculée à chaque frappe.
+
+## Activer l'autocomplétion
+
+Passez `autocomplete: true` et une fonction `onAutocomplete` à `Option.string`, `Option.integer` ou `Option.double` :
+
+<Snippet file="lib/docs/commandes/autocomplete.dart" region="search" />
+
+À chaque frappe, Discord envoie une interaction d'autocomplétion. Mineral appelle la fonction `onAutocomplete` de l'option en cours de saisie, puis renvoie à Discord la liste de `Choice` obtenue. Seuls les 25 premiers choix sont envoyés, la limite de Discord.
+
+Quand le membre valide la commande, le handler reçoit la valeur choisie comme pour une option ordinaire.
+
+`autocomplete: true` sans `onAutocomplete` lève une `ArgumentError` à la création de l'option.
+
+## Le contexte d'autocomplétion
+
+La fonction reçoit un `AutocompleteContext` :
+
+- **`name`** : le nom de l'option en cours de saisie.
+- **`value`** : le texte déjà tapé. C'est toujours une `String`, même pour une option `integer` ou `double`.
+- **`options`** : les autres options déjà remplies, indexées par nom.
+
+`options` permet d'adapter les suggestions aux autres champs, par exemple proposer les villes du pays choisi :
+
+<Snippet file="lib/docs/commandes/autocomplete.dart" region="other_options" />
+
+:::callout{variant="info"}
+Mineral range les fonctions d'autocomplétion par commande principale puis par nom d'option. Si deux sous-commandes d'une même commande ont une option autocomplétée du même nom, la dernière déclarée remplace l'autre : donnez-leur des noms distincts.
+:::
+
+L'exemple complet est dans le dépôt : [example/autocomplete](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/autocomplete).
+
+Pour la liste complète des membres, voir [AutocompleteContext](https://pub.dev/documentation/mineral/latest/mineral/AutocompleteContext-class.html) sur pub.dev.

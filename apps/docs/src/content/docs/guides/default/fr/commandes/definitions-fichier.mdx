@@ -1,0 +1,85 @@
+---
+title: Définitions par fichier
+description: Décrivez une commande dans un fichier JSON et chargez-la avec CommandDefinitionBuilder.using, placeholders compris.
+icon: file-json
+order: 6
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/api/common/commands/builder/command_definition_builder.dart, packages/core/lib/src/api/common/commands/command_definition.dart, packages/core/lib/src/domains/commands/command_declaration_bucket.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/domains/services/placeholder/placeholder.dart, packages/core/lib/src/infrastructure/services/placeholder/placeholder.dart, packages/core/lib/src/infrastructure/services/placeholder/env_placeholder.dart, packages/core/lib/services.dart */}
+
+# Définitions par fichier
+
+Une définition sépare la description d'une commande de son code. Le nom, la description, les traductions et les options vivent dans un fichier JSON ; le code ne contient que les handlers.
+
+## Le fichier
+
+<Snippet file="docs/commandes/greet.json" lang="json" title="commands/greet.json" />
+
+- **`commands`** contient une entrée par commande. La clé (`greet`) sert à retrouver la commande dans le code.
+- **`name`** et **`description`** prennent une valeur par défaut sous `_default`, et une traduction par code de langue (`fr`, `es-ES`…). `_default` est obligatoire : sans lui, le chargement lève une `InvalidCommandException`.
+- **`options`** liste les options. Chacune a un `type`, un `name`, une `description`, et `required` (par défaut `false`).
+
+Les types d'options acceptés :
+
+| `type` | Option créée |
+| --- | --- |
+| `string` | `Option.string` |
+| `integer` | `Option.integer` |
+| `double` | `Option.double` |
+| `user` | `Option.user` |
+| `channel` | `Option.channel` |
+| `role` | `Option.role` |
+| `mention` | `Option.mentionable` |
+| `choice.string` | `ChoiceOption.string` |
+| `choice.integer` | `ChoiceOption.integer` |
+| `choice.double` | `ChoiceOption.double` |
+
+Les options `choice.*` listent leurs `choices`, chacun avec un `name` et une `value`. Pour `choice.integer` et `choice.double`, écrivez la valeur entre guillemets : Mineral la convertit en nombre.
+
+<Snippet file="docs/commandes/options_types.json" lang="json" />
+
+:::callout{variant="warning"}
+Dans Mineral 5.1.0, le type `boolean` n'est pas reconnu dans un fichier : le chargement lève une `InvalidCommandException`. Les options d'un fichier ne lisent que leur valeur `_default` : leurs traductions sont ignorées. Pour une option booléenne ou traduite, déclarez la commande [dans le code](/fr/guides/commandes/slash-commands).
+:::
+
+## Charger le fichier
+
+`client.commands.define` vous donne un `CommandDefinitionBuilder`. `using` charge le fichier, `setHandler` associe un handler à la clé de la commande :
+
+<Snippet file="lib/docs/commandes/definitions.dart" region="functional" />
+
+La même définition sous forme de classe implémente `CommandDefinition`, et s'enregistre avec `client.register(GreetCommand.new)` :
+
+<Snippet file="lib/docs/commandes/definitions.dart" region="class" />
+
+Le chemin passé à `File` est relatif au dossier depuis lequel vous lancez le bot.
+
+## Compléter dans le code
+
+`configure` donne accès au builder créé depuis le fichier, pour régler ce que le fichier ne décrit pas. Ici, la commande devient [globale](/fr/guides/commandes/slash-commands#commandes-de-serveur-et-commandes-globales) :
+
+<Snippet file="lib/docs/commandes/definitions.dart" region="configure" />
+
+Pour une sous-commande, `configure` et `setHandler` prennent la clé de la sous-commande. Voir [Sous-commandes](/fr/guides/commandes/sous-commandes#depuis-un-fichier).
+
+## Placeholders
+
+`using` accepte un `placeholder`. Il remplace des marqueurs dans le texte du fichier avant sa lecture. `Placeholder`, exporté par `package:mineral/services.dart`, remplace `{{bot}}` par la valeur fournie :
+
+<Snippet file="docs/commandes/ping_placeholder.json" lang="json" title="commands/ping.json" />
+
+<Snippet file="lib/docs/commandes/definitions.dart" region="placeholder" />
+
+`EnvPlaceholder` remplace `{{ env.BOT_NAME }}` par la variable d'environnement `BOT_NAME`. Il n'expose que les clés listées dans `keys`, et jamais `TOKEN` :
+
+<Snippet file="lib/docs/commandes/definitions.dart" region="env_placeholder" />
+
+`EnvPlaceholder` lit les variables du processus et celles déclarées avec `env.defineOf`. Voir [Environnement](/fr/outillage/environnement).
+
+## Et le YAML ?
+
+`using` accepte aussi les fichiers `.yaml` et `.yml`, avec la même structure. Dans Mineral 5.1.0, leur chargement échoue avec une `NoSuchMethodError` : voir l'[issue #517](https://github.com/mineral-dart/mineral/issues/517). Utilisez JSON en attendant le correctif.
+
+Pour la liste complète des membres, voir [CommandDefinitionBuilder](https://pub.dev/documentation/mineral/latest/mineral/CommandDefinitionBuilder-class.html) sur pub.dev.
