@@ -89,8 +89,6 @@ export function thumbnailIntegration(config: ThumbnailConfig): AstroIntegration 
     name: '@explainer/thumbnail',
     hooks: {
       'astro:config:setup': ({ updateConfig, logger }) => {
-        const cache = new Map<string, Buffer>()
-
         updateConfig({
           vite: {
             plugins: [
@@ -102,14 +100,8 @@ export function thumbnailIntegration(config: ThumbnailConfig): AstroIntegration 
                       return next()
                     }
 
-                    const cached = cache.get(req.url)
-                    if (cached) {
-                      res.setHeader('Content-Type', 'image/png')
-                      res.setHeader('Cache-Control', 'no-cache')
-                      res.end(cached)
-                      return
-                    }
-
+                    // No cache: a thumbnail is regenerated on every request, so an
+                    // edited title or a changed generator shows up right away.
                     try {
                       // Posts added while the dev server runs are not in the
                       // index yet: rebuild it once before falling back to the slug.
@@ -126,7 +118,6 @@ export function thumbnailIntegration(config: ThumbnailConfig): AstroIntegration 
 
                       const png = await renderThumbnail(svg)
 
-                      cache.set(req.url, png)
                       logger.info(`Dev thumbnail generated for ${req.url}`)
 
                       res.setHeader('Content-Type', 'image/png')
