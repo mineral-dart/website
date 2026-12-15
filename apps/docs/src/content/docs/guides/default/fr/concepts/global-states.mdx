@@ -49,7 +49,9 @@ Celui-ci lit le total :
 
 Les deux boutons reçoivent la même instance de `VoteCounter`.
 
-Si aucun état n'est enregistré pour ce type, `state.read<T>()` lève une `StateError`.
+:::callout{variant="warning"}
+Dans Mineral 5.1.0, le mixin `State` échoue avec une `ServiceNotFoundException` : `GlobalStateManager` n'est pas enregistré dans le container. C'est un bug connu de Mineral ([issue à venir](#)).
+:::
 
 :::callout{variant="warning"}
 L'état vit dans la mémoire du processus. Il repart de zéro à chaque redémarrage du bot. Pour conserver une donnée entre deux lancements, enregistrez-la dans un fichier ou une base de données.

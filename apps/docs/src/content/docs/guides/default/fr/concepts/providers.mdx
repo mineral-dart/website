@@ -36,7 +36,7 @@ Passez le constructeur de chaque provider à `registerProvider` :
 <Snippet file="lib/docs/concepts/providers.dart" region="lifecycle" />
 
 - **`ready()`** est appelée par `client.init()`, provider par provider, dans l'ordre d'enregistrement, avant la connexion à la gateway. Le bot n'est donc pas encore connecté : n'y lisez pas `Bot`. Si un `ready()` lève une exception, `client.init()` s'arrête et la relance.
-- **`dispose()`** est appelée dans l'ordre inverse d'enregistrement, après la fermeture des connexions à la gateway. Une exception dans un `dispose()` est journalisée, et les providers suivants sont quand même libérés.
+- **`dispose()`** est appelée dans l'ordre inverse d'enregistrement, après la fermeture des connexions à la gateway. Une `Exception` levée dans un `dispose()` est journalisée, et les providers suivants sont quand même libérés.
 
 Avec `registerProvider(WelcomeProvider.new)` puis `registerProvider(PollProvider.new)`, `WelcomeProvider.ready()` s'exécute en premier et `WelcomeProvider.dispose()` en dernier.
 

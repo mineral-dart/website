@@ -57,6 +57,10 @@ Trois mixins lisent le container pour vous. Ajoutez-les à n'importe quelle clas
 
 <Snippet file="lib/docs/concepts/container.dart" region="mixins" />
 
+:::callout{variant="warning"}
+Dans Mineral 5.1.0, le mixin `State` échoue avec une `ServiceNotFoundException` : `GlobalStateManager` n'est pas enregistré dans le container. C'est un bug connu de Mineral ([issue à venir](#)).
+:::
+
 :::callout{variant="info"}
 `package:mineral/services.dart` exporte aussi une classe `Logger`, le logger par défaut. Si vous importez `services.dart` et `container.dart` dans le même fichier, le nom `Logger` devient ambigu et l'analyseur signale une erreur. Masquez l'un des deux avec `hide Logger` sur l'import concerné.
 :::

@@ -17,7 +17,7 @@ Le client est l'objet central de votre bot. Vous le construisez avec `ClientBuil
 
 ## La configuration vient du fichier .env
 
-`build()` lit et valide le fichier `.env` à la racine du projet. Ces clés sont obligatoires : `TOKEN`, `DART_ENV`, `LOG_LEVEL`, `INTENT`, `DISCORD_REST_API_VERSION` et `DISCORD_WS_VERSION`. Si l'une manque, `build()` lève une erreur qui nomme la clé. La seule clé facultative est `DISCORD_WS_ENCODING`.
+`build()` lit et valide l'environnement. Mineral cherche, dans le dossier courant, le fichier `.env.<DART_ENV>` (par exemple `.env.production`), et à défaut le fichier `.env`. Sans fichier, il valide les variables d'environnement du processus. Voir [Environnement](/fr/outillage/environnement). Ces clés sont obligatoires : `TOKEN`, `DART_ENV`, `LOG_LEVEL`, `INTENT`, `DISCORD_REST_API_VERSION` et `DISCORD_WS_VERSION`. Si l'une manque, `build()` lève une erreur qui nomme la clé. La seule clé facultative est `DISCORD_WS_ENCODING`.
 
 Le [Démarrage rapide](/fr/decouvrir/demarrage-rapide) donne un fichier `.env` complet. La page [Environnement](/fr/outillage/environnement) détaille chaque variable.
 
@@ -44,6 +44,8 @@ Un intent privilégié doit aussi être activé pour votre application, dans l'o
 - **`setEncoder`** choisit le format des messages de la gateway : `WebsocketEncoder.json` (par défaut) ou `WebsocketEncoder.etf`. La clé `DISCORD_WS_ENCODING` du `.env`, si elle est présente, est prioritaire.
 - **`setCache`** branche un cache. `MemoryProvider` vient du paquet `mineral_cache`. Sans cache, les lectures passent par l'API REST. Voir [Cache](/fr/outillage/cache).
 - **`setLogger`** remplace le logger par défaut. Il reçoit une fonction qui prend l'`Env` et renvoie un `LoggerContract`. Voir [Logger](/fr/outillage/logger).
+
+Les fonctions passées à `setLogger` et `setCache` reçoivent l'`Env`, mais elles s'exécutent avant que `build()` ne charge le `.env` : à ce moment, l'`Env` ne contient pas encore ses valeurs.
 
 Un logger implémente les cinq méthodes de `LoggerContract` :
 
