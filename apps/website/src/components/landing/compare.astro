@@ -7,7 +7,7 @@ import classSrc from '../../../../../tools/snippets/lib/message_class.dart?raw'
 import jsSrc from '../../../../../tools/snippets/other/discordjs_message.js?raw'
 import nyxxSrc from '../../../../../tools/snippets/other/nyxx_message.dart?raw'
 
-const blockClass = 'h-full min-w-0 border-0'
+const blockClass = 'flex h-full min-w-0 flex-col border-0 [&>div]:flex-1 [&_pre]:h-full'
 const mineralClass = `${extractRegion(classSrc, 'message_class')}\n\n${extractRegion(classSrc, 'message_class_register')}`
 ---
 
