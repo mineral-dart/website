@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildLocaleSwitchUrls, getAdjacentPosts, getLocales, type Post } from './posts'
+import { buildLocaleSwitchUrls, getAdjacentPosts, getLocales, postLocaleSwitchUrls, type Post } from './posts'
 
 function post(id: string, date: string, status: 'draft' | 'published' = 'published'): Post {
   return { id, body: '', data: { title: id, description: '', date: new Date(date), tags: [], status } } as unknown as Post
@@ -35,5 +35,12 @@ describe('getAdjacentPosts', () => {
 
   it('skips drafts and other locales', () => {
     expect(getAdjacentPosts(posts, middle)).toEqual({ prev: newest, next: oldest })
+  })
+})
+
+describe('postLocaleSwitchUrls', () => {
+  it('gives every UI locale a target, the listing when the post has no translation', () => {
+    const fr = post('fr/a', '2025-01-01')
+    expect(postLocaleSwitchUrls([fr], fr)).toEqual({ en: '/', fr: '/fr/a' })
   })
 })

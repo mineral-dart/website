@@ -1,4 +1,5 @@
 import type { CollectionEntry } from 'astro:content'
+import { ui } from '../i18n/ui'
 
 export type Post = CollectionEntry<'posts'>
 
@@ -68,6 +69,11 @@ export function buildLocaleSwitchUrls(posts: Post[], currentPost: Post, locales:
     }
   }
   return urls
+}
+
+/** Locale switch targets for a post page: every UI locale, so the header toggle always navigates. */
+export function postLocaleSwitchUrls(posts: Post[], currentPost: Post): Record<string, string> {
+  return buildLocaleSwitchUrls(posts, currentPost, Object.keys(ui))
 }
 
 /** Neighbours in the same locale, newest first: `prev` is newer, `next` is older. */

@@ -110,12 +110,12 @@ Le cache est facultatif, mais il reste très utile. Il réduit le temps d'exécu
 
 Certaines fonctionnalités en ont d'ailleurs besoin : les events vocaux, par exemple, comparent l'ancien et le nouvel état d'un membre. Voir la page [Cache](/fr/outillage/cache) de la documentation.
 
-Quand votre code demande une ressource, le `Datastore` de Mineral suit ce chemin :
+Quand votre code demande une ressource, le `DataStore` de Mineral suit ce chemin :
 
 ```mermaid
 sequenceDiagram
     participant C as Votre code
-    participant DS as Datastore
+    participant DS as DataStore
     participant CP as Cache (mémoire, Redis…)
     participant API as API Discord
 
@@ -138,16 +138,16 @@ sequenceDiagram
 
 #### Sans cache
 
-Le `Datastore` envoie directement une requête HTTP à l'API Discord, sérialise le résultat et le renvoie à votre code.
+Le `DataStore` envoie directement une requête HTTP à l'API Discord, sérialise le résultat et le renvoie à votre code.
 
 #### Avec un cache
 
 Deux cas sont possibles :
 
-1. **Le cache a la donnée** : le `Datastore` la récupère dans le cache, la sérialise et la renvoie.
-2. **Le cache n'a pas la donnée** : le `Datastore` envoie une requête HTTP à l'API Discord, met le résultat en cache, le sérialise et le renvoie.
+1. **Le cache a la donnée** : le `DataStore` la récupère dans le cache, la sérialise et la renvoie.
+2. **Le cache n'a pas la donnée** : le `DataStore` envoie une requête HTTP à l'API Discord, met le résultat en cache, le sérialise et le renvoie.
 
-Avec `force: true`, le `Datastore` ignore le cache et interroge l'API Discord dans tous les cas.
+Avec `force: true`, le `DataStore` ignore le cache et interroge l'API Discord dans tous les cas.
 
 ## Remerciements
 

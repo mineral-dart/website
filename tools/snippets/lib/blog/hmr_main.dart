@@ -1,16 +1,13 @@
 // Code shown in the blog article improve-your-productivity-with-hmr.
 import 'package:mineral/api.dart';
 
-void main(List<String> args) async {
-  print('Hello World !');
+// lib/greeting.dart in the article.
+void registerGreeting(Client client) {
+  client.events.guild.messageCreate((message) async {
+    if (message.authorIsBot) {
+      return;
+    }
 
-  final client = ClientBuilder()
-      .setIntent(Intent.allNonPrivileged)
-      .build();
-
-  client.events.ready((bot) {
-    client.logger.info('Bot prêt : ${bot.username}');
+    print('Message reçu : ${message.content}');
   });
-
-  await client.init();
 }

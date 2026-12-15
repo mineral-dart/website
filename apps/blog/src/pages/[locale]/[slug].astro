@@ -1,7 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content'
 import PostLayout from '../../layouts/post.astro'
-import { getPublishedPosts, getPostSlug, getPostLocale, getPostHref, getLocales, getReadingTime, buildLocaleSwitchUrls, getAdjacentPosts, type Post } from '../../lib/posts'
+import { getPublishedPosts, getPostSlug, getPostLocale, getPostHref, getReadingTime, postLocaleSwitchUrls, getAdjacentPosts, type Post } from '../../lib/posts'
 import { getAuthor } from '../../lib/authors'
 import Pre from '@explainer/mdx/overrides/pre.astro'
 import Blockquote from '@explainer/mdx/overrides/blockquote.astro'
@@ -15,21 +15,20 @@ import {
 export async function getStaticPaths() {
   const allPosts = await getCollection('posts')
   const posts = getPublishedPosts(allPosts)
-  const locales = getLocales(allPosts)
 
   return posts.map((post) => ({
     params: { locale: getPostLocale(post), slug: getPostSlug(post) },
-    props: { post, locales },
+    props: { post },
   }))
 }
 
-const { post, locales } = Astro.props
+const { post } = Astro.props
 const allPosts = await getCollection('posts')
 const locale = getPostLocale(post)
 const { Content, headings } = await render(post)
 const readingTime = getReadingTime(post.body ?? '')
 const articleUrl = new URL(getPostHref(post), Astro.site ?? Astro.url.origin).href
-const localeSwitchUrls = buildLocaleSwitchUrls(allPosts, post, locales)
+const localeSwitchUrls = postLocaleSwitchUrls(allPosts, post)
 const author = post.data.author ? getAuthor(post.data.author) : undefined
 const adjacent = getAdjacentPosts(allPosts, post)
 const toLink = (p?: Post) => (p ? { title: p.data.title, href: getPostHref(p) } : undefined)
