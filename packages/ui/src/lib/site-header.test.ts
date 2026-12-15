@@ -6,7 +6,7 @@ describe('siteHeaderLinks', () => {
     const links = siteHeaderLinks({ website: 'https://mineral.dev', docs: 'https://docs.mineral.dev/', blog: 'https://blog.mineral.dev' }, 'fr')
     expect(links.home).toBe('https://mineral.dev')
     expect(links.docs).toBe('https://docs.mineral.dev/')
-    expect(links.guide).toBe('https://docs.mineral.dev/')
+    expect(links.guide).toBe('https://docs.mineral.dev/fr/guides/')
     expect(links.quickstart).toBe('https://docs.mineral.dev/fr/decouvrir/demarrage-rapide')
     expect(links.blog).toBe('https://blog.mineral.dev')
   })
@@ -17,6 +17,13 @@ describe('siteHeaderLinks', () => {
     expect(siteHeaderLinks(urls, 'fr').quickstart).toBe('https://docs.mineral.dev/fr/decouvrir/demarrage-rapide')
   })
 
+  it('points the guide link at the guides section, not the docs root', () => {
+    const urls = { docs: 'https://docs.mineral.dev' }
+    expect(siteHeaderLinks(urls, 'en').guide).toBe('https://docs.mineral.dev/en/guides/')
+    expect(siteHeaderLinks(urls, 'fr').guide).toBe('https://docs.mineral.dev/fr/guides/')
+    expect(siteHeaderLinks(urls, 'en').guide).not.toBe(siteHeaderLinks(urls, 'en').docs)
+  })
+
   it('uses the English quickstart for other or missing locales', () => {
     expect(siteHeaderLinks({}, 'de').quickstart).toBe('/en/discover/quickstart')
     expect(siteHeaderLinks().quickstart).toBe('/en/discover/quickstart')
@@ -25,7 +32,7 @@ describe('siteHeaderLinks', () => {
   it('falls back to same-origin paths without overrides', () => {
     const links = siteHeaderLinks()
     expect(links.home).toBe('/')
-    expect(links.guide).toBe('/')
+    expect(links.guide).toBe('/en/guides/')
   })
 })
 

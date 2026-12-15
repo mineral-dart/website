@@ -59,9 +59,14 @@ const QUICKSTART_PATHS: Record<'en' | 'fr', string> = {
   fr: '/fr/decouvrir/demarrage-rapide',
 }
 
+const GUIDES_PATHS: Record<'en' | 'fr', string> = {
+  en: '/en/guides/',
+  fr: '/fr/guides/',
+}
+
 /**
  * Targets of the shared top bar, from the per-app base URLs (PUBLIC_*_URL).
- * The quickstart link follows `locale`; English for any locale other than fr.
+ * The guide and quickstart links follow `locale`; English for any locale other than fr.
  */
 export function siteHeaderLinks(urls: Partial<Record<SiteApp, string>> = {}, locale = 'en'): SiteHeaderLinks {
   const docs = urls.docs ?? '/'
@@ -69,7 +74,7 @@ export function siteHeaderLinks(urls: Partial<Record<SiteApp, string>> = {}, loc
   return {
     home: urls.website ?? '/',
     docs,
-    guide: docs,
+    guide: `${docsBase}${GUIDES_PATHS[locale as 'en' | 'fr'] ?? GUIDES_PATHS.en}`,
     blog: urls.blog ?? '/',
     changelog: LINKS.changelog,
     github: LINKS.github,
