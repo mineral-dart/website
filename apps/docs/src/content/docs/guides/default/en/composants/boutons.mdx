@@ -1,0 +1,84 @@
+---
+title: Buttons
+description: Add buttons to a message with MessageBuilder and react to clicks by their customId.
+icon: mouse-pointer-click
+order: 1
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/api/common/components/button.dart, packages/core/lib/src/api/common/components/builder/message_builder.dart, packages/core/lib/src/api/common/components/section.dart, packages/core/lib/src/api/common/partial_emoji.dart, packages/core/lib/src/domains/components/buttons/button_context_base.dart, packages/core/lib/src/domains/components/buttons/contexts/guild_button_context.dart, packages/core/lib/src/domains/components/buttons/contexts/private_button_context.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/domains/events/buckets/private_bucket.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/button_interaction_create_packet.dart, packages/core/lib/src/domains/services/interactions/interaction_contract.dart, packages/core/example/poll/, packages/core/example/feedback/ */}
+
+# Buttons
+
+Buttons are attached to a message. When a member clicks one, Discord sends an interaction that carries the button's `customId`. Mineral then fires `GuildButtonClickEvent` in a server, or `PrivateButtonClickEvent` in a direct message.
+
+## Add buttons
+
+`addButtons` puts a list of buttons on a single row. `addButton` adds one button on its own row.
+
+<Snippet file="lib/docs_en/composants/boutons.dart" region="send" />
+
+A row holds at most five buttons: beyond that, `addButtons` throws an `ArgumentError`. For more buttons, call `addButtons` several times.
+
+## Styles
+
+`Button` has one constructor per style:
+
+- `Button.primary`, `Button.secondary`, `Button.success` and `Button.danger` take a `customId`, then `label`, `emoji` and `disabled` as named parameters.
+- `Button.link` takes a URL instead of a `customId`. Discord opens the link: no event is fired.
+- `Button.premium` takes a SKU ID instead of a `customId`.
+
+<Snippet file="lib/docs_en/composants/boutons.dart" region="styles" />
+
+:::callout{variant="warning"}
+Mineral 5.1.0 looks for the clicked button in the message's top-level rows, the ones created by `addButton` and `addButtons`. A button placed in an `addContainer`, or as the accessory of an `addSection`, is not found: clicking it triggers no handler (see [#529](https://github.com/mineral-dart/mineral/issues/529)).
+:::
+
+## Handle the click
+
+With a class, extend `GuildButtonClickEvent` and override `customId`:
+
+<Snippet file="lib/docs_en/mon_bot/lib/requests/accept_request_button.dart" label="lib/requests/accept_request_button.dart" />
+
+Register the class on the client, directly or from a [provider](/en/guides/concepts/providers):
+
+<Snippet file="lib/docs_en/composants/boutons.dart" region="register" before="minimal" beforeFile="lib/docs_en/concepts/client.dart" />
+
+With a function, pass the `customId` to `client.events.guild.buttonClick`:
+
+<Snippet file="lib/docs_en/composants/boutons.dart" region="functional" />
+
+:::callout{variant="warning"}
+Mineral compares the handler's `customId` with the clicked button's. A button handler without a `customId` is never called. The comparison is exact: `poll_vote:yes` and `poll_vote:no` need two handlers. See [Routing by customId](/en/guides/components/routing).
+:::
+
+## The click context
+
+The handler receives a `GuildButtonContext`. It provides `customId`, `channelId` and `messageId`, and two methods:
+
+- `resolveChannel()` returns the message's channel;
+- `resolveMessage()` returns the message that carries the button.
+
+<Snippet file="lib/docs_en/mon_bot/lib/quote/quote_button.dart" label="lib/quote/quote_button.dart" />
+
+`ctx.interaction` responds to the interaction: `reply` sends a message, and `ephemeral: true` makes it visible only to the member who clicked. To open a form, use `ctx.interaction.modal`: see [Modals](/en/guides/components/modals).
+
+:::callout{variant="warning"}
+In Mineral 5.1.0, `ctx.interaction.wait()` and `ctx.interaction.noReply()` do not work: their request does not acknowledge the interaction with Discord. Respond with `reply` (see [#531](https://github.com/mineral-dart/mineral/issues/531)).
+:::
+
+`GuildButtonContext` does not give you the member who clicked. In a direct message, `PrivateButtonContext` adds `authorId` and `resolveAuthor()`.
+
+## Buttons in direct messages
+
+:::callout{variant="warning"}
+In Mineral 5.1.0, `client.events.private.buttonClick` does not accept a `customId`: this handler never receives a click (see [#526](https://github.com/mineral-dart/mineral/issues/526)). Use the `PrivateButtonClickEvent` class, or `client.events.make` with a `customId`. Both forms are described in [Server or private](/en/guides/events/server-or-private).
+:::
+
+## Examples
+
+- [example/poll](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/poll): two vote buttons and a results button, one handler per `customId`. Votes are counted in a global state read with the `State` mixin. In Mineral 5.1.0, this mixin fails (see [#518](https://github.com/mineral-dart/mineral/issues/518)): see the warning on the [Global states](/en/guides/concepts/global-states) page. Its vote handlers also call `ctx.interaction.wait()`, which does not work in Mineral 5.1.0 (see [#531](https://github.com/mineral-dart/mineral/issues/531)): see above.
+- [example/feedback](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/feedback): a button opens a modal.
+
+For details on `Button` and the contexts, see the [API documentation](https://pub.dev/documentation/mineral/latest/) on pub.dev.

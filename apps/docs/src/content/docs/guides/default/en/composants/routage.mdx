@@ -1,0 +1,89 @@
+---
+title: Routing by customId
+description: How Mineral connects a click, a selection or a modal to its handler, and the interactive components that bundle the component and its handler.
+icon: route
+order: 4
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/button_interaction_create_packet.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/select_interaction_create_packet.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/modal_interaction_create_packet.dart, packages/core/lib/src/domains/events/event_listener.dart, packages/core/lib/src/domains/events/types/base_listenable_event.dart, packages/core/lib/src/domains/components/interactives/interactive_component_manager.dart, packages/core/lib/src/domains/components/interactives/components/interactive_component.dart, packages/core/lib/src/domains/components/interactives/components/interactive_button.dart, packages/core/lib/src/domains/components/interactives/components/interactive_modal.dart, packages/core/lib/src/domains/components/interactives/components/interactive_select_menu.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/container.dart, packages/core/lib/contracts.dart */}
+
+# Routing by customId
+
+Every button, select menu and modal carries a `customId` that you choose. Discord sends it back with the interaction, and Mineral uses it to find the handler to call.
+
+A component interaction goes through two mechanisms:
+
+1. **Events**: `GuildButtonClickEvent`, `GuildTextSelectEvent`, `GuildModalSubmitEvent` and their private counterparts. See [Buttons](/en/guides/components/buttons), [Select menus](/en/guides/components/select-menus) and [Modals](/en/guides/components/modals).
+2. **Interactive components**: a class that builds the component and handles its interaction. Described below.
+
+If an event and an interactive component share the same `customId`, both are called.
+
+## Event matching rules
+
+| Component | Handler with `customId` | Handler without `customId` |
+| --- | --- | --- |
+| Button | called if the `customId` is identical | never called |
+| Select menu | called if the `customId` is identical | never called |
+| Modal | called if the `customId` is identical | called for every modal |
+
+The comparison is strict equality: no prefixes, no patterns. A `customId` that contains variable data, such as `ticket:42`, can only be received by a handler declared with `ticket:42`. Use one fixed `customId` per action, like the [poll](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/poll) example does with `poll_vote:yes` and `poll_vote:no`.
+
+Several handlers can listen to the same `customId`: all of them are called. An error thrown in one is written to the logger, and the others keep running.
+
+You override `customId` in a class (`String? get customId => '…'`) or pass it as a parameter to the `client.events` methods. See [Filter by customId](/en/guides/events/listening#filter-by-customid).
+
+## Interactive components
+
+An interactive component brings together, in one class, the `customId`, the code that builds the component (`build`) and the handler (`handle`). There are three contracts, imported from `package:mineral/contracts.dart`:
+
+| Contract | `build()` returns | `handle` receives |
+| --- | --- | --- |
+| `InteractiveButton` | `Button` | `ButtonContext ctx` |
+| `InteractiveSelectMenu<T>` | `SelectMenu<T>` | `SelectContext ctx, T values` |
+| `InteractiveModal<T>` | `ModalBuilder` | `ModalContext ctx, T values` |
+
+An interactive button:
+
+<Snippet file="lib/docs_en/mon_bot/lib/game_night/join_button.dart" label="lib/game_night/join_button.dart" />
+
+Register components with `client.register`, like a command or an event:
+
+<Snippet file="lib/docs_en/composants/routage.dart" region="register" before="minimal" beforeFile="lib/docs_en/concepts/client.dart" />
+
+Mineral stores components by `customId`. Registering a second component with the same `customId` replaces the first one.
+
+### Use a registered component
+
+`client.components.get<T>(customId)` returns the registered component. Call `build()` to add it to a message:
+
+<Snippet file="lib/docs_en/composants/routage.dart" region="get" />
+
+Outside the client, the `Components` mixin, imported from `package:mineral/container.dart`, gives the same access through `components`:
+
+<Snippet file="lib/docs_en/mon_bot/lib/game_night/event_announcer.dart" label="lib/game_night/event_announcer.dart" />
+
+If no component has this `customId`, `get` throws an `InvalidComponentException`.
+
+### The context you receive
+
+`handle` receives the shared interface (`ButtonContext`, `SelectContext`, `ModalContext`), which provides `customId` and `interaction`. For methods specific to servers or direct messages, check the type:
+
+<Snippet file="lib/docs_en/mon_bot/lib/locate/locate_button.dart" label="lib/locate/locate_button.dart" />
+
+### Interactive modals and menus
+
+For a modal, declare `T` as `Map<String, dynamic>`, for the same reason as in [Modals](/en/guides/components/modals#receive-the-responses):
+
+<Snippet file="lib/docs_en/mon_bot/lib/suggestions/suggestion_modal.dart" label="lib/suggestions/suggestion_modal.dart" />
+
+For a menu, `SelectMenu.text` returns a `SelectMenu` with no specific type. Implementing `InteractiveSelectMenu<List<String>>` with a concrete type fails analysis when `strict-casts` is enabled, as it is in this repository's analysis options. Instead, implement `InteractiveSelectMenu` without a type parameter and narrow the type of the values with `covariant`. An option menu receives a `List<String>`:
+
+<Snippet file="lib/docs_en/mon_bot/lib/topics/topic_menu.dart" label="lib/topics/topic_menu.dart" />
+
+:::callout{variant="warning"}
+In Mineral 5.1.0, member, role and channel menus pass values of varying types to an interactive menu (lazy `Iterable`s, lists of nullable entities). For these menus, prefer the events from [Select menus](/en/guides/components/select-menus), whose values are typed lists.
+:::
+
+An error thrown in `handle` is caught and written to the logger. The bot keeps running.

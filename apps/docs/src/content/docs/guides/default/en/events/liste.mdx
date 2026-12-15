@@ -1,0 +1,148 @@
+---
+title: Event list
+description: "Every Mineral event: class contract, client.events method and handler arguments."
+icon: list
+order: 3
+---
+
+{/* source: packages/core/lib/src/domains/events/contracts/common_events.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, packages/core/lib/src/domains/events/contracts/private_events.dart, packages/core/lib/src/domains/events/event_bucket.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/domains/events/buckets/private_bucket.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/channel_delete_packet.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/button_interaction_create_packet.dart */}
+
+{/* Tables generated from the core contract and bucket files: cd tools/snippets && dart run tool/events_table.dart */}
+
+# Event list
+
+This page lists Mineral's event contracts, as read from the core's `contracts/*_events.dart` files. For each event:
+
+- **Class**: the contract to extend, imported from `package:mineral/events.dart`. See [Listening to an event](/en/guides/events/listening).
+- **Method**: the method to call on the client, for example `client.events.guild.memberAdd`. `(customId)` means the method accepts the `customId` parameter. A dash means no method exists: use the class, or `client.events.make(Event.x, (XArgs args) {…})`, described in [Listening to an event](/en/guides/events/listening#with-a-function).
+- **Handler arguments**: the parameters of `handle`, in order. The function passed to `client.events` receives the same ones.
+
+For details on each type, see the [API documentation](https://pub.dev/documentation/mineral/latest/) on pub.dev.
+
+## Common events (17)
+
+| Class | Method | Handler arguments |
+| --- | --- | --- |
+| `UserUpdateEvent` | `events.userUpdate` | `User? before, User after` |
+| `InviteCreateEvent` | `events.inviteCreate` | `Invite invite` |
+| `InviteDeleteEvent` | `events.inviteDelete` | `String code, Channel? channel` |
+| `ReadyEvent` | `events.ready` | `Bot bot` |
+| `TypingEvent` | — | `Typing typing` |
+| `VoiceConnectEvent` | `events.voiceConnect` | `VoiceState state` |
+| `VoiceDisconnectEvent` | `events.voiceDisconnect` | `VoiceState state` |
+| `VoiceJoinEvent` | `events.voiceJoin` | `VoiceState state` |
+| `VoiceLeaveEvent` | `events.voiceLeave` | `VoiceState state` |
+| `VoiceMoveEvent` | `events.voiceMove` | `VoiceState? before, VoiceState after` |
+| `VoiceStateUpdateEvent` | `events.voiceStateUpdate` | `VoiceState state` |
+| `EntitlementCreateEvent` | `events.entitlementCreate` | `Entitlement entitlement` |
+| `EntitlementUpdateEvent` | `events.entitlementUpdate` | `Entitlement entitlement` |
+| `EntitlementDeleteEvent` | `events.entitlementDelete` | `Entitlement entitlement` |
+| `SubscriptionCreateEvent` | `events.subscriptionCreate` | `Subscription subscription` |
+| `SubscriptionUpdateEvent` | `events.subscriptionUpdate` | `Subscription subscription` |
+| `SubscriptionDeleteEvent` | `events.subscriptionDelete` | `Subscription subscription` |
+
+## Server events (68)
+
+| Class | Method | Handler arguments |
+| --- | --- | --- |
+| `GuildAuditLogEvent` | `events.guild.auditLog` | `AuditLog audit` |
+| `GuildBanAddEvent` | `events.guild.banAdd` | `User user, Guild guild` |
+| `GuildBanRemoveEvent` | `events.guild.banRemove` | `User user, Guild guild` |
+| `GuildButtonClickEvent` | `events.guild.buttonClick` (`customId`) | `GuildButtonContext ctx` |
+| `GuildChannelCreateEvent` | `events.guild.channelCreate` | `GuildChannel channel` |
+| `GuildChannelDeleteEvent` | `events.guild.channelDelete` | `GuildChannel? channel` |
+| `GuildChannelPinsUpdateEvent` | `events.guild.channelPinsUpdate` | `Guild guild, GuildChannel channel` |
+| `GuildChannelUpdateEvent` | `events.guild.channelUpdate` | `GuildChannel? before, GuildChannel after` |
+| `GuildCreateEvent` | `events.guild.guildCreate` | `Guild guild` |
+| `GuildDeleteEvent` | `events.guild.guildDelete` | `Guild? guild` |
+| `GuildUpdateEvent` | `events.guild.guildUpdate` | `Guild? before, Guild after` |
+| `GuildEmojisUpdateEvent` | `events.guild.emojisUpdate` | `Map<Snowflake, Emoji> emojis, Guild guild` |
+| `GuildStickersUpdateEvent` | `events.guild.stickersUpdate` | `Guild guild, Map<Snowflake, Sticker> stickers` |
+| `GuildMemberAddEvent` | `events.guild.memberAdd` | `Member member, Guild guild` |
+| `GuildMemberChunkEvent` | `events.guild.memberChunk` | `Guild guild, List<Member> members` |
+| `GuildMemberRemoveEvent` | `events.guild.memberRemove` | `User? user, Guild guild` |
+| `GuildMemberUpdateEvent` | `events.guild.memberUpdate` | `Guild guild, Member after, Member before` |
+| `GuildMessageCreateEvent` | `events.guild.messageCreate` | `GuildMessage message` |
+| `GuildMessageUpdateEvent` | `events.guild.messageUpdate` | `GuildMessage? before, GuildMessage after` |
+| `GuildMessageDeleteEvent` | `events.guild.messageDelete` | `Guild guild, GuildChannel channel, Snowflake messageId, Message? message` |
+| `GuildMessageDeleteBulkEvent` | `events.guild.messageDeleteBulk` | `Guild guild, GuildChannel channel, List<Snowflake> messageIds, Map<Snowflake, Message> messages` |
+| `GuildMessageReactionAddEvent` | `events.guild.messageReactionAdd` | `MessageReaction reaction` |
+| `GuildMessageReactionRemoveEvent` | `events.guild.messageReactionRemove` | `MessageReaction reaction` |
+| `GuildMessageReactionRemoveAllEvent` | `events.guild.messageReactionRemoveAll` | `Guild guild, GuildTextChannel channel, Message message` |
+| `GuildMessageReactionRemoveEmojiEvent` | `events.guild.messageReactionRemoveEmoji` | `Guild guild, GuildTextChannel channel, Message message, PartialEmoji emoji` |
+| `GuildModalSubmitEvent` | `events.guild.modalSubmit` (`customId`) | `GuildModalContext ctx, T data` |
+| `GuildPollVoteAddEvent` | `events.guild.pollVoteAdd` | `PollAnswerVote<Message> answer, User user` |
+| `GuildPollVoteRemoveEvent` | `events.guild.pollVoteRemove` | `PollAnswerVote<Message> answer, User user` |
+| `GuildPresenceUpdateEvent` | `events.guild.presenceUpdate` | `Member member, Presence presence` |
+| `GuildRolesCreateEvent` | `events.guild.roleCreate` | `Guild guild, Role role` |
+| `GuildRolesDeleteEvent` | `events.guild.roleDelete` | `Guild guild, Role? role` |
+| `GuildRolesUpdateEvent` | `events.guild.roleUpdate` | `Guild guild, Role? before, Role after` |
+| `GuildRuleCreateEvent` | `events.guild.ruleCreate` | `AutoModerationRule rule` |
+| `GuildRuleDeleteEvent` | `events.guild.ruleDelete` | `AutoModerationRule rule` |
+| `GuildRuleExecutionEvent` | `events.guild.ruleExecution` | `RuleExecution execution` |
+| `GuildRuleUpdateEvent` | `events.guild.ruleUpdate` | `AutoModerationRule? before, AutoModerationRule after` |
+| `GuildChannelSelectEvent` | `events.guild.selectChannel` (`customId`) | `GuildSelectContext ctx, List<GuildChannel> channels` |
+| `GuildMemberSelectEvent` | `events.guild.selectMember` (`customId`) | `GuildSelectContext ctx, List<Member> members` |
+| `GuildMentionableSelectEvent` | — | `GuildSelectContext ctx, List<dynamic> mentionables` |
+| `GuildRoleSelectEvent` | `events.guild.selectRole` (`customId`) | `GuildSelectContext ctx, List<Role> roles` |
+| `GuildTextSelectEvent` | `events.guild.selectText` (`customId`) | `GuildSelectContext ctx, List<String> values` |
+| `GuildThreadCreateEvent` | `events.guild.threadCreate` | `Guild guild, ThreadChannel channel` |
+| `GuildThreadDeleteEvent` | `events.guild.threadDelete` | `ThreadChannel? thread, Guild guild` |
+| `GuildThreadListSyncEvent` | — | `List<ThreadChannel> threads, Guild guild` |
+| `GuildThreadMemberAddEvent` | `events.guild.threadMemberAdd` | `ThreadChannel thread, Guild guild, Member member` |
+| `GuildThreadMemberRemoveEvent` | `events.guild.threadMemberRemove` | `ThreadChannel thread, Guild guild, Member member` |
+| `GuildThreadMemberUpdateEvent` | `events.guild.threadMemberUpdate` | `ThreadChannel thread, Guild guild, Member member` |
+| `GuildWebhooksUpdateEvent` | `events.guild.webhooksUpdate` | `Guild guild, GuildChannel? channel` |
+| `GuildThreadUpdateEvent` | `events.guild.threadUpdate` | `Guild guild, ThreadChannel? before, ThreadChannel after` |
+| `GuildApplicationCommandPermissionsUpdateEvent` | `events.guild.applicationCommandPermissionsUpdate` | `Guild guild, GuildApplicationCommandPermissions permissions` |
+| `GuildIntegrationsUpdateEvent` | `events.guild.integrationsUpdate` | `Guild guild` |
+| `GuildIntegrationCreateEvent` | `events.guild.integrationCreate` | `Guild guild, Integration integration` |
+| `GuildIntegrationUpdateEvent` | `events.guild.integrationUpdate` | `Guild guild, Integration integration` |
+| `GuildIntegrationDeleteEvent` | `events.guild.integrationDelete` | `Guild guild, Snowflake integrationId, Snowflake? applicationId` |
+| `GuildScheduledEventCreateEvent` | `events.guild.scheduledEventCreate` | `Guild guild, GuildScheduledEvent event` |
+| `GuildScheduledEventUpdateEvent` | `events.guild.scheduledEventUpdate` | `Guild guild, GuildScheduledEvent? before, GuildScheduledEvent after` |
+| `GuildScheduledEventDeleteEvent` | `events.guild.scheduledEventDelete` | `Guild guild, GuildScheduledEvent event` |
+| `GuildScheduledEventUserAddEvent` | `events.guild.scheduledEventUserAdd` | `Guild guild, Snowflake eventId, User user` |
+| `GuildScheduledEventUserRemoveEvent` | `events.guild.scheduledEventUserRemove` | `Guild guild, Snowflake eventId, User user` |
+| `GuildVoiceChannelEffectSendEvent` | `events.guild.voiceChannelEffectSend` | `Guild guild, GuildChannel channel, Member member, PartialEmoji? emoji, VoiceChannelEffectAnimationType? animationType, int? animationId, Snowflake? soundId, double? soundVolume` |
+| `GuildStageInstanceCreateEvent` | `events.guild.stageInstanceCreate` | `Guild guild, StageInstance instance` |
+| `GuildStageInstanceUpdateEvent` | `events.guild.stageInstanceUpdate` | `Guild guild, StageInstance instance` |
+| `GuildStageInstanceDeleteEvent` | `events.guild.stageInstanceDelete` | `Guild guild, StageInstance instance` |
+| `GuildSoundboardSoundCreateEvent` | `events.guild.soundboardSoundCreate` | `Guild guild, SoundboardSound sound` |
+| `GuildSoundboardSoundUpdateEvent` | `events.guild.soundboardSoundUpdate` | `Guild guild, SoundboardSound sound` |
+| `GuildSoundboardSoundDeleteEvent` | `events.guild.soundboardSoundDelete` | `Guild guild, Snowflake soundId` |
+| `GuildSoundboardSoundsUpdateEvent` | `events.guild.soundboardSoundsUpdate` | `Guild guild, List<SoundboardSound> sounds` |
+| `GuildSoundboardSoundsEvent` | `events.guild.soundboardSounds` | `Guild guild, List<SoundboardSound> sounds` |
+
+For `GuildModalSubmitEvent`, `T` is the type of the modal data, which you choose: for example `GuildModalSubmitEvent<Map<String, dynamic>>` (see [Receive the responses](/en/guides/components/modals#receive-the-responses)).
+
+## Private events (18)
+
+| Class | Method | Handler arguments |
+| --- | --- | --- |
+| `PrivateButtonClickEvent` | `events.private.buttonClick` | `PrivateButtonContext ctx` |
+| `PrivateChannelCreateEvent` | `events.private.channelCreate` | `PrivateChannel channel` |
+| `PrivateChannelDeleteEvent` | — | `PrivateChannel channel` |
+| `PrivateChannelPinsUpdateEvent` | `events.private.channelPinsUpdate` | `PrivateChannel channel` |
+| `PrivateChannelUpdateEvent` | — | `PrivateChannel? before, PrivateChannel after` |
+| `PrivateMessageCreateEvent` | `events.private.messageCreate` | `PrivateMessage message` |
+| `PrivateMessageUpdateEvent` | `events.private.messageUpdate` | `PrivateMessage? before, PrivateMessage after` |
+| `PrivateMessageDeleteEvent` | `events.private.messageDelete` | `PrivateChannel channel, Snowflake messageId, Message? message` |
+| `PrivateMessageReactionAddEvent` | `events.private.messageReactionAdd` | `MessageReaction reaction` |
+| `PrivateMessageReactionRemoveEvent` | `events.private.messageReactionRemove` | `MessageReaction reaction` |
+| `PrivateMessageReactionRemoveAllEvent` | `events.private.messageReactionRemoveAll` | `PrivateChannel channel, Message message` |
+| `PrivateMessageReactionRemoveEmojiEvent` | `events.private.messageReactionRemoveEmoji` | `PrivateChannel channel, Message message, PartialEmoji emoji` |
+| `PrivateModalSubmitEvent` | `events.private.modalSubmit` (`customId`) | `PrivateModalContext ctx, T data` |
+| `PrivatePollVoteAddEvent` | `events.private.pollVoteAdd` | `PollAnswerVote<Message> answer, User user` |
+| `PrivatePollVoteRemoveEvent` | `events.private.pollVoteRemove` | `PollAnswerVote<Message> answer, User user` |
+| `PrivateMentionableSelectEvent` | — | `PrivateSelectContext ctx, List<dynamic> mentionables` |
+| `PrivateTextSelectEvent` | `events.private.selectText` (`customId`) | `PrivateSelectContext ctx, List<String> values` |
+| `PrivateUserSelectEvent` | `events.private.selectUser` (`customId`) | `PrivateSelectContext ctx, List<User> users` |
+
+:::callout{variant="warning"}
+In Mineral 5.1.0, `PrivateChannelDeleteEvent` exists but is never triggered: a class that extends it receives nothing (see [#527](https://github.com/mineral-dart/mineral/issues/527)).
+:::
+
+:::callout{variant="warning"}
+`client.events.private.buttonClick` does not accept a `customId`, and a button handler without a `customId` is never called. Use the `PrivateButtonClickEvent` class, or `client.events.make(Event.privateButtonClick, …, customId: …)`. See [Server or private](/en/guides/events/server-or-private#other-paired-events).
+:::

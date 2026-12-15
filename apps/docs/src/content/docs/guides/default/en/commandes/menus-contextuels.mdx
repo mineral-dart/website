@@ -1,0 +1,42 @@
+---
+title: Context menus
+description: Add a right-click command on a user or a message, with UserCommand and MessageCommand.
+icon: mouse-pointer-click
+order: 7
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/api/common/commands/user_command.dart, packages/core/lib/src/api/common/commands/message_command.dart, packages/core/lib/src/api/common/commands/builder/user_command_builder.dart, packages/core/lib/src/api/common/commands/builder/message_command_builder.dart, packages/core/lib/src/api/common/commands/command_kind.dart, packages/core/lib/src/domains/commands/contexts/user_command_context.dart, packages/core/lib/src/domains/commands/contexts/message_command_context.dart, packages/core/lib/src/domains/commands/command_interaction_dispatcher.dart, packages/core/lib/src/domains/client/client.dart */}
+
+# Context menus
+
+A context menu is a command with no input. Members find it in the **Apps** menu when they right-click a user or a message. Mineral provides `UserCommand` for users and `MessageCommand` for messages.
+
+## On a user
+
+<Snippet file="lib/docs_en/mon_bot/lib/user_info/user_info_command.dart" label="lib/user_info/user_info_command.dart" />
+
+The handler receives a `UserCommandContext`:
+
+- **`target`**: the targeted user (`User`).
+- **`targetMember`**: the matching member in the server, or `null` outside a server.
+- **`guild`**: the server, or `null` outside a server.
+
+## On a message
+
+<Snippet file="lib/docs_en/mon_bot/lib/quote/quote_command.dart" label="lib/quote/quote_command.dart" />
+
+The handler receives a `MessageCommandContext`. `target` is the targeted message (`Message`), and `guild` is the server or `null`.
+
+## Name and registration
+
+A context menu's name is the label shown in the menu. Unlike a slash command, it accepts uppercase letters and spaces. It must be 1 to 32 characters long, otherwise `setName` throws a `CommandNameException`. There is no description and there are no options: the handler's second argument, `CommandOptions`, is always empty.
+
+There is no functional form: register the classes with `client.register`.
+
+<Snippet file="lib/docs_en/commandes/menus_contextuels.dart" region="register" before="minimal" beforeFile="lib/docs_en/concepts/client.dart" />
+
+Like a slash command, a context menu is a server command by default. `setContext`, `setIntegrationTypes` and `setInteractionContexts` work as they do on a [slash command](/en/guides/commands/slash-commands#server-commands-and-global-commands). Without `setHandle`, registration throws an `InvalidCommandException`.
+
+For the full list of members, see [UserCommandContext](https://pub.dev/documentation/mineral/latest/mineral/UserCommandContext-class.html) and [MessageCommandContext](https://pub.dev/documentation/mineral/latest/mineral/MessageCommandContext-class.html) on pub.dev.

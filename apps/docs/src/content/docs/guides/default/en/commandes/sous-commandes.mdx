@@ -1,0 +1,47 @@
+---
+title: Subcommands
+description: Group several actions under one command with addSubCommand, createGroup and SubCommandDeclaration.
+icon: git-branch
+order: 3
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/api/common/commands/builder/command_declaration_builder.dart, packages/core/lib/src/api/common/commands/builder/sub_command_builder.dart, packages/core/lib/src/api/common/commands/builder/command_group_builder.dart, packages/core/lib/src/api/common/commands/sub_command_declaration.dart, packages/core/lib/src/api/common/commands/builder/command_definition_builder.dart, packages/core/lib/src/domains/commands/command_interaction_dispatcher.dart */}
+
+# Subcommands
+
+A subcommand groups several actions under one name: `/admin status`, `/admin members kick`. Discord allows two levels: subcommands, and groups that contain subcommands.
+
+## Declaring subcommands and groups
+
+<Snippet file="lib/docs_en/commandes/sous_commandes.dart" region="sub_commands" />
+
+- **`addSubCommand`** adds a subcommand. Its function receives a `SubCommandBuilder`, which has the same methods as a command: `setName`, `setDescription`, `addOption` and `setHandle`.
+- **`createGroup`** adds a group. Its function receives a `CommandGroupBuilder`: a name, a description, and its subcommands via `addSubCommand`.
+
+The main command has no handler: each subcommand has its own and receives its own options. A subcommand without a handler makes the command's registration fail.
+
+## One subcommand per class
+
+A subcommand can also be a class that implements `SubCommandDeclaration`. Pass its constructor to `registerSubCommand`:
+
+<Snippet file="lib/docs_en/mon_bot/lib/admin/admin_command.dart" label="lib/admin/admin_command.dart" />
+
+`registerSubCommand` calls the constructor and throws an `InvalidCommandException` if it does not return a `SubCommandDeclaration`.
+
+## From a file
+
+In a [definition file](/en/guides/commands/file-definitions), a key containing a dot declares a subcommand. The `group` field puts it in a group declared under `groups`; its value is the group's default name.
+
+<Snippet file="docs_en/commandes/admin.json" lang="json" label="commands/admin.json" />
+
+Each handler is bound to its subcommand's key in the file:
+
+<Snippet file="lib/docs_en/commandes/sous_commandes.dart" region="file" />
+
+:::callout{variant="info"}
+In Mineral 5.1.0, the description translations of a group declared in a file are not sent to Discord. The group name and its subcommands keep theirs (see [#522](https://github.com/mineral-dart/mineral/issues/522)).
+:::
+
+For the full list of members, see [SubCommandBuilder](https://pub.dev/documentation/mineral/latest/mineral/SubCommandBuilder-class.html) and [CommandGroupBuilder](https://pub.dev/documentation/mineral/latest/mineral/CommandGroupBuilder-class.html) on pub.dev.

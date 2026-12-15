@@ -1,0 +1,79 @@
+---
+title: Server or private
+description: Mineral separates server events from direct message events. GuildMessage and PrivateMessage, events.guild and events.private.
+icon: split
+order: 2
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/infrastructure/internals/packets/listeners/message_create_packet.dart, packages/core/lib/src/api/common/message.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, packages/core/lib/src/domains/events/contracts/private_events.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/domains/events/buckets/private_bucket.dart, packages/core/lib/src/domains/components/buttons/contexts/private_button_context.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/button_interaction_create_packet.dart, packages/core/lib/src/api/common/intent.dart */}
+
+# Server or private
+
+Discord sends the same event for a message posted in a server and for a direct message. Mineral splits them: a message that carries a server triggers the server event, the others trigger the private event. Your handler therefore always receives the right type, with no check to write.
+
+| | Server | Private |
+| --- | --- | --- |
+| Class | `GuildMessageCreateEvent` | `PrivateMessageCreateEvent` |
+| Function | `client.events.guild.messageCreate` | `client.events.private.messageCreate` |
+| Message received | `GuildMessage` | `PrivateMessage` |
+
+## GuildMessage and PrivateMessage
+
+The two types share most of their members: `content`, `authorIsBot`, `embeds`, `reply`, `edit`, `forward`… They differ on what depends on the context:
+
+- **`GuildMessage`** gives `guildId`, `resolveMember()` for the author as a member, and `resolveServer()` for the server.
+- **`PrivateMessage`** gives `resolveUser()` for the author.
+
+In a server:
+
+<Snippet file="lib/docs_en/mon_bot/lib/ping/guild_ping.dart" label="lib/ping/guild_ping.dart" />
+
+In a direct message:
+
+<Snippet file="lib/docs_en/mon_bot/lib/ping/private_ping.dart" label="lib/ping/private_ping.dart" />
+
+The same handlers as functions:
+
+<Snippet file="lib/docs_en/events/serveur_ou_prive.dart" region="functional" />
+
+For the full list of members, see [Message](https://pub.dev/documentation/mineral/latest/mineral/Message-class.html) on pub.dev.
+
+## Received messages
+
+Mineral triggers `messageCreate` for standard messages and replies. Other message types, such as system messages, do not trigger it.
+
+Messages from bots arrive too, including those from your own bot. Check `message.authorIsBot` to ignore them, otherwise a bot that replies to a message can end up replying to itself.
+
+## Message content
+
+To read `message.content`, the bot needs the privileged Message Content intent. Add `Intent.messageContent` to the `INTENT` value and enable the intent in the [Discord Developer Portal](https://discord.com/developers/applications). `Intent.allNonPrivileged` does not include it.
+
+According to the documentation of the `Intent` class, content stays available without this intent for direct messages with the bot, messages that mention the bot, and the bot's own messages.
+
+Message events also require `Intent.guildMessages` in a server and `Intent.directMessages` in direct messages. See [Intents](/en/guides/events/listening#intents).
+
+## Other paired events
+
+The same split exists for other events. Their class starts with `Guild` or `Private`:
+
+- edited and deleted messages: `messageUpdate`, `messageDelete`;
+- reactions: `messageReactionAdd`, `messageReactionRemove`, `messageReactionRemoveAll`, `messageReactionRemoveEmoji`;
+- poll votes: `pollVoteAdd`, `pollVoteRemove`;
+- channels: `channelCreate`, `channelPinsUpdate`;
+- components: `buttonClick`, `modalSubmit`, `selectText`. The user select menu is called `selectMember` in a server and `selectUser` in direct messages.
+
+Component contexts follow the same rule: `GuildButtonContext` and `PrivateButtonContext`, `GuildModalContext` and `PrivateModalContext`, `GuildSelectContext` and `PrivateSelectContext`.
+
+:::callout{variant="warning"}
+In Mineral 5.1.0, `client.events.private.buttonClick` does not accept a `customId`. Since a button handler without a `customId` is never called, this handler receives no clicks (see [#525](https://github.com/mineral-dart/mineral/issues/525) and [#526](https://github.com/mineral-dart/mineral/issues/526)). Use the `PrivateButtonClickEvent` class and override `customId`:
+:::
+
+<Snippet file="lib/docs_en/mon_bot/lib/confirm/private_confirm_button.dart" label="lib/confirm/private_confirm_button.dart" />
+
+Without a class, go through `client.events.make`, which accepts a `customId`. The handler receives the `PrivateButtonClickArgs` record:
+
+<Snippet file="lib/docs_en/events/serveur_ou_prive.dart" region="private_button_make" />
+
+The [event list](/en/guides/events/list) gives every event in each group.

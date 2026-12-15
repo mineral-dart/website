@@ -1,0 +1,95 @@
+---
+title: File definitions
+description: Describe a command in a JSON file and load it with CommandDefinitionBuilder.using, placeholders included.
+icon: file-json
+order: 6
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/api/common/commands/builder/command_definition_builder.dart, packages/core/lib/src/api/common/commands/command_definition.dart, packages/core/lib/src/domains/commands/command_declaration_bucket.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/domains/services/placeholder/placeholder.dart, packages/core/lib/src/infrastructure/services/placeholder/placeholder.dart, packages/core/lib/src/infrastructure/services/placeholder/env_placeholder.dart, packages/core/lib/services.dart */}
+
+# File definitions
+
+A definition separates a command's description from its code. The name, description, translations and options live in a JSON file; the code only holds the handlers.
+
+## The file
+
+<Snippet file="docs_en/commandes/greet.json" lang="json" label="commands/greet.json" />
+
+- **`commands`** describes a single main command. Its key (`greet`) is how the code finds the command. The other keys in `commands` are its [subcommands](/en/guides/commands/subcommands#from-a-file), written with a dot (`greet.formal`). For several commands, use one file per command.
+- **`name`** and **`description`** take a default value under `_default`, and one translation per language code (`fr`, `es-ES`…). `_default` is required: without it, loading throws an `InvalidCommandException`.
+- **`options`** lists the options. Each has a `type`, a `name`, a `description`, and `required` (`false` by default).
+
+Supported option types:
+
+| `type` | Option created |
+| --- | --- |
+| `string` | `Option.string` |
+| `integer` | `Option.integer` |
+| `double` | `Option.double` |
+| `user` | `Option.user` |
+| `channel` | `Option.channel` |
+| `role` | `Option.role` |
+| `mention` | `Option.mentionable` |
+| `choice.string` | `ChoiceOption.string` |
+| `choice.integer` | `ChoiceOption.integer` |
+| `choice.double` | `ChoiceOption.double` |
+
+`choice.*` options list their `choices`, each with a `name` and a `value`. For `choice.integer` and `choice.double`, write the value in quotes: Mineral converts it to a number.
+
+<Snippet file="docs_en/commandes/options_types.json" lang="json" />
+
+:::callout{variant="warning"}
+Current limitations of Mineral:
+
+- A file holds only one main command. Every key without a dot in `commands` writes to the same command: a second key overwrites the name and description of the first, and its options are added to the first one's (see [#521](https://github.com/mineral-dart/mineral/issues/521)).
+- The `boolean` type is not recognized: loading throws an `InvalidCommandException` (see [#524](https://github.com/mineral-dart/mineral/issues/524)).
+- Options only read their `_default` value: their translations are ignored (see [#523](https://github.com/mineral-dart/mineral/issues/523)).
+
+For a boolean or translated option, declare the command [in code](/en/guides/commands/slash-commands).
+:::
+
+## Loading the file
+
+`client.commands.define` gives you a `CommandDefinitionBuilder`. `using` loads the file, and `setHandler` binds a handler to the command's key:
+
+<Snippet file="lib/docs_en/commandes/definitions.dart" region="functional" />
+
+The same definition as a class implements `CommandDefinition` and is registered with `client.register(GreetCommand.new)`:
+
+<Snippet file="lib/docs_en/mon_bot/lib/greet/greet_command.dart" label="lib/greet/greet_command.dart" />
+
+The path passed to `File` is relative to the directory you start the bot from.
+
+## Completing it in code
+
+`configure` gives access to the builder created from the file, so you can set what the file does not describe. Here, the command becomes [global](/en/guides/commands/slash-commands#server-commands-and-global-commands), and its handler is typed `CommandContext`:
+
+<Snippet file="lib/docs_en/commandes/definitions.dart" region="configure" before="functional" />
+
+For a subcommand, `configure` and `setHandler` take the subcommand's key. See [Subcommands](/en/guides/commands/subcommands#from-a-file).
+
+## Placeholders
+
+`using` accepts a `placeholder`. It replaces markers in the file's text before the file is parsed. `Placeholder`, exported by `package:mineral/services.dart`, replaces `{{bot}}` with the value you provide:
+
+<Snippet file="docs_en/commandes/ping_placeholder.json" lang="json" label="commands/ping.json" />
+
+<Snippet file="lib/docs_en/commandes/definitions.dart" region="placeholder" />
+
+`EnvPlaceholder` replaces `{{ env.BOT_NAME }}` with the `BOT_NAME` environment variable:
+
+<Snippet file="docs_en/commandes/ping_env.json" lang="json" label="commands/ping.json" />
+
+The spaces inside the braces are required: `EnvPlaceholder` recognizes `{{ env.BOT_NAME }}` and `{env.BOT_NAME}`, but not `{{env.BOT_NAME}}`. It only exposes the keys listed in `keys`, and never `TOKEN`:
+
+<Snippet file="lib/docs_en/commandes/definitions.dart" region="env_placeholder" />
+
+`EnvPlaceholder` reads the process variables and those declared with `env.defineOf`. See [Environment](/en/tooling/environment) and [Placeholders](/en/tooling/placeholders).
+
+## What about YAML?
+
+`using` also accepts `.yaml` and `.yml` files, with the same structure. In Mineral 5.1.0, loading them fails with a `NoSuchMethodError`: see [issue #517](https://github.com/mineral-dart/mineral/issues/517). Use JSON until it is fixed.
+
+For the full list of members, see [CommandDefinitionBuilder](https://pub.dev/documentation/mineral/latest/mineral/CommandDefinitionBuilder-class.html) on pub.dev.
