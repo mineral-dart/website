@@ -112,5 +112,4 @@ final class TopicMenu implements InteractiveSelectMenu {
     );
   }
 }
-
 // #endregion

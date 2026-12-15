@@ -15,7 +15,7 @@ Chaque bouton, menu de sélection ou modale porte un `customId` choisi par vous.
 
 Une interaction de composant passe par deux mécanismes :
 
-1. **Les events** : `GuildButtonClickEvent`, `GuildTextSelectEvent`, `GuildModalSubmitEvent` et leurs équivalents privés. Voir [Boutons](/fr/guides/composants/boutons), [Menus de sélection](/fr/guides/composants/menus-selection) et [Modals](/fr/guides/composants/modals).
+1. **Les events** : `GuildButtonClickEvent`, `GuildTextSelectEvent`, `GuildModalSubmitEvent` et leurs équivalents privés. Voir [Boutons](/fr/guides/composants/boutons), [Menus de sélection](/fr/guides/composants/menus-selection) et [Modales](/fr/guides/composants/modals).
 2. **Les composants interactifs** : une classe qui construit le composant et traite son interaction. Décrits plus bas.
 
 Si un event et un composant interactif portent le même `customId`, les deux sont appelés.
@@ -26,7 +26,7 @@ Si un event et un composant interactif portent le même `customId`, les deux son
 | --- | --- | --- |
 | Bouton | appelé si le `customId` est identique | jamais appelé |
 | Menu de sélection | appelé si le `customId` est identique | jamais appelé |
-| Modale | appelée si le `customId` est identique | appelé pour toutes les modales |
+| Modale | appelé si le `customId` est identique | appelé pour toutes les modales |
 
 La comparaison est une égalité stricte : ni préfixe, ni motif. Un `customId` qui contient une donnée variable, par exemple `ticket:42`, ne peut être reçu que par un handler déclaré avec `ticket:42`. Prévoyez un `customId` fixe par action, comme l'exemple [poll](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/poll) avec `poll_vote:yes` et `poll_vote:no`.
 
@@ -74,7 +74,7 @@ Si aucun composant ne porte ce `customId`, `get` lève une `InvalidComponentExce
 
 ### Modale et menu interactifs
 
-Pour une modale, déclarez `T` en `Map<String, dynamic>`, pour la même raison que dans [Modals](/fr/guides/composants/modals#recevoir-les-réponses) :
+Pour une modale, déclarez `T` en `Map<String, dynamic>`, pour la même raison que dans [Modales](/fr/guides/composants/modals#recevoir-les-réponses) :
 
 <Snippet file="lib/docs/composants/routage.dart" region="modal" />
 

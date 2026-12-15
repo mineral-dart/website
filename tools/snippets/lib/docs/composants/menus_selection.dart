@@ -115,5 +115,4 @@ final class PickMentionMenu extends GuildMentionableSelectEvent {
     );
   }
 }
-
 // #endregion

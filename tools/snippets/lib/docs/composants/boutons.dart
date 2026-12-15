@@ -87,5 +87,4 @@ final class QuoteButton extends GuildButtonClickEvent {
     );
   }
 }
-
 // #endregion

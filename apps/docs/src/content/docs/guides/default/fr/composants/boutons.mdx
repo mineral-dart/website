@@ -62,7 +62,11 @@ Le handler reçoit un `GuildButtonContext`. Il donne `customId`, `channelId` et 
 
 <Snippet file="lib/docs/composants/boutons.dart" region="message" />
 
-`ctx.interaction` répond à l'interaction : `reply` envoie un message, `ephemeral: true` le rend visible du seul auteur du clic. Pour ouvrir un formulaire, utilisez `ctx.interaction.modal` : voir [Modals](/fr/guides/composants/modals).
+`ctx.interaction` répond à l'interaction : `reply` envoie un message, `ephemeral: true` le rend visible du seul auteur du clic. Pour ouvrir un formulaire, utilisez `ctx.interaction.modal` : voir [Modales](/fr/guides/composants/modals).
+
+:::callout{variant="warning"}
+Dans Mineral 5.1.0, `ctx.interaction.wait()` et `ctx.interaction.noReply()` ne fonctionnent pas : leur requête n'acquitte pas l'interaction auprès de Discord. Répondez avec `reply`.
+:::
 
 `GuildButtonContext` ne donne pas le membre qui a cliqué. En message privé, `PrivateButtonContext` ajoute `authorId` et `resolveAuthor()`.
 
@@ -74,7 +78,7 @@ Dans Mineral 5.1.0, `client.events.private.buttonClick` n'accepte pas de `custom
 
 ## Exemples
 
-- [example/poll](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/poll) : trois boutons de vote, un handler par `customId`. Les votes sont comptés dans un état global lu avec le mixin `State`. Dans Mineral 5.1.0, ce mixin échoue : voir l'avertissement de la page [États globaux](/fr/guides/concepts/global-states).
+- [example/poll](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/poll) : deux boutons de vote et un bouton de résultats, un handler par `customId`. Les votes sont comptés dans un état global lu avec le mixin `State`. Dans Mineral 5.1.0, ce mixin échoue : voir l'avertissement de la page [États globaux](/fr/guides/concepts/global-states). Ses handlers de vote appellent aussi `ctx.interaction.wait()`, qui ne fonctionne pas dans Mineral 5.1.0 : voir plus haut.
 - [example/feedback](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/feedback) : un bouton ouvre une modale.
 
 Pour le détail de `Button` et des contextes, voir la [documentation de l'API](https://pub.dev/documentation/mineral/latest/) sur pub.dev.

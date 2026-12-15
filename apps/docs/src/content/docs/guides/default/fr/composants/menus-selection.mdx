@@ -54,7 +54,7 @@ En fonction, passez le `customId` à la méthode de `client.events.guild` :
 
 <Snippet file="lib/docs/composants/menus_selection.dart" region="role_functional" />
 
-Le menu `SelectMenu.mentionable` n'a pas de méthode : utilisez la classe. La liste mélange des `User` et des `Role`, triez-la avec `whereType` :
+Le menu `SelectMenu.mentionable` n'a pas de méthode : utilisez la classe. La liste mélange des `User` et des `Role`, filtrez-la avec `whereType` :
 
 <Snippet file="lib/docs/composants/menus_selection.dart" region="mentionable" />
 
@@ -72,7 +72,11 @@ Sur un serveur, le handler reçoit un `GuildSelectContext`. En plus de `customId
 
 <Snippet file="lib/docs/composants/menus_selection.dart" region="context" />
 
-Comme pour les boutons, `ctx.interaction.reply` répond à l'interaction.
+:::callout{variant="warning"}
+`GuildSelectContext` propose aussi `resolveMessage()`, mais dans Mineral 5.1.0 cette méthode cherche le message avec l'identifiant du serveur à la place de celui du salon : ne l'utilisez pas.
+:::
+
+Comme pour les boutons, `ctx.interaction.reply` répond à l'interaction. `wait()` et `noReply()` ne fonctionnent pas dans Mineral 5.1.0 : voir [Boutons](/fr/guides/composants/boutons#le-contexte-du-clic).
 
 ## En message privé
 
