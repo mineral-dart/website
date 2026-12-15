@@ -1,0 +1,51 @@
+---
+title: Sondages
+description: Publier un sondage Discord avec PollBuilder et suivre les votes avec les events pollVoteAdd et pollVoteRemove.
+icon: vote
+order: 7
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/api/common/polls/poll_builder.dart, packages/core/lib/src/api/common/polls/poll.dart, packages/core/lib/src/api/common/polls/poll_answer.dart, packages/core/lib/src/api/common/polls/poll_answer_vote.dart, packages/core/lib/src/api/common/channel_methods.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/message_part.dart, packages/core/lib/src/infrastructure/internals/marshaller/serializers/poll_serializer.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/message_poll_vote_add_packet.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/api.dart */}
+
+# Sondages
+
+Un sondage Discord est un message avec une question et des réponses. Les membres votent directement dans Discord : vous n'avez pas de bouton à gérer.
+
+Pour un vote avec des boutons et un décompte maison, voir plutôt l'exemple [poll](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/poll), décrit dans [Boutons](/fr/guides/composants/boutons).
+
+## Publier un sondage
+
+`PollBuilder` construit le sondage : une question, des réponses avec un emoji facultatif, et le choix multiple. `build` lève une exception si la question manque. Envoyez le résultat avec `sendPoll` sur un `GuildTextChannel` ou un `GuildAnnouncementChannel` :
+
+<Snippet file="lib/docs/discord/sondages.dart" region="send" />
+
+## Depuis une commande
+
+`sendPoll` publie le sondage dans le salon, pas en réponse à l'interaction. Répondez ensuite à la commande pour l'acquitter :
+
+<Snippet file="lib/docs/discord/sondages.dart" region="command" />
+
+:::callout{variant="warning"}
+Dans Mineral 5.1.0, `setExpireAt` n'a pas d'effet : Mineral envoie la durée dans un champ `expiry`, en millisecondes, alors que Discord attend un champ `duration`, en heures. Discord applique sa durée par défaut, 24 heures.
+:::
+
+## Suivre les votes
+
+`pollVoteAdd` et `pollVoteRemove` sont déclenchés à chaque vote ajouté ou retiré :
+
+<Snippet file="lib/docs/discord/sondages.dart" region="votes" />
+
+Le handler reçoit la réponse concernée et l'utilisateur qui a voté. La réponse donne son numéro (`id`), le message du sondage (`message`) et ses votants (`voters`). Mineral demande les votants à Discord sans paramètre `limit` : Discord en renvoie au plus 25, sa valeur par défaut.
+
+Ces events demandent l'intent `Intent.guildMessagePolls` (`Intent.directMessagePolls` en message privé).
+
+:::callout{variant="info"}
+Écrivez ces handlers sous forme de fonction. La forme en classe (`GuildPollVoteAddEvent`) demande de nommer le type `PollAnswerVote`, que `package:mineral` n'exporte pas dans la 5.1.0.
+:::
+
+## Référence complète
+
+- [`PollBuilder`](https://pub.dev/documentation/mineral/latest/mineral/PollBuilder-class.html)
+- [`Poll`](https://pub.dev/documentation/mineral/latest/mineral/Poll-class.html)

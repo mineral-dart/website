@@ -1,0 +1,66 @@
+---
+title: Fils
+description: Ouvrir un fil public depuis un message ou depuis un salon, répondre dedans et réagir à sa création.
+icon: messages-square
+order: 6
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/api/common/message.dart, packages/core/lib/src/api/guild/managers/threads_manager.dart, packages/core/lib/src/api/guild/threads/thread_channel.dart, packages/core/lib/src/api/guild/threads/thread_result.dart, packages/core/lib/src/api/guild/channels/public_thread_channel.dart, packages/core/lib/src/api/common/builder/channel_builder.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/thread_part.dart, packages/core/lib/src/infrastructure/services/http/response.dart, packages/core/lib/src/infrastructure/internals/marshaller/serializers/channel_serializer.dart, packages/core/lib/api.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart */}
+
+# Fils
+
+Un fil (*thread*) est une conversation rattachée à un salon. Mineral crée les fils avec un `ChannelBuilder.thread`, qui prend le type de fil.
+
+## Depuis un message
+
+`createThread` ouvre un fil public sous un message. La méthode est déclarée sur `Message` : vérifiez le type d'un `GuildMessage` reçu avec `is Message`.
+
+<Snippet file="lib/docs/discord/threads.dart" region="from_message" />
+
+## Depuis un salon
+
+`channel.threads.createWithoutMessage` ouvre un fil public sans message de départ :
+
+<Snippet file="lib/docs/discord/threads.dart" region="without_message" />
+
+Le bot a besoin de la permission Créer des fils publics.
+
+:::callout{variant="warning"}
+Dans Mineral 5.1.0, les fils privés (`ChannelType.guildPrivateThread`) et les fils d'annonce ne sont pas reconnus : Mineral les lit comme des salons inconnus. Créer un fil privé avec `createWithoutMessage` crée bien le fil sur Discord, mais l'appel lève ensuite une exception.
+:::
+
+## Écrire dans un fil
+
+Les méthodes de création renvoient un `ThreadChannel`, qui ne donne que `id`, `type` et `createdAt`. La classe complète, `PublicThreadChannel`, porte `send`, mais `package:mineral` ne l'exporte pas dans la 5.1.0 : votre code ne peut pas la nommer.
+
+Pour répondre dans un fil, répondez aux messages qui y sont postés :
+
+<Snippet file="lib/docs/discord/threads.dart" region="reply_in_thread" />
+
+Une commande lancée dans un fil peut aussi répondre avec `ctx.interaction.reply`.
+
+## Réagir à la création d'un fil
+
+`GuildThreadCreateEvent` reçoit le serveur et le fil créé :
+
+<Snippet file="lib/docs/discord/threads.dart" region="events" />
+
+`threadUpdate`, `threadDelete` et les events de membres d'un fil sont dans la [liste des events](/fr/guides/events/liste).
+
+## Limites de Mineral 5.1.0
+
+:::callout{variant="warning"}
+Ces méthodes échouent dans Mineral 5.1.0 :
+
+- `guild.threads.fetchActives()` attend une liste, alors que Discord renvoie un objet (`threads`, `members`). L'appel lève une exception.
+- `channel.threads.fetchPublicArchived()` et `fetchPrivateArchived()` appellent `/channels/{id}/archived/...` au lieu de `/channels/{id}/threads/archived/...`. Discord répond par une erreur.
+- `setDefaultAutoArchiveDuration` sur un builder de fil n'a pas d'effet à la création : Mineral envoie `default_auto_archive_duration`, alors que Discord attend `auto_archive_duration` pour un fil.
+:::
+
+## Référence complète
+
+- [`ThreadChannel`](https://pub.dev/documentation/mineral/latest/mineral/ThreadChannel-class.html)
+- [`Message`](https://pub.dev/documentation/mineral/latest/mineral/Message-class.html)
+- [`ChannelBuilder`](https://pub.dev/documentation/mineral/latest/mineral/ChannelBuilder-class.html)

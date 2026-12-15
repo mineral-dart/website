@@ -1,8 +1,78 @@
 ---
 title: Travailler avec Discord
-description: Utiliser les entités Discord depuis Mineral.
+description: Obtenir un serveur, un membre ou un salon depuis une commande ou un event, puis agir dessus.
 icon: message-square
-order: 1
+order: 0
 ---
 
-Cette page est en cours de rédaction.
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/domains/commands/contexts/guild_command_context.dart, packages/core/lib/src/domains/commands/command_context.dart, packages/core/lib/src/api/guild/guild.dart, packages/core/lib/src/api/guild/managers/member_manager.dart, packages/core/lib/src/api/guild/managers/role_manager.dart, packages/core/lib/src/api/guild/managers/channel_manager.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/member_part.dart, packages/core/lib/src/infrastructure/internals/datastore/request_bucket.dart */}
+
+# Travailler avec Discord
+
+Mineral représente chaque entité Discord par une classe Dart : `Guild` pour un serveur, `Member` pour un membre, `Role`, `GuildTextChannel`, `Message`… Ces objets portent leurs données et les méthodes qui agissent dessus. Chaque méthode appelle l'API REST de Discord.
+
+## Obtenir une entité
+
+Dans une commande de serveur, le contexte donne le serveur, le membre qui a lancé la commande et le salon :
+
+<Snippet file="lib/docs/discord/acces.dart" region="context" />
+
+Un event donne les entités qui le concernent. `memberAdd` reçoit le membre et son serveur :
+
+<Snippet file="lib/docs/discord/acces.dart" region="event" />
+
+Depuis un serveur, les managers retrouvent une entité par son identifiant :
+
+<Snippet file="lib/docs/discord/acces.dart" region="by_id" />
+
+`guild.channels.get` prend le type de salon attendu en paramètre. Si le salon a un autre type, l'appel lève une `SerializationException`.
+
+## Cache et `force`
+
+Si un cache est branché sur le client, les méthodes `get` le lisent d'abord. `force: true` ignore le cache et interroge l'API de Discord :
+
+<Snippet file="lib/docs/discord/acces.dart" region="force" />
+
+Sans cache, chaque lecture passe par l'API REST. Voir [Le client](/fr/guides/concepts/client#encodage-cache-et-logger).
+
+:::callout{variant="info"}
+Si Discord répond par une erreur, par exemple un identifiant inconnu, l'appel lève une exception. Il ne renvoie pas `null`.
+:::
+
+## Les guides
+
+::::card-group{cols=2}
+:::card{label="Messages" icon="lucide:message-circle" href="/fr/discord/messages"}
+Envoyer, mettre en forme, lire et modifier des messages.
+:::
+:::card{label="Serveurs" icon="lucide:server" href="/fr/discord/guildes"}
+Lire et modifier un serveur, ses salons spéciaux et ses événements planifiés.
+:::
+:::card{label="Membres" icon="lucide:users" href="/fr/discord/membres"}
+Retrouver un membre, changer son pseudo, lire sa présence.
+:::
+:::card{label="Rôles" icon="lucide:shield" href="/fr/discord/roles"}
+Créer des rôles et les attribuer.
+:::
+:::card{label="Salons" icon="lucide:hash" href="/fr/discord/salons"}
+Créer, modifier et supprimer des salons.
+:::
+:::card{label="Fils" icon="lucide:messages-square" href="/fr/discord/threads"}
+Ouvrir un fil depuis un message ou depuis un salon.
+:::
+:::card{label="Sondages" icon="lucide:vote" href="/fr/discord/sondages"}
+Publier un sondage et suivre les votes.
+:::
+:::card{label="Modération" icon="lucide:gavel" href="/fr/discord/moderation"}
+Expulser, bannir, exclure temporairement, suivre AutoMod.
+:::
+:::card{label="Voix" icon="lucide:volume-2" href="/fr/discord/voix"}
+États vocaux, salons vocaux et soundboard.
+:::
+::::
+
+## Référence complète
+
+Toutes les classes sont décrites dans la [documentation de l'API](https://pub.dev/documentation/mineral/latest/mineral/) sur pub.dev.

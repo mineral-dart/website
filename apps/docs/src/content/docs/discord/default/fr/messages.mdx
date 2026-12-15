@@ -1,0 +1,89 @@
+---
+title: Messages
+description: Envoyer un message avec MessageBuilder, le mettre en forme, puis lire, modifier, épingler ou supprimer des messages.
+icon: message-circle
+order: 1
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/api/common/components/builder/message_builder.dart, packages/core/lib/src/api/common/components/container.dart, packages/core/lib/src/api/common/components/section.dart, packages/core/lib/src/api/common/components/message_thumbnail.dart, packages/core/lib/src/api/common/components/media_item.dart, packages/core/lib/src/api/common/components/attached_file.dart, packages/core/lib/src/api/common/components/separator.dart, packages/core/lib/src/api/common/message.dart, packages/core/lib/src/api/common/managers/message_manager.dart, packages/core/lib/src/api/common/managers/reaction_manager.dart, packages/core/lib/src/api/common/channel_methods.dart, packages/core/lib/src/api/guild/channels/guild_text_channel.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/message_part.dart, packages/core/lib/src/api/common/intent.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart */}
+
+# Messages
+
+Un message se construit avec `MessageBuilder`. Le même builder sert partout : réponse à une commande, envoi dans un salon, réponse à un message, modification.
+
+## Envoyer dans un salon
+
+Récupérez le salon, puis appelez `send` :
+
+<Snippet file="lib/docs/discord/messages.dart" region="send" />
+
+`send` existe sur `GuildTextChannel`, `GuildAnnouncementChannel` et les fils publics. Pour répondre à une commande, utilisez `ctx.interaction.reply` : voir [Commandes slash](/fr/guides/commandes/slash-commands#le-handler).
+
+## Mettre en forme
+
+Mineral envoie les messages au format Components V2 de Discord. Un message est une suite de composants, ajoutés dans l'ordre.
+
+`addText` ajoute un bloc de texte. Il accepte le Markdown de Discord : titres, gras, listes, `-#` pour une ligne en petit. `addSeparator` trace une ligne de séparation.
+
+<Snippet file="lib/docs/discord/messages.dart" region="text" />
+
+`addContainer` regroupe des composants dans un cadre, avec une couleur d'accent :
+
+<Snippet file="lib/docs/discord/messages.dart" region="container" />
+
+Un conteneur ne peut pas contenir un autre conteneur.
+
+## Images et fichiers
+
+- `addSection` associe du texte à une vignette (`thumbnail`) ou à un bouton (`button`). Son builder ne doit contenir que du texte.
+- `addGallery` affiche une grille d'images, de 1 à 10.
+- `addFile` joint un fichier. `AttachedFile.fromFile` lit un fichier local, `AttachedFile.fromNetwork` télécharge une URL.
+
+<Snippet file="lib/docs/discord/messages.dart" region="media" />
+
+Pour les boutons et menus de sélection, voir [Boutons](/fr/guides/composants/boutons) et [Menus de sélection](/fr/guides/composants/menus-selection).
+
+:::callout{variant="warning"}
+Dans Mineral 5.1.0, vous ne pouvez pas envoyer d'embed. `MessageBuilder` ne produit que des composants, et Discord refuse les embeds dans un message Components V2. Pour un rendu proche, utilisez `addContainer`. Vous pouvez lire les embeds d'un message reçu avec `message.embeds`.
+:::
+
+## Recevoir des messages
+
+L'event `messageCreate` reçoit chaque message posté dans un serveur :
+
+<Snippet file="lib/docs/discord/messages.dart" region="receive" />
+
+:::callout{variant="warning"}
+Sans l'intent privilégié `Intent.messageContent`, `message.content` est vide, sauf pour les messages du bot et ceux qui le mentionnent. Activez-le pour votre application dans le [portail développeur de Discord](https://discord.com/developers/applications), puis ajoutez-le à la clé `INTENT` du `.env`. Voir [Intents](/fr/guides/events/ecouter#intents).
+:::
+
+L'event demande aussi l'intent `Intent.guildMessages`.
+
+## Agir sur un message
+
+Un message reçu permet de répondre (`reply`), de modifier (`edit`), de réagir (`reactions.add`) et de transférer vers un autre salon (`forward`). `edit` ne fonctionne que sur un message envoyé par le bot.
+
+Les events donnent un `GuildMessage`. `pin`, `unpin`, `delete`, `crosspost` et `createThread` sont déclarées sur la classe `Message` : vérifiez le type avec `is Message` pour y accéder.
+
+<Snippet file="lib/docs/discord/messages.dart" region="actions" />
+
+`reactions` donne aussi `remove`, `removeAll`, `removeForEmoji`, `removeForUser` et `getUsersForEmoji`.
+
+## Lire des messages
+
+`messages.get` lit un message par son identifiant. `messages.fetch` lit les messages récents du salon.
+
+<Snippet file="lib/docs/discord/messages.dart" region="fetch" />
+
+:::callout{variant="warning"}
+Dans Mineral 5.1.0, `messages.fetch` ignore ses paramètres `around`, `before`, `after` et `limit` : ils ne sont pas transmis à Discord. Discord renvoie alors ses 50 derniers messages, sa valeur par défaut.
+:::
+
+## Référence complète
+
+- [`MessageBuilder`](https://pub.dev/documentation/mineral/latest/mineral/MessageBuilder-class.html)
+- [`Message`](https://pub.dev/documentation/mineral/latest/mineral/Message-class.html)
+- [`GuildMessage`](https://pub.dev/documentation/mineral/latest/mineral/GuildMessage-class.html)
+- [`GuildTextChannel`](https://pub.dev/documentation/mineral/latest/mineral/GuildTextChannel-class.html)
