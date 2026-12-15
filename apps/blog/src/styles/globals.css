@@ -59,3 +59,11 @@
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
+
+/* Page changes are instant: no view-transition animation (the default is a
+   cross-fade). */
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation: none !important;
+}

@@ -31,7 +31,7 @@ const thumbnailUrl = thumbnail ?? siteConfig.thumbnail
     <meta name="twitter:description" content={description ?? siteConfig.description} />
     {thumbnailUrl && <meta name="twitter:image" content={thumbnailUrl} />}
     <title>{formatTitle(siteConfig, title)}</title>
-    <ClientRouter />
+    <ClientRouter fallback="swap" />
     <script is:inline>
       // Theme from the cookie (light, dark or system). Applied to the incoming
       // page before the view-transition swap too: the swap copies the new
