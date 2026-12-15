@@ -1,0 +1,65 @@
+---
+title: Logger
+description: Set the log level, write logs from your classes and replace Mineral's logger.
+icon: scroll-text
+order: 3
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/domains/services/logger/log_level.dart, packages/core/lib/src/domains/services/logger/logger_contract.dart, packages/core/lib/src/infrastructure/services/logger/logger.dart, packages/core/lib/container.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/domains/client/client_builder.dart, packages/core/example/welcome/ready.dart, packages/core/example/main.dart */}
+
+# Logger
+
+Mineral writes its logs to standard output. Each line shows the time, the source in square brackets and the level: `[mineral]` for the client, and `[websocket]`, `[http]`, `[datastore]`, `[marshaller]` or `[components]` for the internals.
+
+## Choose the level
+
+`LOG_LEVEL`, in your [`.env` file](/en/tooling/environment), sets the minimum level displayed. The levels, from most to least verbose:
+
+| Value | Shows |
+| --- | --- |
+| `TRACE` | everything, including the details of the exchanges with Discord |
+| `INFO` | information, warnings and errors |
+| `WARN` | warnings and errors |
+| `ERROR` | errors |
+| `FATAL` | fatal errors only |
+| `unknown` | nothing |
+
+Values are written in uppercase, except `unknown`. Any other value makes `build()` fail.
+
+With `DART_ENV=production`, lines are written without colors. Otherwise, colors are on when the terminal supports them, or when the `FORCE_COLOR` variable is set to a non-empty value other than `0`, as under [`hmr`](/en/tooling/hot-reload).
+
+## Write logs
+
+The `Logger` mixin, exported by `package:mineral/container.dart`, adds a `logger` getter to your class. It works in events, commands, components and providers:
+
+<Snippet file="lib/docs_en/mon_bot/lib/welcome/ready.dart" label="lib/welcome/ready.dart" />
+
+Outside a class, the client exposes the same logger as `client.logger`:
+
+<Snippet file="lib/docs_en/outillage/logger.dart" region="client" before="minimal" beforeFile="lib/docs_en/concepts/client.dart" />
+
+The logger has five methods: `trace`, `info`, `warn` and `error` take a message, and `fatal` takes an `Exception`.
+
+:::callout{variant="info"}
+`logger` reads the logger from Mineral's container, which `build()` fills. Read it in a handler or after `build()`, not in a field initialized earlier.
+:::
+
+## Replace the logger
+
+To send logs somewhere else, implement `LoggerContract`, exported by `package:mineral/contracts.dart`:
+
+<Snippet file="lib/docs_en/mon_bot/lib/console_logger.dart" label="lib/console_logger.dart" />
+
+Pass it to `setLogger`. The function receives the `Env` and returns the logger:
+
+<Snippet file="lib/docs_en/outillage/logger.dart" region="set_logger" before="minimal" beforeFile="lib/docs_en/concepts/client.dart" />
+
+Your logger replaces Mineral's everywhere, including for the internals: the `[websocket]`, `[http]` and other prefixes disappear. `LOG_LEVEL` no longer applies: filtering is up to you.
+
+:::callout{variant="warning"}
+`setLogger` calls your function right away, before `build()`. The `Env` it receives does not contain the values from the `.env` file yet. To configure your logger, read the process variables with `Platform.environment`.
+:::
+
+For the full list of members, see [`LoggerContract`](https://pub.dev/documentation/mineral/latest/mineral_contracts/LoggerContract-class.html) and [`Logger`](https://pub.dev/documentation/mineral/latest/container/Logger-mixin.html) on pub.dev.

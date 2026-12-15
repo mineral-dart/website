@@ -1,0 +1,36 @@
+---
+title: How it works
+description: The path of an interaction, from Discord to your class, then from your reply back to Discord.
+icon: workflow
+order: 4
+---
+
+{/* source: packages/core/lib/src/infrastructure/internals/wss/websocket_orchestrator.dart, packages/core/lib/src/infrastructure/internals/wss/shard.dart, packages/core/lib/src/infrastructure/internals/packets/packet_listener.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/command_interaction_create_packet.dart, packages/core/lib/src/infrastructure/internals/marshaller/marshaller.dart, packages/core/lib/src/domains/commands/command_interaction_dispatcher.dart, packages/core/lib/src/domains/events/event_listener.dart, packages/core/lib/src/infrastructure/internals/datastore/request_bucket.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/member_part.dart */}
+
+# How it works
+
+Here is what happens when a member types `/ping` and your bot replies `Pong!`.
+
+```mermaid
+sequenceDiagram
+    participant D as Discord
+    participant M as Mineral client
+    participant C as Your class
+    D->>M: Interaction received on the gateway
+    M->>M: Raw payload to typed objects
+    M->>C: handle(ctx, options)
+    C->>M: ctx.interaction.reply(...)
+    M->>D: REST request, rate limits handled
+```
+
+## Receiving
+
+The client keeps a WebSocket connection open with the Discord gateway, one per shard. Each message received carries a type, such as `INTERACTION_CREATE` or `GUILD_MEMBER_ADD`. Mineral passes it to the listener that handles that type.
+
+## Decoding and routing
+
+The JSON payload becomes a Dart object: a `Member`, a `Guild`, a command context. If you have configured a cache, entities are stored in it, and later reads go through it before the REST API. Mineral then calls your class: the command by its name, the button or modal by its `customId`, the event by its type.
+
+## Replying
+
+Your handler replies by calling methods on the objects it received, such as `ctx.interaction.reply`. Each method sends a request to the REST API. Mineral queues these requests per route and waits when Discord reports a rate limit. If a command handler throws an error, it is passed to `client.onCommandError` and the bot keeps running.

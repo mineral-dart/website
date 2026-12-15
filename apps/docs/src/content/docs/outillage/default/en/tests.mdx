@@ -1,0 +1,60 @@
+---
+title: Testing
+description: "mineral_test, in preview: simulate commands, buttons and modals without connecting to Discord, then check the responses."
+icon: flask-conical
+order: 6
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/test/pubspec.yaml, packages/test/CHANGELOG.md, packages/test/README.md, packages/test/lib/mineral_test.dart, packages/test/lib/src/kernel/test_bot.dart, packages/test/lib/src/handlers/listener.dart, packages/test/lib/src/simulators/registries.dart, packages/test/lib/src/dsl/dsl.dart, packages/test/lib/src/matchers/matchers.dart, packages/test/lib/src/recorders/bot_actions.dart, packages/test/example/ping_command_test.dart, packages/test/example/src/ping_command.dart */}
+
+# Testing
+
+`mineral_test` starts a bot in memory, with no WebSocket or HTTP. You simulate an interaction, then check what the bot sent.
+
+:::callout{variant="warning"}
+`mineral_test` is in preview (`0.1.0-dev.1`) and is not published on pub.dev (see [#553](https://github.com/mineral-dart/mineral/issues/553)). Its API may change.
+:::
+
+## What the package tests
+
+`mineral_test` does not run your Mineral commands (see [#554](https://github.com/mineral-dart/mineral/issues/554)). It calls **test listeners**, lightweight classes written for it:
+
+- `OnCommandListener` for a command, identified by `command`;
+- `OnButtonListener` for a button, identified by `customId`;
+- `OnModalSubmitListener` for a modal, identified by `customId`;
+- `OnMemberJoinListener` for a member joining.
+
+These listeners receive simple test data instead of Mineral entities. What you test is the logic written in the listener.
+
+## Install
+
+Add the package from the GitHub repository, next to `test`. `ref` pins the commit used; without `ref`, you track the `main` branch:
+
+<Snippet file="docs_en/outillage/tests_pubspec.yaml" lang="yaml" label="pubspec.yaml" />
+
+## Write a listener
+
+A command listener replies with `TestInteractionResponder.reply`, which goes through the test bot's recording HTTP client:
+
+<Snippet file="lib/docs_en/mon_bot/test/ping_listener.dart" label="test/ping_listener.dart" />
+
+## Write the test
+
+`TestBot.create()` starts the test bot. `dispose()` releases it: call it in `tearDown`. Register the listener with `bot.events.register`, simulate the command, then check `bot.actions`:
+
+<Snippet file="lib/docs_en/mon_bot/test/ping_test.dart" label="test/ping_test.dart" />
+
+Run the tests with the usual command:
+
+<Snippet file="docs_en/outillage/tests_run.sh" lang="sh" />
+
+## What you can simulate and check
+
+- **Simulate**: `simulateCommand`, `simulateButton`, `simulateModalSubmit` and `simulateMemberJoin`. The `whenCommand`, `whenButton`, `whenModalSubmit` and `whenMemberJoins` DSL chains the simulation and the check.
+- **Check**: `bot.actions` lists the recorded effects: `sentMessages`, `interactionReplies`, `modals`, `bans`, `roleAssignments`, `roleRemovals`, `messageEdits`, `messageDeletions`, and `all` in chronological order. The `isMessageSent`, `isInteractionReplied`, `isModalShown`, `isMemberBanned`, `isRoleAssigned` and `isRoleRemoved` matchers compare them.
+- **Build data**: `UserBuilder`, `GuildBuilder`, `RoleBuilder`, `MemberBuilder` and `ChannelBuilder` create test data. `bot.dataStore.seed` puts it in the in-memory store.
+- **Errors**: an exception thrown by a listener does not fail the test. It is stored in `bot.errors`.
+
+The [package README](https://github.com/mineral-dart/mineral/tree/main/packages/test) details each function, and its [examples](https://github.com/mineral-dart/mineral/tree/main/packages/test/example) cover a button that opens a modal, a ban, and a role assigned when a member joins.

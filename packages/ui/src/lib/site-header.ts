@@ -54,8 +54,16 @@ export function siteHeaderLabels(locale: string): SiteHeaderLabels {
   return LABELS[locale as 'en' | 'fr'] ?? LABELS.en
 }
 
-/** Targets of the shared top bar, from the per-app base URLs (PUBLIC_*_URL). */
-export function siteHeaderLinks(urls: Partial<Record<SiteApp, string>> = {}): SiteHeaderLinks {
+const QUICKSTART_PATHS: Record<'en' | 'fr', string> = {
+  en: '/en/discover/quickstart',
+  fr: '/fr/decouvrir/demarrage-rapide',
+}
+
+/**
+ * Targets of the shared top bar, from the per-app base URLs (PUBLIC_*_URL).
+ * The quickstart link follows `locale`; English for any locale other than fr.
+ */
+export function siteHeaderLinks(urls: Partial<Record<SiteApp, string>> = {}, locale = 'en'): SiteHeaderLinks {
   const docs = urls.docs ?? '/'
   const docsBase = docs.replace(/\/$/, '')
   return {
@@ -65,7 +73,7 @@ export function siteHeaderLinks(urls: Partial<Record<SiteApp, string>> = {}): Si
     blog: urls.blog ?? '/',
     changelog: LINKS.changelog,
     github: LINKS.github,
-    quickstart: `${docsBase}/fr/decouvrir/demarrage-rapide`,
+    quickstart: `${docsBase}${QUICKSTART_PATHS[locale as 'en' | 'fr'] ?? QUICKSTART_PATHS.en}`,
   }
 }
 

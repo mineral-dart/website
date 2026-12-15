@@ -1,0 +1,89 @@
+---
+title: Kubernetes
+description: "Deploy a Mineral bot on Kubernetes: a one-replica Deployment, the Recreate strategy, the token in a Secret, and a minimal Helm chart."
+icon: ship-wheel
+order: 4
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/infrastructure/internals/wss/websocket_orchestrator.dart, packages/core/lib/src/infrastructure/internals/environment/app_env.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/domains/client/client_builder.dart, packages/cache/lib/src/providers/memory/memory_provider.dart; Kubernetes Deployments, Recreate strategy (https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#recreate-deployment); Secrets (https://kubernetes.io/docs/concepts/configuration/secret/); securityContext (https://kubernetes.io/docs/tasks/configure-pod-container/security-context/); probes (https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/); Helm, chart best practices (https://helm.sh/docs/chart_best_practices/) */}
+
+# Kubernetes
+
+This page deploys the image built in [Docker image](/en/deployment/docker-image) on a Kubernetes cluster, first with manifests, then with a Helm chart. Push the image to a registry the cluster can read.
+
+## A single replica
+
+One Mineral process opens all of the bot's connections to the Discord gateway, one per shard. Mineral cannot split shards across several processes. With two pods, each one receives every event, and the bot replies twice to each command.
+
+The Deployment therefore keeps `replicas: 1`, with the `Recreate` strategy: Kubernetes stops the old pod before creating the new one. With `RollingUpdate`, the default strategy, both bots would run at the same time during the update.
+
+## The token
+
+Kubernetes can pass a Secret as an environment variable: the bot reads `TOKEN` as usual, with no extra code. Create the Secret with `kubectl`:
+
+<Snippet file="docs_en/deploiement/kubernetes/secret.sh" lang="sh" />
+
+The equivalent manifest:
+
+<Snippet file="docs_en/deploiement/kubernetes/secret.yaml" lang="yaml" label="secret.yaml" />
+
+:::callout{variant="warning"}
+The token is written in plain text in `secret.yaml`. Do not commit this file: prefer `kubectl create secret`.
+:::
+
+## The Deployment
+
+<Snippet file="docs_en/deploiement/kubernetes/deployment.yaml" lang="yaml" label="deployment.yaml" />
+
+- **`strategy`**: `Recreate`, see [A single replica](#a-single-replica).
+- **`env`**: `TOKEN` comes from the Secret, the other variables are written in the manifest. `DART_ENV` is already set in the image.
+- **`terminationGracePeriodSeconds`**: the delay between `SIGTERM` and `SIGKILL`. The bot has time to call `client.dispose()`.
+- **`resources`**: a starting point. If you use the in-memory cache (`MemoryProvider`, see [Cache](/en/tooling/cache)), memory grows with the number of servers the bot is in. Tune the values based on `kubectl top pod`.
+- **`runAsUser`** and **`runAsGroup`**: the image user. Kubernetes can only check `runAsNonRoot` with a numeric ID.
+- **`readOnlyRootFilesystem`**: Mineral writes no files. If your code writes to disk, mount an `emptyDir` volume at that location.
+- **`automountServiceAccountToken: false`**: the bot does not call the Kubernetes API.
+
+The Deployment has no `livenessProbe` or `readinessProbe`. The bot opens no port and exposes no HTTP endpoint, and the image has no shell for an `exec` probe. When the process exits, the kubelet restarts the container: that is a pod's default behavior (`restartPolicy: Always`).
+
+## Deploy
+
+<Snippet file="docs_en/deploiement/kubernetes/apply.sh" lang="sh" />
+
+For a new release, change the Deployment image:
+
+<Snippet file="docs_en/deploiement/kubernetes/update.sh" lang="sh" />
+
+The old pod stops, then the new one starts. If your manifests are under version control, change the tag in `deployment.yaml` instead and run `kubectl apply` again.
+
+## Helm chart
+
+This minimal chart produces the same Deployment. `replicas` and `strategy` are written in the template, not in `values.yaml`: no value can start a second bot.
+
+The chart replaces the manifests from the previous section: use one or the other. If you have already applied `deployment.yaml`, delete that Deployment before `helm install` with `kubectl delete deployment my-bot`. Helm refuses to install an object that already exists and was not created by Helm.
+
+<Snippet file="docs_en/deploiement/helm/mon-bot/Chart.yaml" lang="yaml" label="my-bot/Chart.yaml" />
+
+<Snippet file="docs_en/deploiement/helm/mon-bot/values.yaml" lang="yaml" label="my-bot/values.yaml" />
+
+<Snippet file="docs_en/deploiement/helm/mon-bot/templates/_helpers.tpl" lang="text" label="my-bot/templates/_helpers.tpl" />
+
+<Snippet file="docs_en/deploiement/helm/mon-bot/templates/secret.yaml" lang="yaml" label="my-bot/templates/secret.yaml" />
+
+<Snippet file="docs_en/deploiement/helm/mon-bot/templates/deployment.yaml" lang="yaml" label="my-bot/templates/deployment.yaml" />
+
+- **`existingSecret`**: the name of a Secret that holds the `TOKEN` key. The chart then creates no Secret.
+- **`token`**: without `existingSecret`, the chart creates a Secret with this value. The token is then stored in the Helm release. If both are empty, `helm install` fails.
+- **`image.tag`**: empty by default, in which case the chart uses `appVersion` from `Chart.yaml`.
+- **`checksum/secret`**: when the chart creates the Secret, this annotation changes with the token. `helm upgrade` then recreates the pod, which reads the new token.
+
+Create the Secret, then install the chart:
+
+<Snippet file="docs_en/deploiement/helm/install.sh" lang="sh" />
+
+For a new release:
+
+<Snippet file="docs_en/deploiement/helm/upgrade.sh" lang="sh" />
+
+Repeat the values you passed at install time, including `existingSecret`. Avoid `--reuse-values`: Helm then reuses the values from the previous release and ignores any key added to `values.yaml` since.

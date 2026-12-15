@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { buildNavTree, findPageHref, getProjects, type MetaFile } from './docs'
+import {
+  buildHref,
+  buildHrefFromParts,
+  buildNavTree,
+  buildSwitchHref,
+  findPageHref,
+  getPagination,
+  getProjects,
+  loadMetaFiles,
+  type MetaFile,
+} from './docs'
 
 const entry = (id: string) => ({ id }) as never
 
@@ -63,5 +73,98 @@ describe('findPageHref', () => {
 
   it('returns null when the page does not exist', () => {
     expect(findPageHref(entries, 'decouvrir/default/en/demarrage-rapide')).toBeNull()
+  })
+})
+
+describe('getProjects titles', () => {
+  const entries = [entry('decouvrir/default/fr/a'), entry('decouvrir/default/en/a')]
+  const meta: Record<string, MetaFile> = {
+    decouvrir: { title: 'Découvrir', titles: { en: 'Discover' }, order: 1 },
+  }
+
+  it('uses the localized title for the given locale', () => {
+    expect(getProjects(entries, meta, 'en')[0].title).toBe('Discover')
+  })
+
+  it('keeps the default title for French and for locales without one', () => {
+    expect(getProjects(entries, meta, 'fr')[0].title).toBe('Découvrir')
+    expect(getProjects(entries, meta, 'de')[0].title).toBe('Découvrir')
+    expect(getProjects(entries, meta)[0].title).toBe('Découvrir')
+  })
+})
+
+describe('section _meta.json files', () => {
+  const metas = loadMetaFiles(import.meta.glob('../content/docs/*/_meta.json', { eager: true }))
+
+  it('give every section an English title', () => {
+    expect(Object.fromEntries(Object.entries(metas).map(([k, m]) => [k, m.titles?.en]))).toEqual({
+      decouvrir: 'Discover',
+      guides: 'Guides',
+      discord: 'Discord',
+      outillage: 'Tooling',
+      deploiement: 'Deployment',
+    })
+  })
+})
+
+describe('English URLs', () => {
+  const page = (id: string) => ({ id, data: { title: id } }) as never
+
+  it('translates the section and page segments for English pages', () => {
+    expect(buildHref(page('decouvrir/default/en/demarrage-rapide'))).toBe('/en/discover/quickstart')
+    expect(buildHref(page('guides/default/en/commandes/sous-commandes'))).toBe('/en/guides/commands/subcommands')
+    expect(buildHref(page('outillage/default/en/hmr'))).toBe('/en/tooling/hot-reload')
+  })
+
+  it('maps section index pages to the section root', () => {
+    expect(buildHref(page('outillage/default/en/index'))).toBe('/en/tooling/')
+    expect(buildHref(page('outillage/default/en'))).toBe('/en/tooling/')
+    expect(buildHref(page('outillage/default/fr'))).toBe('/fr/outillage/')
+  })
+
+  it('keeps French URLs unchanged', () => {
+    expect(buildHref(page('outillage/default/fr/hmr'))).toBe('/fr/outillage/hmr')
+    expect(buildHref(page('guides/default/fr/commandes/sous-commandes'))).toBe('/fr/guides/commandes/sous-commandes')
+  })
+
+  it('falls back to the file segment when the table has no entry', () => {
+    expect(buildHrefFromParts('outillage', 'default', 'en', ['inconnu'])).toBe('/en/tooling/inconnu')
+  })
+
+  it('keeps a permalink as is', () => {
+    expect(buildHref({ id: 'outillage/default/en/hmr', data: { title: 'x', permalink: '/custom' } } as never)).toBe('/custom')
+  })
+
+  it('builds the English sidebar and pagination from English hrefs', () => {
+    const entries = [
+      { id: 'decouvrir/default/en', data: { title: 'Home', order: 1 } },
+      { id: 'decouvrir/default/en/demarrage-rapide', data: { title: 'Quickstart', order: 2 } },
+    ] as never[]
+    const tree = buildNavTree(entries, {}, 'decouvrir', 'default', 'en')
+    expect(tree.map((item) => item.href)).toEqual(['/en/discover/', '/en/discover/quickstart'])
+    expect(getPagination('/en/discover/', entries as never).next?.href).toBe('/en/discover/quickstart')
+  })
+})
+
+describe('buildSwitchHref between French and English', () => {
+  const page = (id: string) => ({ id, data: { title: id } }) as never
+  const entries = [
+    page('guides/default/fr/commandes/sous-commandes'),
+    page('guides/default/fr/commandes/options'),
+    page('guides/default/en/commandes/options'),
+    page('guides/default/en/commandes/sous-commandes'),
+  ]
+  const segments = ['commandes', 'sous-commandes']
+
+  it('lands on the English twin from a French page', () => {
+    expect(
+      buildSwitchHref(entries, { project: 'guides', version: 'default', locale: 'fr', segments }, { locale: 'en' }),
+    ).toBe('/en/guides/commands/subcommands')
+  })
+
+  it('lands on the French twin from an English page', () => {
+    expect(
+      buildSwitchHref(entries, { project: 'guides', version: 'default', locale: 'en', segments }, { locale: 'fr' }),
+    ).toBe('/fr/guides/commandes/sous-commandes')
   })
 })

@@ -1,0 +1,31 @@
+{
+  "commands": {
+    "admin": {
+      "name": { "_default": "admin" },
+      "description": { "_default": "Server administration" }
+    },
+    "admin.status": {
+      "name": { "_default": "status" },
+      "description": { "_default": "Show the bot status" }
+    },
+    "admin.members.kick": {
+      "name": { "_default": "kick" },
+      "description": { "_default": "Kick a member" },
+      "group": "members",
+      "options": [
+        {
+          "type": "user",
+          "name": { "_default": "member" },
+          "description": { "_default": "Member to kick" },
+          "required": true
+        }
+      ]
+    }
+  },
+  "groups": {
+    "members": {
+      "name": { "_default": "members" },
+      "description": { "_default": "Manage members" }
+    }
+  }
+}

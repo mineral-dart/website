@@ -1,0 +1,62 @@
+---
+title: Options
+description: Add options to a command with Option and ChoiceOption, then read their values with options.require and options.get.
+icon: list-checks
+order: 2
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/api/common/commands/command_option.dart, packages/core/lib/src/api/common/commands/command_choice_option.dart, packages/core/lib/src/api/common/commands/command_option_type.dart, packages/core/lib/src/api/common/types/channel_type.dart, packages/core/lib/src/domains/commands/command_options.dart, packages/core/lib/src/domains/commands/command_interaction_dispatcher.dart */}
+
+# Options
+
+An option is a command parameter that the member fills in from Discord: some text, a number, a member, a channel. Add one with `addOption`.
+
+## Declaring options
+
+Each option type has its own constructor on `Option`:
+
+<Snippet file="lib/docs_en/commandes/options.dart" region="options" />
+
+They all take `name`, `description` and `required` (`false` by default). The available constructors:
+
+| Constructor | Input in Discord | Value received |
+| --- | --- | --- |
+| `Option.string` | text | `String` |
+| `Option.integer` | an integer | `int` |
+| `Option.double` | a number | `num` |
+| `Option.boolean` | true or false | `bool` |
+| `Option.user` | a user | `Member` in a server, `User` otherwise |
+| `Option.channel` | a channel | the channel (`Channel`) |
+| `Option.role` | a role | `Role` |
+| `Option.mentionable` | a user or a role | the ID, as a `String` |
+| `Option.attachment` | a file | the attachment ID, as a `String` |
+
+`Option.channel` also accepts `channels`, the list of channel types to offer (`ChannelType.guildText`, `ChannelType.guildVoice`…). `Option.string`, `Option.integer` and `Option.double` accept `autocomplete`, described in [Autocomplete](/en/guides/commands/autocomplete).
+
+An `Option.double` value is passed on exactly as Mineral decodes it. Read it as `num`, which covers both `int` and `double`.
+
+## Reading values
+
+The handler receives the values in `CommandOptions`, keyed by option name:
+
+<Snippet file="lib/docs_en/commandes/options.dart" region="read" />
+
+- **`require<T>(name)`** returns the value. It throws an `ArgumentError` if the option is missing or the value is not of type `T`. Use it for `required: true` options.
+- **`get<T>(name)`** returns `null` if the option is missing. It also throws an `ArgumentError` if the value is not of type `T`.
+- **`has(name)`** tells whether the option was filled in.
+
+If a required option is missing from the incoming interaction, Mineral logs an error and does not call the handler.
+
+## Offering choices
+
+`ChoiceOption` restricts input to a list of values. Each `Choice` maps the displayed label to the value received:
+
+<Snippet file="lib/docs_en/commandes/options.dart" region="choices" />
+
+There are three constructors: `ChoiceOption.string` (`String` values), `ChoiceOption.integer` (`int` values) and `ChoiceOption.double` (`double` values). The member can only pick one of the listed values.
+
+For suggestions computed while the member types, use [autocomplete](/en/guides/commands/autocomplete) instead.
+
+For the full list of members, see [Option](https://pub.dev/documentation/mineral/latest/mineral/Option-class.html), [ChoiceOption](https://pub.dev/documentation/mineral/latest/mineral/ChoiceOption-class.html) and [CommandOptions](https://pub.dev/documentation/mineral/latest/mineral/CommandOptions-class.html) on pub.dev.

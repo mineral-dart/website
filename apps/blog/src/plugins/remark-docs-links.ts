@@ -1,6 +1,7 @@
 import type { Root } from 'mdast'
 
-const docsPathPattern = /^\/(en|fr)\/(decouvrir|guides|discord|outillage|deploiement)(\/|#|$)/
+// French and English section slugs (apps/docs/src/lib/url-slugs.ts).
+const docsPathPattern = /^\/(en|fr)\/(decouvrir|guides|discord|outillage|deploiement|discover|tooling|deployment)(\/|#|$)/
 
 function visitNodes(node: any, visitor: (n: any) => void) {
   visitor(node)
@@ -13,7 +14,7 @@ function visitNodes(node: any, visitor: (n: any) => void) {
 
 /**
  * Remark plugin that rewrites internal docs links to point to the docs app URL.
- * Links into a docs section (`/fr/outillage/...`, `/en/guides`...) are prefixed with the docs base URL.
+ * Links into a docs section (`/fr/outillage/...`, `/en/tooling/...`, `/en/guides`...) are prefixed with the docs base URL.
  */
 export function remarkDocsLinks(options?: { docsUrl?: string }) {
   const docsUrl = (options?.docsUrl ?? '').replace(/\/$/, '')

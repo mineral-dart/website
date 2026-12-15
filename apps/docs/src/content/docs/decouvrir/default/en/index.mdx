@@ -1,0 +1,63 @@
+---
+title: What is Mineral
+description: Mineral is a Dart framework for writing Discord bots. What it handles for you, and what you write.
+icon: gem
+order: 1
+---
+
+{/* source: packages/core/README.md, packages/core/pubspec.yaml, packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/infrastructure/internals/wss/websocket_orchestrator.dart, packages/core/lib/src/infrastructure/internals/wss/shard.dart, packages/core/lib/src/infrastructure/internals/datastore/request_bucket.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/member_part.dart, packages/core/lib/src/domains/commands/command_interaction_manager.dart, packages/core/lib/src/domains/events/event_listener.dart, packages/core/lib/src/infrastructure/internals/marshaller/marshaller.dart, packages/cache/README.md, packages/core/example/ */}
+
+# What is Mineral
+
+Mineral is a Dart framework for writing Discord bots. You describe what your bot does: its slash commands, the events it reacts to, its buttons and its modals. Mineral connects to Discord and routes each interaction to the code that handles it.
+
+## What you build
+
+A Discord bot is a program that stays connected to Discord and acts on behalf of an application. With Mineral, that program is a Dart application. For example:
+
+- a `/poll` command that posts a question with voting buttons;
+- a welcome message sent when a member joins the server;
+- a form (modal) that collects feedback from members;
+- a command whose option suggests values as you type.
+
+Each of these is a complete example in the repository, described in [What you can build](/en/discover/examples).
+
+## Who it is for
+
+Mineral is for Dart developers who want to write a Discord bot without handling the gateway or the REST API routes themselves. Each command, event or component is a typed Dart class. A functional style also exists, if you prefer to declare a handler in a function.
+
+## What Mineral handles
+
+::::card-group{cols=2}
+:::card{label="Gateway" icon="lucide:radio-tower"}
+The WebSocket connection to Discord. The shard count is requested from Discord at startup, and each shard handles its own heartbeat and reconnections.
+:::
+:::card{label="REST API" icon="lucide:globe"}
+HTTP calls to the Discord API. The data you receive reaches your code as typed Dart objects: `Guild`, `Member`, `Message`…
+:::
+:::card{label="Routing" icon="lucide:route"}
+Each slash command reaches the handler that declared it. Each button click or modal submission reaches the class that declares its `customId`.
+:::
+:::card{label="Rate limits" icon="lucide:gauge"}
+REST requests go through one queue per route. When Discord answers 429, Mineral waits for the given delay, then sends the request again.
+:::
+:::card{label="Cache" icon="lucide:database"}
+With the `mineral_cache` package, in memory or in Redis. A read goes through the cache first, and the REST call only happens if the entity is not there.
+:::
+:::card{label="Command sync" icon="lucide:refresh-cw"}
+Declared commands are sent to Discord when the bot connects. No separate deployment script.
+:::
+::::
+
+What is left for you to write is what the bot does: the body of each handler.
+
+## Next steps
+
+::::card-group{cols=2}
+:::card{label="Quickstart" icon="lucide:rocket" href="/en/discover/quickstart"}
+Create a project, add Mineral and run a bot that replies to `/ping`.
+:::
+:::card{label="Why Mineral" icon="lucide:scale" href="/en/discover/why-mineral"}
+The principles of the framework, and the same bot written with Discord.js, Mineral and Nyxx.
+:::
+::::

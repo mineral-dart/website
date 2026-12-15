@@ -1,0 +1,24 @@
+image:
+  repository: registry.example.com/my-bot
+  tag: ""
+  pullPolicy: IfNotPresent
+
+# Name of an existing Secret that holds the TOKEN key.
+existingSecret: ""
+# Used only when existingSecret is empty.
+token: ""
+
+env:
+  DISCORD_REST_API_VERSION: "10"
+  DISCORD_WS_VERSION: "10"
+  INTENT: "53575421"
+  LOG_LEVEL: WARN
+
+terminationGracePeriodSeconds: 30
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 256Mi

@@ -28,7 +28,7 @@ export function BlogNavbar({ activePath, appUrlOverrides, locale: initialLocale,
     window.addEventListener('locale:change', handleLocaleChange)
     return () => window.removeEventListener('locale:change', handleLocaleChange)
   }, [initialLocale])
-  const links = siteHeaderLinks(appUrlOverrides)
+  const links = siteHeaderLinks(appUrlOverrides, locale)
 
   const toggleLocale = (next: string) => {
     setCookie('locale', next)

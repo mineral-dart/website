@@ -40,6 +40,11 @@ export const ui = {
     'share.facebook': 'Share on Facebook',
     'share.copyLink': 'Copy link',
     'share.title': 'Share',
+
+    // 404 page
+    'notFound.title': 'Page not found',
+    'notFound.body': "This article doesn't exist or has moved.",
+    'notFound.back': 'Back to the blog',
   },
   fr: {
     // Index page
@@ -80,6 +85,11 @@ export const ui = {
     'share.facebook': 'Partager sur Facebook',
     'share.copyLink': 'Copier le lien',
     'share.title': 'Partager',
+
+    // 404 page
+    'notFound.title': 'Page introuvable',
+    'notFound.body': "Cet article n'existe pas ou a été déplacé.",
+    'notFound.back': 'Retour au blog',
   },
 } as const
 

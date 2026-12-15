@@ -22,8 +22,16 @@ describe('remarkDocsLinks', () => {
     expect(b.url).toBe('https://docs.x/fr/guides')
   })
 
+  it('rewrites English docs URLs', () => {
+    const [a, b, c] = run([link('/en/tooling/hot-reload'), link('/en/discord#cache-and-force'), link('/en/discover/quickstart')])
+    expect(a.url).toBe('https://docs.x/en/tooling/hot-reload')
+    expect(b.url).toBe('https://docs.x/en/discord#cache-and-force')
+    expect(c.url).toBe('https://docs.x/en/discover/quickstart')
+  })
+
   it('leaves blog links alone', () => {
     expect(run([link('/fr/improve-your-productivity-with-hmr')])[0].url).toBe('/fr/improve-your-productivity-with-hmr')
+    expect(run([link('/en/data-structure-migration')])[0].url).toBe('/en/data-structure-migration')
   })
 
   it('rewrites a card directive href', () => {

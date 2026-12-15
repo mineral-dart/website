@@ -26,7 +26,7 @@ Les sanctions sont des méthodes de `Member`. Le bot a besoin de la permission c
 <Snippet file="lib/docs/discord/moderation.dart" region="ban" />
 
 :::callout{variant="warning"}
-Dans la version actuelle de Mineral, `ban` accepte un paramètre `reason` mais ne le transmet pas à Discord : la raison n'apparaît pas dans le journal d'audit (voir [#537](https://github.com/mineral-dart/mineral/issues/537)).
+Dans Mineral 5.1.0, `ban` accepte un paramètre `reason` mais ne le transmet pas à Discord : la raison n'apparaît pas dans le journal d'audit (voir [#537](https://github.com/mineral-dart/mineral/issues/537)).
 :::
 
 ## Exclure temporairement
@@ -68,7 +68,7 @@ Quand AutoMod applique une règle, `GuildRuleExecutionEvent` reçoit le détail 
 L'exécution des règles demande l'intent `Intent.autoModerationExecution`. Les events de création, modification et suppression de règles (`ruleCreate`, `ruleUpdate`, `ruleDelete`) demandent `Intent.autoModerationConfiguration`.
 
 :::callout{variant="info"}
-Dans la version actuelle de Mineral, `rulesManager.create` ne vous laisse pas choisir le type de déclencheur ni le type d'event de la règle : `TriggerType` et `AutoModerationEventType` ne sont pas exportés par `package:mineral`, vous ne pouvez donc pas écrire leurs valeurs. Créez les règles dans les paramètres du serveur (voir [#544](https://github.com/mineral-dart/mineral/issues/544)).
+Dans Mineral 5.1.0, `rulesManager.create` ne vous laisse pas choisir le type de déclencheur ni le type d'event de la règle : `TriggerType` et `AutoModerationEventType` ne sont pas exportés par `package:mineral`, vous ne pouvez donc pas écrire leurs valeurs. Créez les règles dans les paramètres du serveur (voir [#544](https://github.com/mineral-dart/mineral/issues/544)).
 :::
 
 ## Référence complète

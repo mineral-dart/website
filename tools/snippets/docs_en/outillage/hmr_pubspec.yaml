@@ -1,0 +1,2 @@
+hmr:
+  entrypoint: bin/main.dart

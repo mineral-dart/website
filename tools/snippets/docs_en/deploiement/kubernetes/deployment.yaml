@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-bot
+  labels:
+    app.kubernetes.io/name: my-bot
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: my-bot
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: my-bot
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: bot
+          image: registry.example.com/my-bot:1.0.0
+          env:
+            - name: TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: my-bot
+                  key: TOKEN
+            - name: DISCORD_REST_API_VERSION
+              value: "10"
+            - name: DISCORD_WS_VERSION
+              value: "10"
+            - name: INTENT
+              value: "53575421"
+            - name: LOG_LEVEL
+              value: WARN
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL

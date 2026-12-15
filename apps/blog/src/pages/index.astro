@@ -3,14 +3,14 @@ import { getCollection } from 'astro:content'
 import Base from '../layouts/base.astro'
 import { TagFilter } from '../components/TagFilter'
 import PostCard from '../components/PostCard.astro'
-import { getPublishedPosts, getPostHref, getPostLocale, getLocales, getAllTags, getReadingTime } from '../lib/posts'
+import { getPublishedPosts, getPostHref, getPostLocale, getLocales, getTagsByLocale, getReadingTime } from '../lib/posts'
 import { defaultLang, ui } from '../i18n/ui'
 import { useTranslations } from '../i18n/utils'
 
 const allPosts = await getCollection('posts')
 const locales = getLocales(allPosts)
 const posts = getPublishedPosts(allPosts)
-const tags = getAllTags(posts)
+const tagsByLocale = getTagsByLocale(posts)
 const locale = defaultLang
 const t = useTranslations(locale)
 ---
@@ -25,7 +25,7 @@ const t = useTranslations(locale)
     <p class="mt-4 max-w-[36em] text-muted-foreground" data-i18n="index.lead">{t('index.lead')}</p>
   </section>
 
-  <TagFilter tags={tags} locale={locale} client:load />
+  <TagFilter tagsByLocale={tagsByLocale} locale={locale} client:load />
 
   {posts.length > 0 && (
     <div class="-mr-px grid grid-cols-1 min-[701px]:grid-cols-2 min-[1001px]:grid-cols-3">
@@ -36,6 +36,7 @@ const t = useTranslations(locale)
           data-title={post.data.title}
           data-description={post.data.description ?? ''}
           data-locale={getPostLocale(post)}
+          style={getPostLocale(post) === locale ? undefined : 'display: none'}
         >
           <PostCard
             title={post.data.title}
@@ -84,10 +85,16 @@ const t = useTranslations(locale)
 
   window.addEventListener('locale:change', function (e) {
     showPosts(e.detail.locale)
+    document.documentElement.lang = translations[e.detail.locale] ? e.detail.locale : fallbackLocale
     var t = translations[e.detail.locale] || translations[fallbackLocale]
     document.querySelectorAll('[data-i18n]').forEach(function (el) {
       var key = el.dataset.i18n
       if (t[key] !== undefined) el.textContent = t[key]
+    })
+    // Footer RSS link: the feed of the posts shown.
+    var feedLocale = supportedLocales.includes(e.detail.locale) ? e.detail.locale : fallbackLocale
+    document.querySelectorAll('a[href$="/rss.xml"]').forEach(function (el) {
+      el.setAttribute('href', '/' + feedLocale + '/rss.xml')
     })
   })
 

@@ -1,0 +1,70 @@
+---
+title: Docker Swarm
+description: "Deploy a Mineral bot on Docker Swarm: a single replica, the token in a Docker secret, shutdown and updates without two bots running at once."
+icon: boxes
+order: 3
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/infrastructure/internals/wss/websocket_orchestrator.dart, packages/core/lib/src/domains/client/client_builder.dart, packages/core/lib/src/infrastructure/internals/environment/app_env.dart, packages/core/lib/src/domains/client/client.dart; Docker secrets (https://docs.docker.com/engine/swarm/secrets/); Compose file reference, deploy section (https://docs.docker.com/reference/compose-file/deploy/); docker stack deploy, docker service update (https://docs.docker.com/reference/cli/docker/) */}
+
+# Docker Swarm
+
+This page deploys the image built in [Docker image](/en/deployment/docker-image) on a Swarm cluster. Push the image to a registry that every node in the cluster can read. With a private registry, log in with `docker login` on the manager node: `--with-registry-auth`, in the commands below, forwards those credentials to the other nodes.
+
+If Swarm is not enabled yet, run this command on the machine that will be the manager node:
+
+<Snippet file="docs_en/deploiement/swarm/init.sh" lang="sh" />
+
+## A single replica
+
+One Mineral process opens all of the bot's connections to the Discord gateway, one per shard. Mineral cannot split shards across several processes. With two replicas, each one receives every event, and the bot replies twice to each command. Keep exactly one replica, including during an update.
+
+## The token in a secret
+
+Swarm does not pass secrets as environment variables. It mounts them as files, in `/run/secrets/<name>`. Create the secret:
+
+<Snippet file="docs_en/deploiement/swarm/secret.sh" lang="sh" />
+
+The bot reads that file and passes the token to `setToken`:
+
+<Snippet file="lib/docs_en/deploiement/swarm_token.dart" region="main" before="main" beforeFile="lib/docs_en/deploiement/docker_bot.dart" label="bin/my_bot.dart" />
+
+With `setToken`, the `TOKEN` variable becomes optional.
+
+:::callout{variant="warning"}
+This behavior comes from the fix for [#520](https://github.com/mineral-dart/mineral/issues/520), released after Mineral 5.1.0. With Mineral 5.1.0, `TOKEN` is still required and its value takes precedence over `setToken`: the bot stops at startup. With that version, do not use `setToken`; add `TOKEN` under `environment` in `docker-stack.yml` instead. The token can then be read by anyone who can run `docker service inspect`.
+:::
+
+## The stack file
+
+<Snippet file="docs_en/deploiement/swarm/docker-stack.yml" lang="yaml" label="docker-stack.yml" />
+
+- **`environment`**: Mineral's other variables. `DART_ENV` is already set in the image.
+- **`secrets`**: mounts the secret at `/run/secrets/discord_token`. With `external: true`, the stack uses the secret created above instead of creating one.
+- **`stop_grace_period`**: the delay between `SIGTERM` and `SIGKILL`, here 30 seconds (10 by default). The bot has time to call `client.dispose()`.
+- **`replicas: 1`**: see [A single replica](#a-single-replica).
+- **`restart_policy`**: Swarm restarts the bot 10 seconds after the process exits. An invalid token therefore makes the bot restart in a loop: read the logs.
+- **`update_config`**: with `order: stop-first`, Swarm stops the old bot before starting the new one. With `start-first`, both would run at the same time for a few seconds. If the new bot exits right after starting, `failure_action: rollback` restores the previous image.
+- **`rollback_config`**: rolling back to the previous image follows the same order.
+
+The service has no healthcheck. The bot opens no port and the image has no shell to run a check command: Swarm only watches the process.
+
+## Deploy
+
+<Snippet file="docs_en/deploiement/swarm/deploy.sh" lang="sh" />
+
+Swarm names the service `<stack>_<service>`, here `my-bot_bot`.
+
+## Update
+
+Give each release a new tag, push the image, then change the service image:
+
+<Snippet file="docs_en/deploiement/swarm/update.sh" lang="sh" />
+
+A later `docker stack deploy` uses the tag written in `docker-stack.yml`. Update it in the file too, or only change the file and run `docker stack deploy` again.
+
+## Change the token
+
+A Docker secret cannot be modified. Create a secret under another name, for example `discord_token_v2`. In `docker-stack.yml`, add `name: discord_token_v2` under `discord_token`, next to `external: true`, then run `docker stack deploy` again. The file is still mounted at `/run/secrets/discord_token`: the bot does not need to change.

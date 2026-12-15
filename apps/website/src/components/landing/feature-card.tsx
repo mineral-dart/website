@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useLocale } from '../../lib/landing/use-locale'
 import { useTranslations } from '../../i18n/utils'
+import { docsHomeHref } from '../../lib/landing/docs-link'
 
 export function FeatureCard({ title, mock, decorative = false }: { title: ReactNode; mock: ReactNode; decorative?: boolean }) {
   return (
@@ -14,7 +15,8 @@ export function FeatureCard({ title, mock, decorative = false }: { title: ReactN
 }
 
 export function FeaturesIntro({ docsUrl }: { docsUrl: string }) {
-  const t = useTranslations(useLocale())
+  const locale = useLocale()
+  const t = useTranslations(locale)
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-6 border-b border-border px-12 pt-[88px] pb-12 max-[900px]:grid-cols-1 max-[900px]:px-5 max-[900px]:pt-16 max-[900px]:pb-8">
@@ -28,7 +30,7 @@ export function FeaturesIntro({ docsUrl }: { docsUrl: string }) {
         <p className="mt-4 max-w-[36em] text-muted-foreground">{t('features.lead')}</p>
       </div>
       <a
-        href={docsUrl}
+        href={docsHomeHref(docsUrl, locale)}
         className="inline-flex w-max items-center gap-2.5 rounded-[5px] border border-border bg-card px-[18px] py-3.5 text-sm leading-none font-semibold transition-[border-color] hover:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         {t('features.link')}

@@ -29,5 +29,25 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
     envDir: '../../',
+    // Same fix as apps/docs and apps/blog: pre-bundle the deps the islands pull
+    // from linked workspace packages, so the first dev load does not re-optimize
+    // them, reload the page and leave islands unhydrated.
+    optimizeDeps: {
+      include: [
+        'react',
+        'react-dom',
+        'react-dom/client',
+        'react/jsx-runtime',
+        'react/jsx-dev-runtime',
+        '@iconify/react',
+        '@explainer/ui > clsx',
+        '@explainer/ui > tailwind-merge',
+        '@explainer/ui > class-variance-authority',
+        '@explainer/ui > @radix-ui/react-slot',
+        '@explainer/ui > @radix-ui/react-tabs',
+        '@explainer/ui > @radix-ui/react-toggle-group',
+        '@explainer/ui > @radix-ui/react-dropdown-menu',
+      ],
+    },
   },
 })

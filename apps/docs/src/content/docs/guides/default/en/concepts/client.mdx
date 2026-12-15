@@ -1,0 +1,66 @@
+---
+title: The client
+description: ClientBuilder builds the client from the .env file. Intents, encoding, cache, logger, then client.init().
+icon: plug
+order: 1
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/domains/client/client_builder.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/domains/common/kernel.dart, packages/core/lib/src/infrastructure/internals/environment/app_env.dart, packages/core/lib/src/infrastructure/internals/wss/encoding_strategies/websocket_encoder.dart, packages/core/lib/src/api/common/intent.dart, packages/core/lib/src/domains/services/logger/logger_contract.dart, packages/core/lib/src/domains/common/utils/helper.dart, packages/cache/lib/src/providers/memory/memory_provider.dart, env_guard 1.3.2 lib/src/env.dart */}
+
+# The client
+
+The client is the central object of your bot. You build it with `ClientBuilder`, register your commands, events and providers on it, then `client.init()` connects it to Discord.
+
+<Snippet file="lib/docs_en/concepts/client.dart" region="minimal" />
+
+## Configuration comes from the .env file
+
+`build()` reads and validates the environment. Mineral looks in the current directory for `.env.<DART_ENV>` (for example `.env.production`), and falls back to `.env`. Process environment variables are read on top of the file and take precedence over it; without a file, they must provide everything. This behavior depends on the `env_guard` version (see [#549](https://github.com/mineral-dart/mineral/issues/549)). See [Process variables](/en/tooling/environment#process-variables). These keys are required: `TOKEN`, `LOG_LEVEL`, `INTENT`, `DISCORD_REST_API_VERSION` and `DISCORD_WS_VERSION`. If one is missing, `build()` throws an error that names the key. `DISCORD_WS_ENCODING` is optional, and `DART_ENV` defaults to `development`.
+
+The [Quickstart](/en/discover/quickstart) has a complete `.env` file. The [Environment](/en/tooling/environment) page covers each variable.
+
+`ClientBuilder` also offers `setToken`, `setIntent`, `setDiscordRestHttpVersion` and `setDiscordWssVersion`. For each of these values, the `.env` key takes precedence. Since those keys are required, Mineral always uses the value from `.env` (see [#520](https://github.com/mineral-dart/mineral/issues/520)).
+
+## Intents
+
+Intents decide which events Discord sends to your bot. The `Intent` class exposes one constant per intent, and `Intent.allNonPrivileged` combines all of them except the privileged intents (`guildMembers`, `guildPresences`, `messageContent`).
+
+`INTENT` expects a number: the combination of the intents you want. To get it, combine the constants with `|` and print the result:
+
+<Snippet file="lib/docs_en/concepts/intent_value.dart" region="intent_value" label="bin/intents.dart" />
+
+This program prints `33281`. Copy that number into `INTENT`.
+
+:::callout{variant="warning"}
+A privileged intent must also be enabled for your application, in the Bot tab of the [Discord Developer Portal](https://discord.com/developers/applications).
+:::
+
+## Encoding, cache and logger
+
+<Snippet file="lib/docs_en/concepts/client.dart" region="builder" before="minimal" />
+
+- **`setEncoder`** picks the gateway message format: `WebsocketEncoder.json` (the default) or `WebsocketEncoder.etf`. The `DISCORD_WS_ENCODING` key in `.env`, when present, takes precedence.
+- **`setCache`** plugs in a cache. `MemoryProvider` comes from the `mineral_cache` package. Without a cache, reads go through the REST API. See [Cache](/en/tooling/cache).
+- **`setLogger`** replaces the default logger. It takes a function that receives the `Env` and returns a `LoggerContract`. See [Logger](/en/tooling/logger).
+
+The functions passed to `setLogger` and `setCache` receive the `Env`, but they run before `build()` loads the `.env` file: at that point, the `Env` does not hold its values yet.
+
+A logger implements the five methods of `LoggerContract`:
+
+<Snippet file="lib/docs_en/mon_bot/lib/console_logger.dart" label="lib/console_logger.dart" />
+
+:::callout{variant="warning"}
+`validateEnvironment` exists on `ClientBuilder`, but in Mineral 5.1.0 it has no effect: the schemas you pass are stored and never validated (see [#519](https://github.com/mineral-dart/mineral/issues/519)). To validate your own variables, use `env.defineOf`, described in [Environment](/en/tooling/environment).
+:::
+
+## Register and start
+
+`client.register` adds a command, an event, a component or a global state. To group these registrations by feature, use [providers](/en/guides/concepts/providers).
+
+`client.init()` initializes the cache if there is one, calls `ready()` on each provider, then opens the gateway connection. `client.dispose()` closes the connections and disposes of the providers and the container.
+
+`client.onCommandError` receives the errors thrown by your commands. See [Errors](/en/guides/commands/errors).
+
+For the full list of members, see [ClientBuilder](https://pub.dev/documentation/mineral/latest/mineral/ClientBuilder-class.html) and [Client](https://pub.dev/documentation/mineral/latest/mineral/Client-class.html) on pub.dev.

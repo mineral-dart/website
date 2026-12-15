@@ -1,0 +1,9 @@
+{
+  "type": "choice.integer",
+  "name": { "_default": "duration" },
+  "description": { "_default": "Duration in minutes" },
+  "choices": [
+    { "name": "Five minutes", "value": "5" },
+    { "name": "One hour", "value": "60" }
+  ]
+}

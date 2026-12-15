@@ -114,7 +114,7 @@ Pour le détail de chaque type, voir la [documentation de l'API](https://pub.dev
 | `GuildSoundboardSoundsUpdateEvent` | `events.guild.soundboardSoundsUpdate` | `Guild guild, List<SoundboardSound> sounds` |
 | `GuildSoundboardSoundsEvent` | `events.guild.soundboardSounds` | `Guild guild, List<SoundboardSound> sounds` |
 
-Pour `GuildModalSubmitEvent`, `T` est le type des données de la modale, que vous choisissez : par exemple `GuildModalSubmitEvent<Map<String, String>>`.
+Pour `GuildModalSubmitEvent`, `T` est le type des données de la modale, que vous choisissez : par exemple `GuildModalSubmitEvent<Map<String, dynamic>>` (voir [Recevoir les réponses](/fr/guides/composants/modals#recevoir-les-réponses)).
 
 ## Events privés (18)
 
@@ -140,7 +140,7 @@ Pour `GuildModalSubmitEvent`, `T` est le type des données de la modale, que vou
 | `PrivateUserSelectEvent` | `events.private.selectUser` (`customId`) | `PrivateSelectContext ctx, List<User> users` |
 
 :::callout{variant="warning"}
-Dans la version actuelle de Mineral, `PrivateChannelDeleteEvent` existe mais n'est jamais déclenché : une classe qui l'étend ne reçoit rien (voir [#527](https://github.com/mineral-dart/mineral/issues/527)).
+Dans Mineral 5.1.0, `PrivateChannelDeleteEvent` existe mais n'est jamais déclenché : une classe qui l'étend ne reçoit rien (voir [#527](https://github.com/mineral-dart/mineral/issues/527)).
 :::
 
 :::callout{variant="warning"}

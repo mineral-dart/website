@@ -1,0 +1,72 @@
+---
+title: The container
+description: The ioc container shares services across the whole bot. The Logger, State and Components mixins access it for you.
+icon: box
+order: 3
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/container.dart, packages/core/lib/src/domains/container/ioc_container.dart, packages/core/lib/src/domains/client/client_builder.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/domains/common/kernel.dart, packages/core/lib/src/domains/global_states/global_state_manager.dart, packages/core/lib/src/domains/components/interactives/interactive_component_manager.dart */}
+
+# The container
+
+Mineral provides a service container, `ioc`. You register a service once, then retrieve it by its type from any class in the bot. Everything described here is imported from `package:mineral/container.dart`.
+
+## Register a service
+
+Take a simple service:
+
+<Snippet file="lib/docs_en/mon_bot/lib/greeter/greeter.dart" label="lib/greeter/greeter.dart" />
+
+Register it with `ioc.bind`, for example in the constructor of a [provider](/en/guides/concepts/providers):
+
+<Snippet file="lib/docs_en/mon_bot/lib/greeter/greeter_provider.dart" label="lib/greeter/greeter_provider.dart" />
+
+`bind` calls the function right away and keeps the resulting instance. Every read therefore returns the same instance.
+
+## Retrieve a service
+
+`ioc.resolve<T>()` returns the service registered for type `T`:
+
+<Snippet file="lib/docs_en/mon_bot/lib/greeter/hello_command.dart" label="lib/greeter/hello_command.dart" />
+
+If no service is registered for `T`, `resolve` throws a `ServiceNotFoundException`. `ioc.resolveOrNull<T>()` returns `null` instead.
+
+`client.container` returns the same container as `ioc`.
+
+## What Mineral registers
+
+`build()` registers the client's internal services in the container, including the logger (`LoggerContract`), the HTTP client, the REST data store and the cache if there is one. You can resolve them like your own services.
+
+`Bot` is there too, but it only exists after the gateway READY event. Resolving it earlier throws a `StateError`.
+
+## Dispose of a service
+
+A service that implements `Disposable` is disposed of when the client shuts down: `client.dispose()` calls its `dispose()` method last, after the providers.
+
+<Snippet file="lib/docs_en/mon_bot/lib/scores/score_store.dart" label="lib/scores/score_store.dart" />
+
+## The Logger, State and Components mixins
+
+Three mixins read the container for you. Add them to any class with `with`:
+
+- **`Logger`** gives you `logger`, the client's logger.
+- **`State`** gives you `state`, to read [global states](/en/guides/concepts/global-states) with `state.read<T>()`.
+- **`Components`** gives you `components`, to look up a registered interactive component by its `customId` with `components.get<T>(customId)`.
+
+<Snippet file="lib/docs_en/mon_bot/lib/stats/stats_command.dart" label="lib/stats/stats_command.dart" />
+
+:::callout{variant="warning"}
+In Mineral 5.1.0, the `State` mixin fails with a `ServiceNotFoundException`: `GlobalStateManager` is not registered in the container. This is a known Mineral bug (see [#518](https://github.com/mineral-dart/mineral/issues/518)).
+:::
+
+:::callout{variant="info"}
+`package:mineral/services.dart` also exports a `Logger` class, the default logger. If you import `services.dart` and `container.dart` in the same file, the name `Logger` becomes ambiguous and the analyzer reports an error. Hide one of them with `hide Logger` on the relevant import.
+:::
+
+## In tests
+
+`runWithIoc(container, body)` runs `body` with a container other than the global one. You register test doubles there without touching the bot's container.
+
+For the full list of members, see [IocContainer](https://pub.dev/documentation/mineral/latest/mineral/IocContainer-class.html) on pub.dev.

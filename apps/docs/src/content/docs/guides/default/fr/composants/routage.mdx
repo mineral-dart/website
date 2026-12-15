@@ -83,7 +83,7 @@ Pour un menu, `SelectMenu.text` renvoie un `SelectMenu` sans type précis. Impl�
 <Snippet file="lib/docs/mon_bot/lib/topics/topic_menu.dart" label="lib/topics/topic_menu.dart" />
 
 :::callout{variant="warning"}
-Dans la version actuelle de Mineral, les menus de membres, de rôles et de salons transmettent à un menu interactif des valeurs dont le type exact varie (`Iterable` paresseux, listes d'entités nullables). Pour ces menus, préférez les events de [Menus de sélection](/fr/guides/composants/menus-selection), dont les valeurs sont des listes typées.
+Dans Mineral 5.1.0, les menus de membres, de rôles et de salons transmettent à un menu interactif des valeurs dont le type exact varie (`Iterable` paresseux, listes d'entités nullables). Pour ces menus, préférez les events de [Menus de sélection](/fr/guides/composants/menus-selection), dont les valeurs sont des listes typées.
 :::
 
 Une erreur levée dans `handle` est attrapée et écrite dans le logger. Le bot continue de tourner.

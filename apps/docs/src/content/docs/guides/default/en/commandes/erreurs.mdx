@@ -1,0 +1,48 @@
+---
+title: Errors
+description: Receive the errors thrown by your command handlers with client.onCommandError and CommandFailure.
+icon: triangle-alert
+order: 8
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/domains/commands/command_result.dart, packages/core/lib/src/domains/commands/command_interaction_dispatcher.dart, packages/core/lib/src/domains/commands/command_interaction_manager.dart, packages/core/lib/src/domains/commands/command_options.dart, packages/core/example/main.dart */}
+
+# Errors
+
+When a command handler throws an `Exception` or an `Error`, Mineral catches it and the bot keeps running. Any other thrown object (a `String`, for example) is not caught. The error is logged, then passed to `client.onCommandError` if you have set it.
+
+## onCommandError
+
+`onCommandError` takes a function that receives a `CommandFailure`:
+
+<Snippet file="lib/docs_en/commandes/erreurs.dart" region="on_error" before="minimal" beforeFile="lib/docs_en/concepts/client.dart" />
+
+`CommandFailure` contains:
+
+- **`commandName`**: the command name. For a subcommand, the names are joined with dots, for example `admin.members.kick`.
+- **`error`**: the thrown object, an `Exception` or an `Error`.
+- **`stackTrace`**: the stack trace.
+
+Without `onCommandError`, the error is only logged: the message at the `error` level, the stack trace at the `trace` level.
+
+## What onCommandError does not receive
+
+`onCommandError` only covers the handler's execution. These do not go through it:
+
+- a required option missing from the interaction: Mineral logs an error and does not call the handler;
+- an error thrown while the context is being prepared, before the handler is called;
+- an error thrown by an [autocomplete](/en/guides/commands/autocomplete) function.
+
+## Replying to the member
+
+`CommandFailure` does not give access to the interaction: you cannot reply to the member from `onCommandError`. Handle the cases you can anticipate in the handler, and reply directly:
+
+<Snippet file="lib/docs_en/commandes/erreurs.dart" region="reply" />
+
+For an operation that can fail, catch the exception, reply to the member, then rethrow it if you also want it to reach `onCommandError`:
+
+<Snippet file="lib/docs_en/commandes/erreurs.dart" region="catch" />
+
+`options.require` throws an `ArgumentError` if the option is missing or does not have the expected type. That error reaches `onCommandError` like any other. See [Options](/en/guides/commands/options#reading-values).

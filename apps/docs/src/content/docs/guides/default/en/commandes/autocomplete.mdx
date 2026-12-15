@@ -1,0 +1,46 @@
+---
+title: Autocomplete
+description: Suggest values while the member types, with the autocomplete option and the onAutocomplete function.
+icon: text-cursor-input
+order: 4
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/api/common/commands/command_option.dart, packages/core/lib/src/api/common/commands/command_choice_option.dart, packages/core/lib/src/domains/commands/contexts/autocomplete_context.dart, packages/core/lib/src/domains/commands/command_interaction_manager.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/command_interaction_create_packet.dart, packages/core/example/autocomplete/search_command.dart, packages/core/example/autocomplete/search_provider.dart */}
+
+# Autocomplete
+
+Autocomplete shows suggestions under an option while the member types. Unlike [`ChoiceOption`](/en/guides/commands/options#offering-choices), the list is computed on every keystroke.
+
+## Enabling autocomplete
+
+Pass `autocomplete: true` and an `onAutocomplete` function to `Option.string`, `Option.integer` or `Option.double`:
+
+<Snippet file="lib/docs_en/mon_bot/lib/search/search_command.dart" label="lib/search/search_command.dart" />
+
+On every keystroke, Discord sends an autocomplete interaction. Mineral calls the `onAutocomplete` function of the option being typed, then sends the resulting list of `Choice` back to Discord. Only the first 25 choices are sent: that is Discord's limit.
+
+When the member submits the command, the handler receives the chosen value just like a regular option.
+
+`autocomplete: true` without `onAutocomplete` throws an `ArgumentError` when the option is created.
+
+## The autocomplete context
+
+The function receives an `AutocompleteContext`:
+
+- **`name`**: the name of the option being typed.
+- **`value`**: the text typed so far. It is always a `String`, even for an `integer` or `double` option.
+- **`options`**: the other options already filled in, keyed by name.
+
+Use `options` to tailor suggestions to the other fields, for example to suggest cities in the selected country:
+
+<Snippet file="lib/docs_en/commandes/autocomplete.dart" region="other_options" />
+
+:::callout{variant="info"}
+Mineral stores autocomplete functions by main command, then by option name. It reads them in a fixed order: the main command's options, then the subcommands' options, then the options of subcommands inside groups. If two autocompleted options of the same command share a name, only the function read last is kept, regardless of declaration order: give them distinct names.
+:::
+
+The full example is in the repository: [example/autocomplete](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/autocomplete).
+
+For the full list of members, see [AutocompleteContext](https://pub.dev/documentation/mineral/latest/mineral/AutocompleteContext-class.html) on pub.dev.

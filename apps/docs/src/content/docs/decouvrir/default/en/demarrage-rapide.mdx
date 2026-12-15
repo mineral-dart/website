@@ -1,0 +1,63 @@
+---
+title: Quickstart
+description: Create a Dart project, add Mineral and run a bot that replies to /ping.
+icon: rocket
+order: 5
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/pubspec.yaml, packages/core/lib/src/infrastructure/internals/environment/app_env.dart, packages/core/lib/src/domains/client/client_builder.dart, packages/core/lib/src/api/common/intent.dart, packages/core/lib/src/api/common/commands/builder/command_declaration_builder.dart, packages/core/lib/src/domains/commands/command_interaction_manager.dart, packages/core/test/unit/client_builder_test.dart */}
+
+# Quickstart
+
+You need Dart 3.9 or later, and a Discord application with a bot. Create it in the [Discord Developer Portal](https://discord.com/developers/applications), copy the bot token, then invite the bot to a test server with the `bot` and `applications.commands` scopes.
+
+::::step-group
+:::step{title="Create a Dart project"}
+<Snippet file="docs_en/introduction/create.sh" lang="sh" />
+:::
+:::step{title="Add Mineral"}
+<Snippet file="docs_en/introduction/install.sh" lang="sh" />
+:::
+:::step{title="Set up the .env file"}
+Create a `.env` file at the project root. Mineral reads and validates it at startup. Every key below is required except `DART_ENV`, which defaults to `development`. See [Environment](/en/tooling/environment).
+
+<Snippet file="docs_en/introduction/quickstart.env" lang="ini" label=".env" />
+
+`TOKEN` is your bot token. `INTENT` sets the intents requested from Discord: `53575421` is the value of `Intent.allNonPrivileged`, which leaves out privileged intents.
+:::
+:::step{title="Write the /ping command"}
+Replace the contents of `bin/my_bot.dart`:
+
+<Snippet file="lib/docs_en/introduction/quickstart.dart" region="quickstart" label="bin/my_bot.dart" />
+
+`PingCommand` declares the command name, its description and its handler. `main` builds the client, registers the command and connects.
+:::
+:::step{title="Run the bot"}
+<Snippet file="docs_en/introduction/run.sh" lang="sh" />
+
+When it connects, Mineral sends the `/ping` command to the servers the bot is in. Type `/ping` in your test server: the bot replies `Pong!`.
+:::
+::::
+
+:::callout{variant="warning"}
+The token gives control of your bot. Do not commit `.env` to your Git repository.
+:::
+
+## Next steps
+
+::::card-group{cols=2}
+:::card{label="How it works" icon="lucide:workflow" href="/en/discover/how-it-works"}
+The path of an interaction, from Discord to your class.
+:::
+:::card{label="What you can build" icon="lucide:blocks" href="/en/discover/examples"}
+The seven example bots in the repository and their guides.
+:::
+:::card{label="Slash commands" icon="lucide:terminal" href="/en/guides/commands/slash-commands"}
+Options, subcommands, translations.
+:::
+:::card{label="Hot reload" icon="lucide:refresh-cw" href="/en/tooling/hot-reload"}
+Reload the bot on every save with `hmr`.
+:::
+::::

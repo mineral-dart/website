@@ -1,5 +1,8 @@
 {
   "title": "Découvrir",
+  "titles": {
+    "en": "Discover"
+  },
   "icon": "compass",
   "order": 1
 }

@@ -1,0 +1,118 @@
+---
+title: Listening to an event
+description: React to a Discord event with a class registered through client.register, or with a function passed to client.events.
+icon: ear
+order: 1
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/domains/events/contracts/common_events.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, packages/core/lib/src/domains/events/contracts/private_events.dart, packages/core/lib/src/domains/events/types/base_listenable_event.dart, packages/core/lib/src/domains/events/event_bucket.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/domains/events/buckets/private_bucket.dart, packages/core/lib/src/domains/events/event_listener.dart, packages/core/lib/src/domains/events/event_dispatcher.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/button_interaction_create_packet.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/select_interaction_create_packet.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/modal_interaction_create_packet.dart, packages/core/lib/src/api/common/intent.dart, packages/core/lib/events.dart, packages/core/example/welcome/member_join.dart, packages/core/example/scheduled_events/ */}
+
+# Listening to an event
+
+Discord sends your bot an event every time something happens: a member joins a server, a message is posted, a button is clicked. You write a handler, and Mineral calls it with the event data. As with commands, there are two styles: a class, or a function passed to `client.events`.
+
+## With a class
+
+The class extends the event contract, for example `GuildMemberAddEvent`, and implements `handle`. Contracts are imported from `package:mineral/events.dart`.
+
+<Snippet file="lib/docs_en/mon_bot/lib/welcome/member_join.dart" label="lib/welcome/member_join.dart" />
+
+The arguments of `handle` depend on the event. Here, `GuildMemberAddEvent` receives the member and the server. The [event list](/en/guides/events/list) gives the arguments of each contract.
+
+Register the class on the client, directly or from a [provider](/en/guides/concepts/providers):
+
+<Snippet file="lib/docs_en/events/ecouter.dart" region="register" before="minimal" beforeFile="lib/docs_en/concepts/client.dart" />
+
+## With a function
+
+`client.events` registers a handler without a class. The handler is active immediately:
+
+<Snippet file="lib/docs_en/events/ecouter.dart" region="functional" />
+
+The methods are split into three groups:
+
+- **`client.events`** for common events: `ready`, `userUpdate`, voice events, invites, entitlements and subscriptions.
+- **`client.events.guild`** for server events: members, messages, channels, roles, buttons…
+- **`client.events.private`** for direct message events.
+
+The argument types are inferred from the method, so you do not need to write them.
+
+<Snippet file="lib/docs_en/events/ecouter.dart" region="ready" />
+
+The difference between `guild` and `private` is covered in [Server or private](/en/guides/events/server-or-private).
+
+A few events have no method in `client.events`: you listen to them with their class. The [event list](/en/guides/events/list) marks them.
+
+Without a class, `client.events.make` accepts any event. It takes a value of the `Event` enum (exported by `package:mineral/events.dart`) and a handler that receives a single argument: the `<Name>Args` record defined next to the contract, here `TypingArgs` for `TypingEvent`.
+
+<Snippet file="lib/docs_en/events/ecouter.dart" region="make" />
+
+## Several handlers for one event
+
+You can register several handlers for the same event, as classes or as functions. Mineral calls all of them.
+
+## Filter by customId
+
+Button, select menu and modal events carry the component's `customId`. A handler can receive only the interactions for a given `customId`.
+
+In a class, override `customId`:
+
+<Snippet file="lib/docs_en/mon_bot/lib/tickets/open_ticket_button.dart" label="lib/tickets/open_ticket_button.dart" />
+
+In a function, pass the `customId` parameter:
+
+<Snippet file="lib/docs_en/events/ecouter.dart" region="custom_id_functional" />
+
+:::callout{variant="warning"}
+For buttons and select menus, Mineral compares the handler's `customId` with the component's. A handler without a `customId` is never called. Modals are the only exception: a modal handler without a `customId` receives every modal.
+:::
+
+For components routed by their `customId` without going through events, see [Components](/en/guides/components/buttons).
+
+## Errors in a handler
+
+If your handler throws an error, Mineral catches it and writes it to the logger, along with the event name. The bot keeps running and the other handlers are called as usual. These errors do not go through `client.onCommandError`, which is reserved for commands.
+
+## Intents
+
+Discord only sends an event if the bot requested the matching intent. Intents come from the `INTENT` key in the `.env` file: see [Intents](/en/guides/concepts/client#intents).
+
+According to the documentation of Mineral's `Intent` class:
+
+| Events | Intent |
+| --- | --- |
+| Servers, channels, roles | `Intent.guilds` |
+| Members: join, update, leave | `Intent.guildMembers` (privileged) |
+| Bans | `Intent.guildModeration` |
+| Emojis and stickers | `Intent.guildEmojisAndStickers` |
+| Integrations | `Intent.guildIntegrations` |
+| Webhooks | `Intent.guildWebhooks` |
+| Invites | `Intent.guildInvites` |
+| Voice states | `Intent.guildVoiceStates` |
+| Presences | `Intent.guildPresences` (privileged) |
+| Server messages | `Intent.guildMessages` |
+| Reactions in a server | `Intent.guildMessageReactions` |
+| Typing in a server | `Intent.guildMessageTyping` |
+| Direct messages | `Intent.directMessages` |
+| Reactions in direct messages | `Intent.directMessageReactions` |
+| Typing in direct messages | `Intent.directMessageTyping` |
+| Scheduled events | `Intent.guildScheduledEvents` |
+| AutoMod rules | `Intent.autoModerationConfiguration` |
+| AutoMod executions | `Intent.autoModerationExecution` |
+| Poll votes in a server | `Intent.guildMessagePolls` |
+| Poll votes in direct messages | `Intent.directMessagePolls` |
+
+Message content also requires the privileged `Intent.messageContent` intent. See [Server or private](/en/guides/events/server-or-private#message-content).
+
+:::callout{variant="warning"}
+A privileged intent must also be enabled for your application, in the Bot tab of the [Discord Developer Portal](https://discord.com/developers/applications). `Intent.allNonPrivileged` includes no privileged intent.
+:::
+
+## Examples
+
+- [example/welcome](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/welcome): `GuildMemberAddEvent` posts a welcome message, `ReadyEvent` sets the bot's presence.
+- [example/scheduled_events](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/scheduled_events): `GuildScheduledEventCreateEvent` announces each new scheduled event in the system channel.
+
+For details on the entities you receive (`Member`, `Guild`, `GuildMessage`…), see the [API documentation](https://pub.dev/documentation/mineral/latest/) on pub.dev.

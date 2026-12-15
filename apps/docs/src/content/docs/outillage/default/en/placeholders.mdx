@@ -1,0 +1,62 @@
+---
+title: Placeholders
+description: Replace markers in command files with fixed values or environment variables.
+icon: braces
+order: 4
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/domains/services/placeholder/placeholder.dart, packages/core/lib/src/infrastructure/services/placeholder/placeholder.dart, packages/core/lib/src/infrastructure/services/placeholder/env_placeholder.dart, packages/core/lib/src/domains/common/utils/redact.dart, packages/core/lib/src/api/common/commands/builder/command_definition_builder.dart, packages/core/lib/services.dart */}
+
+# Placeholders
+
+A placeholder replaces markers such as `{{ bot.name }}` with values. Mineral applies it to the content of a [command file](/en/guides/commands/file-definitions) before parsing it: `using` accepts a `placeholder` parameter.
+
+`Placeholder` and `EnvPlaceholder` are exported by `package:mineral/services.dart`.
+
+## Placeholder
+
+`Placeholder` takes fixed values. With an `identifier`, every key gets a prefix: the `name` key becomes `bot.name`. `addEntry` adds a value:
+
+<Snippet file="lib/docs_en/outillage/placeholders.dart" region="placeholder" />
+
+Spaces inside the braces are optional: `{{ bot.name }}` and `{{bot.name}}` give the same result. A marker with no matching value is left as is.
+
+Values must be `String`s or `int`s. Any other value, for example a `bool`, throws an exception when the placeholder is applied.
+
+## EnvPlaceholder
+
+`EnvPlaceholder` gives access to environment variables, under the `env` identifier. It only exposes the variables listed in `keys`: without `keys`, it exposes nothing.
+
+It reads the process variables and the ones you declared with `env.defineOf` (see [Environment](/en/tooling/environment#declare-your-own-variables)). A variable written in `.env` without being declared is not visible. Create it after `build()`: before that, the environment is not loaded yet and `EnvPlaceholder` is empty.
+
+On its own, `EnvPlaceholder` recognizes two forms:
+
+- `{{ env.GUILD_NAME }}`, with exactly one space on each side;
+- `{env.GUILD_NAME}`.
+
+`{{env.GUILD_NAME}}`, without spaces, is only half replaced: braces remain around the value, for example `{Mineral HQ}`.
+
+### What is never exposed
+
+The values of an `EnvPlaceholder` can end up in command metadata, which is visible on Discord. Two safeguards apply:
+
+- `TOKEN` is always excluded, even if it is listed in `keys`.
+- Keys that look like a secret are replaced with `***`. For example `PASSWORD`, `SECRET`, `API_KEY`, `CLIENT_SECRET`, `WEBHOOK_URL`, and any key that ends with `_TOKEN`, `_SECRET` or `_KEY`.
+
+:::callout{variant="warning"}
+Never apply a placeholder to text that comes from Discord, such as a command option or the content of a message. The replacement does not filter the text: a user could slip in `{env.GUILD_NAME}` and read the value.
+:::
+
+## Combine both
+
+`using` accepts a single placeholder. To use fixed values and environment variables in the same file, merge the `EnvPlaceholder` into a `Placeholder` with `merge`:
+
+<Snippet file="docs_en/outillage/placeholders.json" lang="json" label="commands/status.json" />
+
+<Snippet file="lib/docs_en/outillage/placeholders.dart" region="merge" />
+
+After `merge`, the `Placeholder` applies the values: spaces become optional for `{{ env.GUILD_NAME }}` too. On the other hand, the single-brace `{env.GUILD_NAME}` is no longer recognized. The type rule also applies: a variable listed in `keys` and declared with `env.boolean()` is a `bool`, and makes the `Placeholder` fail.
+
+For the full list of members, see [`Placeholder`](https://pub.dev/documentation/mineral/latest/mineral/Placeholder-class.html) and [`EnvPlaceholder`](https://pub.dev/documentation/mineral/latest/mineral/EnvPlaceholder-class.html) on pub.dev.

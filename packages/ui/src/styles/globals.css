@@ -58,17 +58,19 @@
   --font-sans: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
 
-  --animate-float: float 9s ease-in-out infinite;
+  --animate-float: float 5s ease-in-out infinite;
   --animate-blink: blink 1s steps(1) infinite;
   --animate-rise: rise 0.25s ease-out;
 
+  /* A slow translate is snapped to whole pixels by the compositor and steps
+     visibly. The tiny constant rotation makes it rasterize at subpixel offsets. */
   @keyframes float {
     0%,
     100% {
-      transform: translateY(0);
+      transform: translate3d(0, 0, 0) rotate(0.01deg);
     }
     50% {
-      transform: translateY(-8px);
+      transform: translate3d(0, -14px, 0) rotate(0.01deg);
     }
   }
   @keyframes blink {

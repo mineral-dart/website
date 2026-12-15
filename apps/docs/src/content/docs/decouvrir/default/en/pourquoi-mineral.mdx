@@ -1,0 +1,87 @@
+---
+title: Why Mineral
+description: The principles behind Mineral, and the same bot written with Discord.js, Mineral and Nyxx.
+icon: scale
+order: 2
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/domains/client/client_builder.dart, packages/core/lib/src/domains/events/event_bucket.dart, packages/core/lib/src/domains/commands/command_interaction_manager.dart, packages/core/lib/src/domains/commands/command_options.dart, packages/core/lib/src/infrastructure/internals/environment/app_env.dart, packages/core/lib/container.dart, packages/core/lib/src/infrastructure/services/placeholder/placeholder.dart, packages/core/CHANGELOG.md (5.0.0, hmr), packages/core/example/, packages/cache/README.md, packages/test/pubspec.yaml */}
+
+# Why Mineral
+
+## The principles
+
+### One class per feature
+
+A slash command is a class that declares its name, its options and its handler. An event is a class that extends the event type, for example `GuildMemberAddEvent`. A button is a class that declares its `customId`. You register each class on the client with `client.register`.
+
+As the bot grows, a provider groups the classes of a single feature. The [repository examples](/en/discover/examples) are organized this way: one folder and one provider per feature.
+
+If you prefer functions, `client.events` and `client.commands` also accept handlers declared inline.
+
+### Types at every step
+
+Your handler receives typed objects: a `Member` and a `Guild` when a member joins, a `GuildMessage` when a message is posted in a server. Command options are read with their type: `options.require<String>('question')`.
+
+Configuration is typed too. At startup, Mineral validates the `.env` file against a schema. A missing or invalid value stops the bot before it connects to Discord.
+
+### Tooling included
+
+Mineral provides the tools around your code:
+
+- a leveled logger, set by `LOG_LEVEL` and available in any class with `with Logger`;
+- global states, shared between handlers with `with State`;
+- placeholders to insert values into your text;
+- hot reload with the `hmr` package, configured in `pubspec.yaml`;
+- an in-memory or Redis cache with `mineral_cache`;
+- `mineral_test` to test your handlers, in preview (`0.1.0-dev.1`).
+
+## The same bot, three libraries
+
+The bot replies `Pong!` to the `!ping` message and ignores other bots. Discord.js is written in JavaScript, Nyxx and Mineral in Dart.
+
+<Tabs items={["Discord.js", "Mineral (function)", "Mineral (class)", "Nyxx"]}>
+  <Tab label="Discord.js">
+    <Snippet file="other/discordjs_message.js" lang="javascript" />
+  </Tab>
+  <Tab label="Mineral (function)">
+    <Snippet file="lib/message_functional.dart" region="message_functional" />
+  </Tab>
+  <Tab label="Mineral (class)">
+    <Snippet file="lib/message_class.dart" region="message_class" />
+  </Tab>
+  <Tab label="Nyxx">
+    <Snippet file="other/nyxx_message.dart" region="nyxx_message" />
+  </Tab>
+</Tabs>
+
+In class style, the class is registered with `client.register(PingListener.new)`.
+
+:::callout{variant="warning"}
+These examples read message content. That requires the privileged Message Content intent: enable it in the Discord Developer Portal and add `Intent.messageContent` to the `INTENT` value. `Intent.allNonPrivileged` does not include it.
+:::
+
+| | Discord.js | Mineral | Nyxx |
+|---|---|---|---|
+| Server or direct message | One event, check `message.guild` | Two events: `events.guild` and `events.private` | One event, check `guildId` |
+| Slash commands | Separate deployment script, over REST | Sent to Discord when the bot connects | Extra package: `nyxx_commands` |
+| Cache | In memory | In memory or external, with `mineral_cache` | In memory |
+
+Sources: the Discord.js guide ([command deployment](https://discordjs.guide/creating-your-bot/command-deployment.html)), the [nyxx](https://pub.dev/packages/nyxx) and [nyxx_commands](https://pub.dev/packages/nyxx_commands) packages, and for Mineral `command_interaction_manager.dart`, `event_bucket.dart` and the `mineral_cache` package in the [repository](https://github.com/mineral-dart/mineral).
+
+:::callout{variant="info"}
+Mineral sends global commands when it connects, then each server's commands when that server becomes available. Within a session, a server's list is not sent again if it has not changed.
+:::
+
+## Next steps
+
+::::card-group{cols=2}
+:::card{label="Quickstart" icon="lucide:rocket" href="/en/discover/quickstart"}
+Run a bot that replies to `/ping`.
+:::
+:::card{label="How it works" icon="lucide:workflow" href="/en/discover/how-it-works"}
+The path of an interaction, from Discord to your class.
+:::
+::::

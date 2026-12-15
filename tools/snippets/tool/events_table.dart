@@ -1,10 +1,17 @@
-// Generates the Markdown tables of apps/docs/.../guides/default/fr/events/liste.mdx
+// Generates the Markdown tables of apps/docs/.../guides/default/<locale>/events/liste.mdx
 // by reading the event contracts and buckets of the local core checkout.
 //
-// Usage (from tools/snippets): dart run tool/events_table.dart
+// Usage (from tools/snippets):
+//   dart run tool/events_table.dart              # French page (fr/events/liste.mdx)
+//   dart run tool/events_table.dart --locale en  # English page (en/events/liste.mdx)
 import 'dart:io';
 
 const _eventsDir = '../../../core/packages/core/lib/src/domains/events';
+
+const _headers = {
+  'fr': '| Classe | Méthode | Arguments du handler |',
+  'en': '| Class | Method | Handler arguments |',
+};
 
 final class Contract {
   final String className;
@@ -89,9 +96,10 @@ String _table(
   List<Contract> contracts,
   Map<String, BucketMethod> bucket,
   String prefix,
+  String header,
 ) {
   final buffer = StringBuffer()
-    ..writeln('| Classe | Méthode | Arguments du handler |')
+    ..writeln(header)
     ..writeln('| --- | --- | --- |');
 
   for (final contract in contracts) {
@@ -118,17 +126,36 @@ String _table(
   return buffer.toString();
 }
 
-void main() {
+void main(List<String> args) {
+  final localeIndex = args.indexOf('--locale');
+  final locale = localeIndex >= 0 && localeIndex + 1 < args.length
+      ? args[localeIndex + 1]
+      : 'fr';
+  final header = _headers[locale];
+  if (header == null) {
+    stderr.writeln(
+      'Unknown locale "$locale", expected one of ${_headers.keys}',
+    );
+    exit(64);
+  }
+
   final common = _readContracts('common_events.dart');
   final guild = _readContracts('guild_events.dart');
   final private = _readContracts('private_events.dart');
 
   stdout
     ..writeln('<!-- common: ${common.length} -->')
-    ..writeln(_table(common, _readBucket('event_bucket.dart'), 'events.'))
+    ..writeln(
+      _table(common, _readBucket('event_bucket.dart'), 'events.', header),
+    )
     ..writeln('<!-- guild: ${guild.length} -->')
     ..writeln(
-      _table(guild, _readBucket('buckets/guild_bucket.dart'), 'events.guild.'),
+      _table(
+        guild,
+        _readBucket('buckets/guild_bucket.dart'),
+        'events.guild.',
+        header,
+      ),
     )
     ..writeln('<!-- private: ${private.length} -->')
     ..writeln(
@@ -136,6 +163,7 @@ void main() {
         private,
         _readBucket('buckets/private_bucket.dart'),
         'events.private.',
+        header,
       ),
     );
 }

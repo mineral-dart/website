@@ -1,0 +1,6 @@
+{
+  "title": "Commands",
+  "icon": "terminal",
+  "order": 2,
+  "type": "group"
+}

@@ -9,7 +9,12 @@ export interface ThumbnailConfig {
   appName: string
   primaryColor?: string
   content:
-    | { type: 'collection'; dir: string }
+    | {
+        type: 'collection'
+        dir: string
+        /** URL path (no leading slash) of a content file path without extension, when it differs from the file path. */
+        urlPath?: (filePath: string) => string
+      }
     | {
         type: 'static'
         pages: Array<{ path: string; title: string; description?: string }>
@@ -31,6 +36,7 @@ interface ContentEntry {
  */
 async function buildContentIndex(
   contentDir: string,
+  toUrlPath?: (filePath: string) => string,
 ): Promise<Map<string, ContentEntry>> {
   const entries = new Map<string, ContentEntry>()
   const allFiles = await readdir(contentDir, { recursive: true })
@@ -59,6 +65,7 @@ async function buildContentIndex(
 
       // Store by the raw file-based path
       entries.set(urlPath, entry)
+      if (toUrlPath) entries.set(toUrlPath(urlPath), entry)
 
       // If this has a permalink, also index by that
       if (data.permalink) {
@@ -80,7 +87,7 @@ export function thumbnailIntegration(config: ThumbnailConfig): AstroIntegration 
   async function getContentIndex(refresh = false): Promise<Map<string, ContentEntry>> {
     if ((refresh || !contentIndex) && config.content.type === 'collection') {
       const contentDir = join(process.cwd(), config.content.dir)
-      contentIndex = await buildContentIndex(contentDir)
+      contentIndex = await buildContentIndex(contentDir, config.content.urlPath)
     }
     return contentIndex ?? new Map()
   }

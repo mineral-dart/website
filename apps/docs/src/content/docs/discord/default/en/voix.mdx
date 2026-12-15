@@ -1,0 +1,89 @@
+---
+title: Voice
+description: Read a member's voice state, move or mute them, track voice events and manage the server soundboard.
+icon: volume-2
+order: 9
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/api/guild/member.dart, packages/core/lib/src/api/guild/managers/member_voice_manager.dart, packages/core/lib/src/api/guild/voice_state.dart, packages/core/lib/src/api/guild/channels/guild_voice_channel.dart, packages/core/lib/src/infrastructure/internals/marshaller/factories/channels/guild_voice_channel_factory.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/voice_state_update_packet.dart, packages/core/lib/src/domains/events/event_bucket.dart, packages/core/lib/src/api/guild/managers/soundboard_manager.dart, packages/core/lib/src/api/guild/soundboard_sound.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/soundboard_part.dart, packages/core/lib/src/domains/services/wss/constants/op_code.dart, packages/core/example/soundboard/, https://docs.discord.com/developers/resources/soundboard, https://docs.discord.com/developers/resources/guild */}
+
+# Voice
+
+Mineral reads and changes members' voice state: channel, muted, deafened. It also manages the server's soundboard sounds. It does not transmit audio: Mineral 5.1.0 has no method to connect the bot to a voice channel (see [#547](https://github.com/mineral-dart/mineral/issues/547)).
+
+## Act on a member in voice
+
+`member.resolveVoiceContext()` returns the member's voice state and the available actions:
+
+<Snippet file="lib/docs_en/discord/voix.dart" region="context" />
+
+| Method | Effect | Bot permission |
+| --- | --- | --- |
+| `mute`, `unMute`, `setMute`, `toggleMute` | mutes or unmutes the microphone | `Permission.muteMembers` |
+| `deafen`, `unDeafen`, `setDeafen`, `toggleDeafen` | deafens or undeafens | `Permission.deafenMembers` |
+| `move` | moves to another voice channel | `Permission.moveMembers` |
+| `disconnect` | disconnects from the voice channel | `Permission.moveMembers` |
+
+If the member is not in any voice channel, these methods do not call Discord: they write a warning to the logger and stop. Check `isOnVoiceChannel` first.
+
+The context also gives the state that was read: `isMuted`, `isSelfMuted`, `isDeafened`, `isSelfDeafened`, `hasSelfVideo`.
+
+## Voice events
+
+Voice events are on `client.events`, not on `client.events.guild`. They require the `Intent.guildVoiceStates` intent.
+
+<Snippet file="lib/docs_en/discord/voix.dart" region="events" />
+
+| Method | Fires when | Argument |
+| --- | --- | --- |
+| `voiceJoin` | the member enters a channel, including after a move | state after |
+| `voiceLeave` | the member leaves a channel, moved or disconnected | state before |
+| `voiceMove` | the state changes while the member was already in a channel | state before, state after |
+| `voiceConnect` | no previous state was known | state after |
+| `voiceDisconnect` | the member disconnects from voice | state before |
+| `voiceStateUpdate` | on every change | state after |
+
+`voiceMove` also fires when the member mutes themselves without changing channels. Compare `before.channelId` and `after.channelId` to detect an actual move.
+
+:::callout{variant="warning"}
+These events compare the new state with the previous state, read from the cache. Without a cache plugged into the client, no previous state exists: `voiceMove`, `voiceLeave` and `voiceDisconnect` never fire, and `voiceConnect` and `voiceJoin` fire on every change. Plug in a cache with `setCache`: see [The client](/en/guides/concepts/client#encoding-cache-and-logger).
+:::
+
+## Voice channels
+
+`GuildVoiceChannel` sets the user limit, the bitrate, the region and the video quality. `members` lists the voice states of the members present.
+
+<Snippet file="lib/docs_en/discord/voix.dart" region="channel" />
+
+`members` is filled from the cache: without a cache, the list is empty.
+
+## Soundboard
+
+`guild.soundboardSounds` manages the server's soundboard sounds. The `soundboard` example lists them in a subcommand:
+
+<Snippet file="lib/docs_en/discord/voix.dart" region="sounds_list" />
+
+`create` takes the sound as a `data:` URI (for example `data:audio/mp3;base64,...`). `update` and `delete` take the sound's ID:
+
+<Snippet file="lib/docs_en/discord/voix.dart" region="sounds_manage" />
+
+`fetchDefault` returns the sounds provided by Discord. To add a sound, Discord requires the `CREATE_GUILD_EXPRESSIONS` permission, which has no value in the `Permission` enum of Mineral 5.1.0 (see [#548](https://github.com/mineral-dart/mineral/issues/548)). To edit or delete a sound added by someone else, you need `Permission.manageEmojisAndStickers` (Discord's `MANAGE_GUILD_EXPRESSIONS` bit).
+
+:::callout{variant="warning"}
+`GuildVoiceChannel.sendSoundboardSound` exists, but Discord requires the requester to be connected to the voice channel. Mineral 5.1.0 cannot connect the bot to a voice channel: this call fails (see [#547](https://github.com/mineral-dart/mineral/issues/547)).
+:::
+
+The `soundboardSoundCreate`, `soundboardSoundUpdate`, `soundboardSoundDelete` and `voiceChannelEffectSend` events (a member plays a sound or sends a reaction in a voice channel) are in the [event list](/en/guides/events/list).
+
+## Examples
+
+- [example/soundboard](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/soundboard): the `/sounds list` command lists the server's soundboard sounds.
+
+## Full reference
+
+- [`VoiceState`](https://pub.dev/documentation/mineral/latest/mineral/VoiceState-class.html)
+- [`GuildVoiceChannel`](https://pub.dev/documentation/mineral/latest/mineral/GuildVoiceChannel-class.html)
+- [`SoundboardManager`](https://pub.dev/documentation/mineral/latest/mineral/SoundboardManager-class.html)
+- [`SoundboardSound`](https://pub.dev/documentation/mineral/latest/mineral/SoundboardSound-class.html)

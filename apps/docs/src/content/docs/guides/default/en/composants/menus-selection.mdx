@@ -1,0 +1,87 @@
+---
+title: Select menus
+description: Offer a list of options, members, roles or channels with SelectMenu, and receive the selection by customId.
+icon: list-checks
+order: 2
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/api/common/components/select_menu.dart, packages/core/lib/src/api/common/components/builder/message_builder.dart, packages/core/lib/src/domains/components/selects/select_context_base.dart, packages/core/lib/src/domains/components/selects/contexts/guild_select_context.dart, packages/core/lib/src/domains/components/selects/contexts/private_select_context.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, packages/core/lib/src/domains/events/contracts/private_events.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/domains/events/buckets/private_bucket.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/select_interaction_create_packet.dart */}
+
+# Select menus
+
+A select menu shows a drop-down list under a message. When a member confirms their choice, Discord sends an interaction that carries the menu's `customId` and the selected values. Mineral fires the event that matches the menu type.
+
+## Option menu
+
+`SelectMenu.text` takes a `customId` and a list of `SelectMenuOption`. Each option has a `label`, which is displayed, and a `value`, which the handler receives. `description`, `emoji` and `isDefault` are optional.
+
+<Snippet file="lib/docs_en/composants/menus_selection.dart" region="text_menu" />
+
+`minValues` and `maxValues` set how many choices are allowed. `placeholder` is shown until something is selected. `addSelectMenu` puts the menu on its own row.
+
+## Entity menus
+
+Four constructors fill the list from the server, with no options to write:
+
+- `SelectMenu.user`: users;
+- `SelectMenu.role`: roles;
+- `SelectMenu.channel`: channels, which you can filter by type with `channelTypes`;
+- `SelectMenu.mentionable`: users and roles.
+
+<Snippet file="lib/docs_en/composants/menus_selection.dart" region="entity_menus" />
+
+`defaultValues` preselects entities by ID. `SelectMenu.mentionable` also accepts this parameter, but in Mineral 5.1.0, converting the menu then throws an `InvalidComponentException`: leave it empty (see [#530](https://github.com/mineral-dart/mineral/issues/530)).
+
+## Receive the selection
+
+Each menu type has its own event. The handler receives the context and the already resolved values:
+
+| Menu | Class (server) | Method (server) | Values |
+| --- | --- | --- | --- |
+| `SelectMenu.text` | `GuildTextSelectEvent` | `selectText` | `List<String> values` |
+| `SelectMenu.user` | `GuildMemberSelectEvent` | `selectMember` | `List<Member> members` |
+| `SelectMenu.role` | `GuildRoleSelectEvent` | `selectRole` | `List<Role> roles` |
+| `SelectMenu.channel` | `GuildChannelSelectEvent` | `selectChannel` | `List<GuildChannel> channels` |
+| `SelectMenu.mentionable` | `GuildMentionableSelectEvent` | — | `List<dynamic> mentionables` |
+
+With a class, override `customId`:
+
+<Snippet file="lib/docs_en/mon_bot/lib/pickers/pick_language_menu.dart" label="lib/pickers/pick_language_menu.dart" />
+
+With a function, pass the `customId` to the `client.events.guild` method:
+
+<Snippet file="lib/docs_en/composants/menus_selection.dart" region="role_functional" />
+
+The `SelectMenu.mentionable` menu has no method: use the class. The list mixes `User` and `Role` objects, so filter it with `whereType`:
+
+<Snippet file="lib/docs_en/mon_bot/lib/pickers/pick_mention_menu.dart" label="lib/pickers/pick_mention_menu.dart" />
+
+:::callout{variant="warning"}
+Mineral compares the handler's `customId` with the menu's. A menu handler without a `customId` is never called.
+:::
+
+## The selection context
+
+In a server, the handler receives a `GuildSelectContext`. Besides `customId`, it provides `guildId`, `memberId` and `channelId`, and methods to load the entities:
+
+- `resolveMember()`: the member who made the selection;
+- `resolveServer()`: the server;
+- `resolveChannel<T>()`: the message's channel.
+
+<Snippet file="lib/docs_en/mon_bot/lib/pickers/pick_channel_menu.dart" label="lib/pickers/pick_channel_menu.dart" />
+
+:::callout{variant="warning"}
+`GuildSelectContext` also has `resolveMessage()`, but in Mineral 5.1.0 this method looks up the message with the server ID instead of the channel ID: do not use it (see [#532](https://github.com/mineral-dart/mineral/issues/532)).
+:::
+
+As with buttons, `ctx.interaction.reply` responds to the interaction. `wait()` and `noReply()` do not work in Mineral 5.1.0 (see [#531](https://github.com/mineral-dart/mineral/issues/531)): see [Buttons](/en/guides/components/buttons#the-click-context).
+
+## In direct messages
+
+`client.events.private` has `selectText` and `selectUser`. The `PrivateMentionableSelectEvent` class covers the `SelectMenu.mentionable` menu. The context is a `PrivateSelectContext`, with `userId` and `resolveUser()`.
+
+Role and channel menus have no private event. See [Server or private](/en/guides/events/server-or-private) and the [event list](/en/guides/events/list).
+
+For details on `SelectMenu` and the contexts, see the [API documentation](https://pub.dev/documentation/mineral/latest/) on pub.dev.

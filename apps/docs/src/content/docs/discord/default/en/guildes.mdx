@@ -1,0 +1,73 @@
+---
+title: Servers
+description: Read and edit a Discord server (Guild), its special channels and its scheduled events.
+icon: server
+order: 2
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/api/guild/guild.dart, packages/core/lib/src/api/guild/guild_settings.dart, packages/core/lib/src/api/guild/managers/channel_manager.dart, packages/core/lib/src/api/guild/managers/scheduled_event_manager.dart, packages/core/lib/src/api/guild/guild_scheduled_event.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/guild_scheduled_event_part.dart, packages/core/example/scheduled_events/, https://docs.discord.com/developers/resources/guild-scheduled-event */}
+
+# Servers
+
+Discord calls a server a *guild*. Mineral represents it with the `Guild` class. You get it from `ctx.guild` in a server command, or as an argument of server events.
+
+## Read a server
+
+`Guild` gives the name, the description, the owner's ID and the creation date. `resolveOwner` returns the owner as a `Member`.
+
+<Snippet file="lib/docs_en/discord/guildes.dart" region="read" />
+
+A server gives access to its managers:
+
+| Property | Contents | Guide |
+| --- | --- | --- |
+| `members` | the members | [Members](/en/discord/members) |
+| `roles` | the roles | [Roles](/en/discord/roles) |
+| `channels` | the channels | [Channels](/en/discord/channels) |
+| `threads` | the threads | [Threads](/en/discord/threads) |
+| `scheduledEvents` | the scheduled events | below |
+| `soundboardSounds` | the soundboard sounds | [Voice](/en/discord/voice) |
+| `settings` | the configuration: verification level, locale, AutoMod rules… | [Moderation](/en/discord/moderation) |
+
+## Edit a server
+
+The `set…` methods change one field at a time. They all accept a `reason` parameter, shown in the server's audit log.
+
+<Snippet file="lib/docs_en/discord/guildes.dart" region="update" />
+
+The bot needs the `Permission.manageGuilds` permission. `setSystemChannel`, `setRulesChannel`, `setAfkChannel` and `setPublicUpdatesChannel` live on `guild.channels`.
+
+## Special channels
+
+`guild.channels` resolves the channels Discord assigns to a specific role. Each method returns `null` if the server does not have that channel.
+
+<Snippet file="lib/docs_en/discord/guildes.dart" region="channels" />
+
+`resolvePublicUpdatesChannel` and `resolveSafetyAlertsChannel` also exist.
+
+## Scheduled events
+
+`guild.scheduledEvents` lists, creates, edits and deletes the server's scheduled events. The `scheduled_events` example lists the events in a subcommand:
+
+<Snippet file="lib/docs_en/discord/guildes.dart" region="scheduled_list" />
+
+To create an event in a voice channel, pass `entityType: GuildScheduledEventEntityType.voice` and the channel ID:
+
+<Snippet file="lib/docs_en/discord/guildes.dart" region="scheduled_create" />
+
+For an event outside Discord, use `GuildScheduledEventEntityType.external` with `entityMetadata` (the location) and `scheduledEndTime`, which Discord requires for this type.
+
+The `GuildScheduledEventCreateEvent` event fires when a scheduled event is created. It requires the `Intent.guildScheduledEvents` intent. The other events (update, delete, subscriptions) are in the [event list](/en/guides/events/list).
+
+## Examples
+
+- [example/scheduled_events](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/scheduled_events): the `/events list` command lists the scheduled events, and `GuildScheduledEventCreateEvent` announces each new event in the system channel.
+
+## Full reference
+
+- [`Guild`](https://pub.dev/documentation/mineral/latest/mineral/Guild-class.html)
+- [`ChannelManager`](https://pub.dev/documentation/mineral/latest/mineral/ChannelManager-class.html)
+- [`ScheduledEventManager`](https://pub.dev/documentation/mineral/latest/mineral/ScheduledEventManager-class.html)
+- [`GuildScheduledEvent`](https://pub.dev/documentation/mineral/latest/mineral/GuildScheduledEvent-class.html)

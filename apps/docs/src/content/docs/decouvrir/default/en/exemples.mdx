@@ -1,0 +1,26 @@
+---
+title: What you can build
+description: The seven example bots in the Mineral repository, what each one does, and the guide that explains it.
+icon: blocks
+order: 3
+---
+
+{/* source: packages/core/example/main.dart, packages/core/example/welcome/, packages/core/example/poll/, packages/core/example/feedback/, packages/core/example/autocomplete/, packages/core/example/scheduled_events/, packages/core/example/soundboard/, packages/core/example/global_states/ */}
+
+# What you can build
+
+The Mineral repository holds seven complete examples in `packages/core/example`. Each example is a folder. Six of them have a provider that registers their classes; the global state in `global_states` is registered directly. The [`main.dart`](https://github.com/mineral-dart/mineral/blob/main/packages/core/example/main.dart) file registers them all on a single client.
+
+<CardGroup cols={2}>
+<Card label="welcome" icon="lucide:hand">When a member joins a server, the bot posts a welcome message with a button in the system channel. At startup, it logs its name and sets its presence. Guide: [Listening to an event](/en/guides/events/listening). Code: [example/welcome](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/welcome).</Card>
+<Card label="poll" icon="lucide:vote">The `/poll create` command posts a question with three buttons: yes, no, results. Each vote increments a shared counter, and the results button shows the tally. `/poll end` replies that the poll is closed. Guides: [Buttons](/en/guides/components/buttons), [Global states](/en/guides/concepts/global-states). Code: [example/poll](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/poll).</Card>
+<Card label="feedback" icon="lucide:message-square-text">`/feedback` replies with a button. Clicking it opens a modal with three fields: subject, details, optional email. The submission is logged and the member gets a thank-you that only they can see. Guide: [Modals](/en/guides/components/modals). Code: [example/feedback](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/feedback).</Card>
+<Card label="autocomplete" icon="lucide:search">`/search` suggests fruits as you type. Suggestions are filtered on the text typed so far, 25 at most. Guide: [Autocomplete](/en/guides/commands/autocomplete). Code: [example/autocomplete](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/autocomplete).</Card>
+<Card label="scheduled_events" icon="lucide:calendar">`/events list` lists the server's scheduled events. Each new scheduled event is announced in the system channel. Guide: [Listening to an event](/en/guides/events/listening). Code: [example/scheduled_events](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/scheduled_events).</Card>
+<Card label="soundboard" icon="lucide:volume-2">`/sounds list` lists the sounds in the server's soundboard. Guide: [Voice](/en/discord/voice). Code: [example/soundboard](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/soundboard).</Card>
+<Card label="global_states" icon="lucide:share-2">`VoteCounter` is a global state: declared once, registered on the client, read by the buttons of the poll example. Guide: [Global states](/en/guides/concepts/global-states). Code: [example/global_states](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/global_states).</Card>
+</CardGroup>
+
+## Running the examples
+
+The examples are meant to be run with the `hmr` package, as the comment in `main.dart` says. To create your own bot, start from the [Quickstart](/en/discover/quickstart) instead.

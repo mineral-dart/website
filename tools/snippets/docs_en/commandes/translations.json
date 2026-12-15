@@ -1,0 +1,8 @@
+{
+  "commands": {
+    "greet": {
+      "name": { "fr": "saluer", "es-ES": "saludar" },
+      "description": { "fr": "Saluer un membre", "es-ES": "Saludar a un miembro" }
+    }
+  }
+}

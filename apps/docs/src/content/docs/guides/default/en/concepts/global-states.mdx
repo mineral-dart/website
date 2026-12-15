@@ -1,0 +1,60 @@
+---
+title: Global states
+description: A global state keeps data in memory, shared between your commands, events and components. The vote counter example.
+icon: database
+order: 4
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/domains/global_states/global_state.dart, packages/core/lib/src/domains/global_states/global_state_manager.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/container.dart, packages/core/example/global_states/vote_counter.dart, packages/core/example/poll/vote_buttons.dart, packages/core/example/main.dart */}
+
+# Global states
+
+A global state is an object shared by the whole bot. One class writes it, another reads it. For example, the buttons of a poll count the votes, and a "Results" button shows the total.
+
+This page follows the repository's [global_states](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/global_states) example, used by the [poll](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/poll) example.
+
+## Declare the state
+
+A global state implements `GlobalState<T>`, where `T` is the type of the value exposed by the `state` getter. Start with an interface that describes what the rest of the bot can do with the state:
+
+<Snippet file="lib/docs_en/mon_bot/lib/poll/vote_counter_contract.dart" label="lib/poll/vote_counter_contract.dart" />
+
+Then write the implementation:
+
+<Snippet file="lib/docs_en/mon_bot/lib/poll/vote_counter.dart" label="lib/poll/vote_counter.dart" />
+
+The rest of the bot only knows `VoteCounterContract`. You can swap the implementation without touching the classes that read the state.
+
+## Register the state
+
+Register the state on the client, with the interface between angle brackets:
+
+<Snippet file="lib/docs_en/concepts/global_states.dart" region="register" before="minimal" beforeFile="lib/docs_en/concepts/client.dart" />
+
+The type between angle brackets is the key. Mineral stores the instance under that type, and `state.read<T>()` finds it with the same type. Reading `VoteCounter` when you registered `VoteCounterContract` does not work.
+
+You can also register the state in the constructor of a [provider](/en/guides/concepts/providers), like a command or an event.
+
+## Read and update the state
+
+Add the `State` mixin to the class, then call `state.read<T>()`. This button records a vote:
+
+<Snippet file="lib/docs_en/mon_bot/lib/poll/vote_yes_button.dart" label="lib/poll/vote_yes_button.dart" />
+
+This one reads the total:
+
+<Snippet file="lib/docs_en/mon_bot/lib/poll/poll_results_button.dart" label="lib/poll/poll_results_button.dart" />
+
+Both buttons receive the same `VoteCounter` instance.
+
+:::callout{variant="warning"}
+In Mineral 5.1.0, the `State` mixin fails with a `ServiceNotFoundException`: `GlobalStateManager` is not registered in the container. This is a known Mineral bug (see [#518](https://github.com/mineral-dart/mineral/issues/518)).
+:::
+
+:::callout{variant="warning"}
+The state lives in the process memory. It starts from scratch every time the bot restarts. To keep data between two runs, save it to a file or a database.
+:::
+
+For the full list of members, see [GlobalState](https://pub.dev/documentation/mineral/latest/mineral/GlobalState-class.html) and [GlobalStateService](https://pub.dev/documentation/mineral/latest/mineral/GlobalStateService-class.html) on pub.dev.
