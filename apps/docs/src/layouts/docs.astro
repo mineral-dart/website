@@ -100,25 +100,35 @@ const appUrlOverrides = {
 
     <ClientRouter />
     <script is:inline>
-      (() => {
-        var match = document.cookie.match(/(?:^|; )theme=([^;]*)/)
-        var theme = match ? match[1] : 'system'
-        var isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
-        document.documentElement.classList.toggle('dark', isDark)
-        document.documentElement.dataset.theme = theme
+      // Theme from the cookie (light, dark or system). Applied to the incoming
+      // page before the view-transition swap too: the swap copies the new
+      // <html> attributes, which carry no theme, and the page flashed light.
+      (function () {
+        function apply(root) {
+          var match = document.cookie.match(/(?:^|; )theme=([^;]*)/)
+          var theme = match ? match[1] : 'system'
+          var isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          root.classList.toggle('dark', isDark)
+          root.dataset.theme = theme
+        }
+        apply(document.documentElement)
+        if (window.__mineralThemeSwap) return
+        window.__mineralThemeSwap = true
+        document.addEventListener('astro:before-swap', function (event) {
+          apply(event.newDocument.documentElement)
+        })
+        document.addEventListener('astro:after-swap', function () {
+          apply(document.documentElement)
+        })
       })()
     </script>
     <script is:inline>
-      document.addEventListener('astro:after-swap', function () {
-        if (!window.location.hash) {
-          window.scrollTo({ top: 0 })
-        }
-        var match = document.cookie.match(/(?:^|; )theme=([^;]*)/)
-        var theme = match ? match[1] : 'system'
-        var isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
-        document.documentElement.classList.toggle('dark', isDark)
-        document.documentElement.dataset.theme = theme
-      })
+      if (!window.__mineralScrollSwap) {
+        window.__mineralScrollSwap = true
+        document.addEventListener('astro:after-swap', function () {
+          if (!window.location.hash) window.scrollTo({ top: 0 })
+        })
+      }
     </script>
     <style define:vars={{ headerHeight: '90px' }}>
       :root {
