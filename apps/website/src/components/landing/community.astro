@@ -1,0 +1,13 @@
+---
+import { CommunityContent } from './community-content'
+import { LINKS } from '../../lib/landing/links'
+---
+
+<section id="community">
+  <CommunityContent
+    githubUrl={LINKS.github}
+    discordUrl={LINKS.discord}
+    pubUrl={LINKS.pubdev}
+    client:visible
+  />
+</section>

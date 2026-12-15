@@ -8,19 +8,19 @@ export default defineConfig({
   integrations: [
     react(),
     thumbnailIntegration({
-      appName: 'Explainer',
+      appName: 'Mineral',
       content: {
         type: 'static',
         pages: [
           {
             path: '/',
-            title: 'Explainer v2',
-            description: 'Documentation boilerplate for developers.',
+            title: 'Mineral',
+            description: 'The Dart framework for Discord bots.',
           },
           {
             path: '/thumbnails/fr',
-            title: 'Explainer v2',
-            description: 'Boilerplate de documentation pour les développeurs.',
+            title: 'Mineral',
+            description: 'Le framework Dart pour les bots Discord.',
           },
         ],
       },

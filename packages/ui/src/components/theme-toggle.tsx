@@ -4,21 +4,13 @@ import * as React from 'react'
 import { Icon } from '@iconify/react'
 import { cn } from '../lib/utils'
 import { setCookie, getCookie } from '../lib/cookies'
+import { applyTheme, watchSystemTheme, type Theme } from '../lib/theme'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from './dropdown'
-
-type Theme = 'light' | 'dark' | 'system'
-
-function applyTheme(theme: Theme) {
-  const isDark =
-    theme === 'dark' ||
-    (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
-  document.documentElement.classList.toggle('dark', isDark)
-}
 
 const icons: Record<Theme, string> = {
   light: 'lucide:sun',
@@ -41,14 +33,11 @@ export function ThemeToggle({ className }: { className?: string }) {
     setTheme(initial)
     applyTheme(initial)
 
-    const mq = window.matchMedia('(prefers-color-scheme: dark)')
-    const onChange = () => {
+    return watchSystemTheme(() => {
       if ((getCookie('theme') ?? 'system') === 'system') {
         applyTheme('system')
       }
-    }
-    mq.addEventListener('change', onChange)
-    return () => mq.removeEventListener('change', onChange)
+    })
   }, [])
 
   const select = (next: Theme) => {

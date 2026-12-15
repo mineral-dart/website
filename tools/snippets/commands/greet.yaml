@@ -1,0 +1,14 @@
+commands:
+  greet:
+    name: { _default: greet, fr: saluer }
+    description: { _default: Greet a member, fr: Saluer un membre }
+    options:
+      - type: user
+        name: { _default: member }
+        description: { _default: Who to greet }
+        required: true
+      - type: choice.string
+        name: { _default: tone }
+        description: { _default: How to say it }
+        required: true
+        choices: [{ name: Hello, value: Hello }, { name: Hey, value: Hey }]

@@ -1,0 +1,51 @@
+---
+import CodeBlock from './code-block.astro'
+import { ToolingIntro, Tooling } from './tooling'
+import { extractRegion } from '../../lib/landing/region'
+import hmrSrc from '../../../../../tools/snippets/other/hmr_pubspec.yaml?raw'
+import envExampleSrc from '../../../../../tools/snippets/.env.example?raw'
+import botEnvSrc from '../../../../../tools/snippets/lib/bot_env.dart?raw'
+import readyLoggerSrc from '../../../../../tools/snippets/lib/ready_logger.dart?raw'
+import voteCounterSrc from '../../../../../tools/snippets/lib/vote_counter.dart?raw'
+import placeholderSrc from '../../../../../tools/snippets/lib/member_join_placeholder.dart?raw'
+
+const blockClass = 'min-w-0 flex-1 border-0 [&>div]:h-full [&_pre]:h-full [&_pre]:text-xs'
+const join = (...parts: string[]) => parts.join('\n\n')
+---
+
+<section id="tooling">
+  <div class="border-b border-border px-5 pt-[88px] pb-12 min-[901px]:px-12">
+    <ToolingIntro client:load />
+  </div>
+  <Tooling client:load>
+    <CodeBlock slot="hmr-code" code={extractRegion(hmrSrc)} lang="yaml" class={blockClass} compact />
+    <CodeBlock
+      slot="env-code"
+      code={join(extractRegion(botEnvSrc, 'bot_env'), extractRegion(botEnvSrc, 'bot_env_use'))}
+      lang="dart"
+      class={blockClass}
+      compact
+    />
+    <CodeBlock slot="logger-code" code={extractRegion(readyLoggerSrc, 'ready_logger')} lang="dart" class={blockClass} compact />
+    <CodeBlock
+      slot="state-code"
+      code={join(
+        extractRegion(voteCounterSrc, 'vote_counter'),
+        extractRegion(voteCounterSrc, 'vote_counter_register'),
+        extractRegion(voteCounterSrc, 'vote_counter_read'),
+      )}
+      lang="dart"
+      class={blockClass}
+      compact
+    />
+    <CodeBlock slot="step-env" code={extractRegion(envExampleSrc)} lang="ini" class={blockClass} compact />
+    <CodeBlock
+      slot="step-load"
+      code={join(extractRegion(placeholderSrc, 'bot_env_rules'), extractRegion(placeholderSrc, 'bot_env_rules_use'))}
+      lang="dart"
+      class={blockClass}
+      compact
+    />
+    <CodeBlock slot="step-use" code={extractRegion(placeholderSrc, 'member_join')} lang="dart" class={blockClass} compact />
+  </Tooling>
+</section>

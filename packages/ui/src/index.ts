@@ -1,5 +1,6 @@
 export { cn } from './lib/utils'
 export { setCookie, getCookie } from './lib/cookies'
+export { resolveTheme, applyTheme, watchSystemTheme, type Theme } from './lib/theme'
 export { Button, buttonVariants, type ButtonProps } from './components/button'
 export {
   Card,
@@ -16,6 +17,8 @@ export {
   DropdownMenuItem,
   DropdownMenuGroup,
   DropdownMenuPortal,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuLabel,
 } from './components/dropdown'
@@ -30,3 +33,5 @@ export { defaultSponsors, getSponsors, type Sponsor } from './lib/sponsors'
 export { ContributorCards, type ContributorCardsProps } from './components/contributor-cards'
 export { fetchContributors, sortContributors, defaultContributors, type Contributor, type ContributorSortStrategy } from './lib/contributors'
 export { Footer, type FooterProps } from './components/footer'
+export { ToggleGroup, ToggleGroupItem } from './components/toggle-group'
+export { Tabs, TabsList, TabsTrigger, TabsContent } from './components/tabs'

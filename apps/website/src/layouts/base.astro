@@ -11,23 +11,24 @@ interface Props {
 }
 
 const { title, description, thumbnail } = Astro.props
+const defaultDescription = "Mineral, the Dart framework for Discord bots."
 const thumbnailUrl = thumbnail ?? siteConfig.thumbnail
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" class="scroll-pt-12">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href={siteConfig.favicon} />
-    <meta name="description" content={description ?? siteConfig.description} />
+    <meta name="description" content={description ?? defaultDescription} />
     <meta property="og:title" content={title} />
-    <meta property="og:description" content={description ?? siteConfig.description} />
+    <meta property="og:description" content={description ?? defaultDescription} />
     <meta property="og:image" content={thumbnailUrl} />
     <meta property="og:type" content={siteConfig.ogType} />
     <meta name="twitter:card" content={siteConfig.twitterCard} />
     <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description ?? siteConfig.description} />
+    <meta name="twitter:description" content={description ?? defaultDescription} />
     <meta name="twitter:image" content={thumbnailUrl} />
     <title>{formatTitle(siteConfig, title)}</title>
     <ClientRouter />
@@ -35,20 +36,22 @@ const thumbnailUrl = thumbnail ?? siteConfig.thumbnail
       (function () {
         var match = document.cookie.match(/(?:^|; )theme=([^;]*)/)
         var theme = match ? match[1] : 'system'
-        var isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
-        document.documentElement.classList.toggle('dark', isDark)
+        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+        var resolved = theme === 'system' ? (prefersDark ? 'dark' : 'light') : theme
+        document.documentElement.classList.toggle('dark', resolved === 'dark')
       })()
     </script>
     <script is:inline>
       document.addEventListener('astro:after-swap', function () {
         var match = document.cookie.match(/(?:^|; )theme=([^;]*)/)
         var theme = match ? match[1] : 'system'
-        var isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
-        document.documentElement.classList.toggle('dark', isDark)
+        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+        var resolved = theme === 'system' ? (prefersDark ? 'dark' : 'light') : theme
+        document.documentElement.classList.toggle('dark', resolved === 'dark')
       })
     </script>
   </head>
-  <body class="min-h-screen antialiased flex flex-col">
+  <body class="flex min-h-screen flex-col bg-background font-sans text-foreground antialiased">
     <slot />
   </body>
 </html>

@@ -1,0 +1,15 @@
+name: mineral_landing_snippets
+description: Code samples shown on the Mineral landing page, compiled and analysed against the real framework.
+publish_to: none
+
+environment:
+  sdk: ">=3.9.0 <4.0.0"
+
+dependencies:
+  # Path dependency on the local framework checkout (see ../../../core).
+  mineral:
+    path: ../../../core/packages/core
+
+dev_dependencies:
+  lints: ^6.0.0
+  nyxx: ^6.9.1

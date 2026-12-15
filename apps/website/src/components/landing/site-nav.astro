@@ -1,0 +1,30 @@
+---
+import { getAppLinks } from '@explainer/ui'
+import { NavCells } from './nav-cells'
+import { LINKS } from '../../lib/landing/links'
+
+interface Props {
+  appUrlOverrides?: Partial<Record<string, string>>
+}
+
+const { appUrlOverrides } = Astro.props
+const links = getAppLinks('website', appUrlOverrides)
+const docsUrl = links.find((link) => link.id === 'docs')?.href ?? '/'
+const blogUrl = links.find((link) => link.id === 'blog')?.href ?? '/'
+---
+
+<header class="sticky top-[env(safe-area-inset-top,0px)] z-10 border-b border-border bg-background">
+  <div class="mx-auto flex h-12 max-w-[1160px] items-stretch border-x border-border">
+    <a href="/" class="flex items-center gap-2 px-4 text-[15px] font-semibold text-foreground">
+      <img src="/logo.svg" alt="" class="h-5 w-[18px]" />
+      Mineral
+    </a>
+    <NavCells
+      docsUrl={docsUrl}
+      blogUrl={blogUrl}
+      githubUrl={LINKS.github}
+      changelogUrl={LINKS.changelog}
+      client:load
+    />
+  </div>
+</header>

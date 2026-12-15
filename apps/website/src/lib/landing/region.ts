@@ -1,0 +1,21 @@
+function dedent(lines: string[]): string[] {
+  const indents = lines
+    .filter((line) => line.trim() !== '')
+    .map((line) => line.length - line.trimStart().length)
+  const strip = indents.length > 0 ? Math.min(...indents) : 0
+  return lines.map((line) => line.slice(Math.min(strip, line.length - line.trimStart().length)))
+}
+
+export function extractRegion(source: string, name?: string): string {
+  const whole = source.replace(/\n+$/, '')
+  if (!name) return whole
+
+  const lines = source.split('\n')
+  const start = lines.findIndex((line) => new RegExp(`^\\s*(//|#) #region ${name}\\s*$`).test(line))
+  if (start === -1) return whole
+
+  const end = lines.findIndex((line, i) => i > start && /^\s*(\/\/|#) #endregion\s*$/.test(line))
+  if (end === -1) return whole
+
+  return dedent(lines.slice(start + 1, end)).join('\n')
+}
