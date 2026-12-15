@@ -40,6 +40,8 @@ const GEM_PIXEL = 14
 const TEXT_WIDTH = 800
 const TEXT_BUDGET = 250
 const TITLE_SIZES = [80, 72, 64, 56, 48]
+// The fitted size reads a little too loud; titles are drawn at 90% of it.
+const TITLE_SCALE = 0.9
 const DESCRIPTION_SIZE = 30
 
 /** Rough line count: a Space Grotesk glyph averages about 0.58 of the font size in width (French text, measured on the rendered thumbnails). */
@@ -50,7 +52,7 @@ function lineCount(text: string, size: number): number {
 /** Largest title that fits in three lines; the description only when both fit above the crystals. */
 function fitText(title: string, description?: string): { titleSize: number; showDescription: boolean } {
   const fits = (size: number) => lineCount(title, size) <= 3 && lineCount(title, size) * size * 1.04 <= TEXT_BUDGET - 20
-  const titleSize = TITLE_SIZES.find(fits) ?? TITLE_SIZES[TITLE_SIZES.length - 1]
+  const titleSize = Math.round((TITLE_SIZES.find(fits) ?? TITLE_SIZES[TITLE_SIZES.length - 1]) * TITLE_SCALE)
   const titleHeight = Math.min(3, lineCount(title, titleSize)) * titleSize * 1.04
   const descriptionHeight = description ? 20 + Math.min(2, lineCount(description, DESCRIPTION_SIZE)) * DESCRIPTION_SIZE * 1.35 : 0
   return { titleSize, showDescription: Boolean(description) && titleHeight + descriptionHeight <= TEXT_BUDGET }
