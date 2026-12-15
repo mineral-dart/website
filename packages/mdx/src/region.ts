@@ -26,5 +26,5 @@ export function extractRegion(source: string, name?: string): string {
   const end = lines.findIndex((line, i) => i > start && /^\s*(\/\/|#) #endregion\s*$/.test(line))
   if (end === -1) throw new Error(`Region "${name}" not found`)
 
-  return dedent(lines.slice(start + 1, end)).join('\n')
+  return dedent(lines.slice(start + 1, end)).join('\n').replace(/\n\s*$/, '')
 }

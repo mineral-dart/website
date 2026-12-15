@@ -17,7 +17,7 @@ Mineral lit sa configuration dans l'environnement : le token du bot, les intents
 
 Placez un fichier `.env` dans le dossier depuis lequel vous lancez le bot, en général la racine du projet. Une variable par ligne, au format `CLÉ=valeur`. Les lignes qui commencent par `#` sont des commentaires.
 
-<Snippet file="docs/outillage/env_complet.env" lang="ini" title=".env" />
+<Snippet file="docs/outillage/env_complet.env" lang="ini" label=".env" />
 
 :::callout{variant="warning"}
 Le fichier contient le token de votre bot. Ajoutez `.env` et `.env.*` à votre `.gitignore`.
@@ -67,7 +67,7 @@ Le paquet `env_guard` lit les fichiers `.env` pour Mineral, et son comportement 
 
 Mineral ne garde, dans le fichier, que les clés qu'il connaît. Une variable `GUILD_ID` écrite dans `.env` n'est pas lisible tant que vous ne l'avez pas déclarée. Ajoutez-la au même fichier :
 
-<Snippet file="docs/outillage/env_custom.env" lang="ini" title=".env (suite)" />
+<Snippet file="docs/outillage/env_custom.env" lang="ini" label=".env (suite)" />
 
 Déclarez-la dans une classe qui implémente `DefineEnvironment`. Chaque clé reçoit un schéma : `env.string()`, `env.number()` ou `env.boolean()`. `optional()` rend la clé facultative. Pour une clé facultative, passez une valeur par défaut à `env.get` :
 

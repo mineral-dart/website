@@ -70,4 +70,9 @@ describe('extractRegion', () => {
     const yaml = '# #region cfg\nkey: value\nlist:\n  - a\n# #endregion\n'
     expect(extractRegion(yaml, 'cfg')).toBe('key: value\nlist:\n  - a')
   })
+
+  it('drops trailing blank lines before the end marker', () => {
+    const source = 'void f() {\n  // #region r\n  a();\n\n  // #endregion\n}'
+    expect(extractRegion(source, 'r')).toBe('a();')
+  })
 })

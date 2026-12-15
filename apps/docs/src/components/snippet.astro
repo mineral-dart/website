@@ -1,36 +1,48 @@
 ---
 import { Code } from 'astro:components'
-import { codeBlockClasses } from '@explainer/ui'
+import CodeFrame from '@explainer/mdx/components/code-frame.astro'
 import { extractRegion } from '@explainer/mdx/region'
+import { mergeDiff } from '@explainer/mdx/line-diff'
+import { notationTransformers, transformerLineMarks } from '@explainer/mdx/shiki'
 
 interface Props {
   file: string
   region?: string
+  /** Region holding the code before the change; the snippet then shows `region` as a diff against it. */
+  before?: string
+  /** File holding the `before` code, when it is not `file`. */
+  beforeFile?: string
   lang?: 'dart' | 'yaml' | 'json' | 'sh' | 'ini' | 'javascript' | 'text'
-  title?: string
+  /** File path shown in the header, with the language icon. */
+  label?: string
 }
 
-const { file, region, lang = 'dart', title } = Astro.props
+const { file, region, before, beforeFile, lang = 'dart', label } = Astro.props
 
 const sources = import.meta.glob(
   ['../../../../tools/snippets/**/*', '!**/.dart_tool/**', '!**/pubspec.lock'],
   { query: '?raw', import: 'default', eager: true },
 ) as Record<string, string>
 
-const source = sources[`../../../../tools/snippets/${file}`]
-if (source === undefined) throw new Error(`Snippet not found: ${file}`)
+function read(path: string): string {
+  const source = sources[`../../../../tools/snippets/${path}`]
+  if (source === undefined) throw new Error(`Snippet not found: ${path}`)
+  return source
+}
 
-const code = extractRegion(source, region)
+const after = extractRegion(read(file), region)
+const isDiff = before !== undefined || beforeFile !== undefined
+const { code, marks } = isDiff
+  ? mergeDiff(extractRegion(read(beforeFile ?? file), before), after)
+  : { code: after, marks: new Map<number, 'add' | 'remove'>() }
 ---
 
-<div class:list={['code-block my-6 rounded-[5px]', codeBlockClasses.frame]}>
-  {title && <div class:list={['code-block-header', codeBlockClasses.header]}>{title}</div>}
-  <div class:list={[codeBlockClasses.body, '[&_pre]:p-4']}>
-    <Code
-      code={code}
-      lang={lang}
-      themes={{ light: 'github-light', dark: 'catppuccin-frappe' }}
-      defaultColor={false}
-    />
-  </div>
-</div>
+<CodeFrame language={lang} label={label} code={code}>
+  <Code
+    code={code}
+    lang={lang}
+    themes={{ light: 'github-light', dark: 'catppuccin-frappe' }}
+    defaultColor={false}
+    transformers={[...notationTransformers(), transformerLineMarks(marks)]}
+  />
+</CodeFrame>

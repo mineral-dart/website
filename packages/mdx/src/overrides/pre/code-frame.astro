@@ -1,0 +1,26 @@
+---
+import { Icon } from '@iconify/react'
+import { codeBlockClasses } from '@explainer/ui'
+import { resolveCodeIcon } from '../../language-icons'
+
+interface Props {
+  language?: string
+  label?: string
+  /** Plain text of the code, used to pick the icon of shell blocks. */
+  code?: string
+}
+
+const { language, label, code } = Astro.props
+---
+
+<div class:list={['code-block my-6 rounded-[5px]', codeBlockClasses.frame]}>
+  {label && (
+    <div class:list={['code-block-header flex items-center gap-2', codeBlockClasses.header]}>
+      <Icon client:load icon={resolveCodeIcon(language, label, code)} className="size-3.5" />
+      <span>{label}</span>
+    </div>
+  )}
+  <div class:list={[codeBlockClasses.body, '[&_pre]:p-4']}>
+    <slot />
+  </div>
+</div>

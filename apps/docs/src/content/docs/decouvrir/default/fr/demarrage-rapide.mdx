@@ -23,14 +23,14 @@ Vous aurez besoin de Dart 3.9 ou plus récent, et d'une application Discord avec
 :::step{title="Configurer le fichier .env"}
 Créez un fichier `.env` à la racine du projet. Mineral le lit et le valide au démarrage : chaque clé ci-dessous est obligatoire.
 
-<Snippet file="docs/introduction/quickstart.env" lang="ini" title=".env" />
+<Snippet file="docs/introduction/quickstart.env" lang="ini" label=".env" />
 
 `TOKEN` est le token de votre bot. `INTENT` fixe les intents demandés à Discord : `53575421` est la valeur de `Intent.allNonPrivileged`, qui exclut les intents privilégiés.
 :::
 :::step{title="Écrire la commande /ping"}
 Remplacez le contenu de `bin/mon_bot.dart` :
 
-<Snippet file="lib/docs/introduction/quickstart.dart" region="quickstart" title="bin/mon_bot.dart" />
+<Snippet file="lib/docs/introduction/quickstart.dart" region="quickstart" label="bin/mon_bot.dart" />
 
 `PingCommand` déclare le nom et la description de la commande, et son handler. `main` construit le client, enregistre la commande et se connecte.
 :::
