@@ -33,6 +33,13 @@ pre .line.diff.add {
   width: calc(100% + 2rem);
 }
 
+/* An empty inline-block line collapses to zero height: its +/− marker then
+   overlaps the next line's and its background disappears. */
+pre .line.diff:empty::after,
+pre .line.highlighted:empty::after {
+  content: '\00a0';
+}
+
 pre .line.focused {
   opacity: 1;
 }
