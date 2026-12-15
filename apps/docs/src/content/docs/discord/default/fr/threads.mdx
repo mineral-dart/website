@@ -28,7 +28,7 @@ Un fil (*thread*) est une conversation rattachée à un salon. Mineral crée les
 Le bot a besoin de la permission `Permission.createPublicThreads`.
 
 :::callout{variant="warning"}
-Dans la version actuelle de Mineral, les fils privés (`ChannelType.guildPrivateThread`) et les fils d'annonce ne sont pas reconnus : Mineral les lit comme des salons inconnus. Créer un fil privé avec `createWithoutMessage` crée bien le fil sur Discord, mais l'appel lève ensuite une exception (voir [#542](https://github.com/mineral-dart/mineral/issues/542)).
+Dans Mineral 5.1.0, les fils privés (`ChannelType.guildPrivateThread`) et les fils d'annonce ne sont pas reconnus : Mineral les lit comme des salons inconnus. Créer un fil privé avec `createWithoutMessage` crée bien le fil sur Discord, mais l'appel lève ensuite une exception (voir [#542](https://github.com/mineral-dart/mineral/issues/542)).
 :::
 
 ## Écrire dans un fil
@@ -54,7 +54,7 @@ Une commande lancée dans un fil peut aussi répondre avec `ctx.interaction.repl
 ## Limites actuelles de Mineral
 
 :::callout{variant="warning"}
-Ces méthodes échouent dans la version actuelle de Mineral :
+Ces méthodes échouent dans Mineral 5.1.0 :
 
 - `guild.threads.fetchActives()` attend une liste, alors que Discord renvoie un objet (`threads`, `members`). L'appel lève une exception (voir [#539](https://github.com/mineral-dart/mineral/issues/539)).
 - `channel.threads.fetchPublicArchived()` et `fetchPrivateArchived()` appellent `/channels/{id}/archived/...` au lieu de `/channels/{id}/threads/archived/...`. Discord répond par une erreur (voir [#540](https://github.com/mineral-dart/mineral/issues/540)).

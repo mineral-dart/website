@@ -11,7 +11,7 @@ import Snippet from '@/components/snippet.astro'
 
 # Voix
 
-Mineral lit et modifie l'état vocal des membres : salon, micro coupé, son coupé. Il gère aussi les sons de la soundboard du serveur. Il ne transmet pas d'audio : la version actuelle de Mineral n'a pas de méthode pour connecter le bot à un salon vocal (voir [#547](https://github.com/mineral-dart/mineral/issues/547)).
+Mineral lit et modifie l'état vocal des membres : salon, micro coupé, son coupé. Il gère aussi les sons de la soundboard du serveur. Il ne transmet pas d'audio : Mineral 5.1.0 n'a pas de méthode pour connecter le bot à un salon vocal (voir [#547](https://github.com/mineral-dart/mineral/issues/547)).
 
 ## Agir sur un membre en vocal
 
@@ -69,10 +69,10 @@ Ces events comparent le nouvel état à l'état précédent, lu dans le cache. S
 
 <Snippet file="lib/docs/discord/voix.dart" region="sounds_manage" />
 
-`fetchDefault` renvoie les sons fournis par Discord. Pour ajouter un son, Discord demande la permission `CREATE_GUILD_EXPRESSIONS`, qui n'a pas de valeur dans l'enum `Permission` de la version actuelle de Mineral (voir [#548](https://github.com/mineral-dart/mineral/issues/548)). Pour modifier ou supprimer un son ajouté par quelqu'un d'autre, il faut `Permission.manageEmojisAndStickers` (le bit `MANAGE_GUILD_EXPRESSIONS` de Discord).
+`fetchDefault` renvoie les sons fournis par Discord. Pour ajouter un son, Discord demande la permission `CREATE_GUILD_EXPRESSIONS`, qui n'a pas de valeur dans l'enum `Permission` de Mineral 5.1.0 (voir [#548](https://github.com/mineral-dart/mineral/issues/548)). Pour modifier ou supprimer un son ajouté par quelqu'un d'autre, il faut `Permission.manageEmojisAndStickers` (le bit `MANAGE_GUILD_EXPRESSIONS` de Discord).
 
 :::callout{variant="warning"}
-`GuildVoiceChannel.sendSoundboardSound` existe, mais Discord exige que l'auteur de la requête soit connecté au salon vocal. La version actuelle de Mineral ne sait pas connecter le bot à un salon vocal : cet appel échoue (voir [#547](https://github.com/mineral-dart/mineral/issues/547)).
+`GuildVoiceChannel.sendSoundboardSound` existe, mais Discord exige que l'auteur de la requête soit connecté au salon vocal. Mineral 5.1.0 ne sait pas connecter le bot à un salon vocal : cet appel échoue (voir [#547](https://github.com/mineral-dart/mineral/issues/547)).
 :::
 
 Les events `soundboardSoundCreate`, `soundboardSoundUpdate`, `soundboardSoundDelete` et `voiceChannelEffectSend` (un membre joue un son ou envoie une réaction dans un salon vocal) sont dans la [liste des events](/fr/guides/events/liste).

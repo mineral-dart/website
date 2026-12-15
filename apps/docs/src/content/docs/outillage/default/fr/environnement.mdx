@@ -80,7 +80,7 @@ Déclarez-la dans une classe qui implémente `DefineEnvironment`. Chaque clé re
 Si une clé obligatoire manque, `env.defineOf` lève une erreur, comme `build()`.
 
 :::callout{variant="warning"}
-`ClientBuilder` a une méthode `validateEnvironment`, mais dans la version actuelle de Mineral elle n'a aucun effet : les schémas passés ne sont jamais validés. Utilisez `env.defineOf`.
+`ClientBuilder` a une méthode `validateEnvironment`, mais dans Mineral 5.1.0 elle n'a aucun effet : les schémas passés ne sont jamais validés. Utilisez `env.defineOf`.
 :::
 
 Les variables déclarées ainsi peuvent aussi être injectées dans les fichiers de commandes : voir [Placeholders](/fr/outillage/placeholders).
