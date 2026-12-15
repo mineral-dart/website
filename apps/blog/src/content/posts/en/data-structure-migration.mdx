@@ -1,0 +1,158 @@
+---
+title: Data structure in Mineral
+description: Why Mineral ships small, atomic models loaded on demand instead of the whole content of a Discord server.
+short_description: Why Mineral ships small models loaded on demand instead of a whole Discord server.
+date: 2024-01-01
+tags: [architecture, cache]
+status: published
+author: leadcode_dev
+---
+
+{/* source: core packages/core/lib/src/api/common/message.dart (authorIsBot, channelId, resolveChannel, resolveMember, resolveServer, reply), packages/core/lib/src/domains/events/buckets/guild_bucket.dart (messageCreate), packages/core/lib/src/api/guild/channels/guild_channel.dart (name, resolveServer), packages/core/lib/src/domains/client/client_builder.dart (optional cache), packages/core/lib/src/infrastructure/internals/datastore/parts/guild_part.dart and channel_part.dart (cache read, request, caching), docs outillage/default/fr/cache.mdx, discord/default/fr/index.mdx (cache and force); verified code: tools/snippets/lib/blog_en/data_structure.dart */}
+
+Data structures sit at the heart of any software project, from the first design steps. It decides how information is organized, stored and manipulated, and they directly affect an application's performance, maintainability and ability to evolve.
+
+This article walks through the migration of Mineral's data structure: the original model, its limits, and the one the framework uses today.
+
+## The starting point
+
+We wanted Mineral to provide ready-to-use models. Like the [Discord.js](https://discord.js.org) library, the first versions loaded, from any model, all the reachable data of a Discord server.
+
+That choice had a consequence: for every event received from the Discord gateway, we had to serialize the data involved, but also everything reachable from it, however deep.
+
+Every structure had to be able to reach its parent, and the other way around. Even a **simple structure** therefore required serializing a huge amount of data.
+
+## The problems
+
+Take the `messageCreate` event, received when a message is sent in a server. The handler looks like this:
+
+```dart [bin/main.dart]
+client.events.guild.messageCreate((GuildMessage message) async {
+  // Your code
+});
+```
+
+### Costly serialization
+
+In the original model, you reached the server from the message through a chain like `message.channel.server`. Behind that simple chain:
+
+1. The message had to hold the full structure of the channel it was sent in.
+2. The channel had to give access to the full structure of the server.
+3. The server carried its own channels, members, roles… and each of them in turn had to be able to reach back to it.
+
+And so on.
+
+All these structures, nested over several levels, made serializing any piece of data very costly, even the smallest one.
+
+Above all, this full structure was passed along even when the handler did not need it:
+
+```dart [bin/main.dart]
+client.events.guild.messageCreate((GuildMessage message) async {
+  await message.reply(MessageBuilder.text('Hello World'));
+});
+```
+
+Here, only the message is useful. Yet in the original model, the channel and the server were still serialized and provided.
+
+### Depending on the cache
+
+Our philosophy is to impose nothing on developers. One of our promises is not to impose a caching solution, so the framework stays a stable and viable option for any project.
+
+Let's use Discord.js as a point of comparison again. That library relies on an in-memory cache, which lets it offer complex structures like the ones described above and access almost every property and action of a server.
+
+This choice hides a deeper problem: excessive memory usage. Conversely, without an in-memory cache, these complex structures cannot be provided.
+
+You can imagine a notion of data lifetime, but then it is up to the developer to manage it.
+
+## The solution we chose
+
+To remove these problems, we sharply reduced the size of the data structures, making them as small and atomic as possible.
+
+This choice let us:
+
+- reduce how much each structure depends on the others;
+- reduce the size of structures and the serialization time;
+- make each resource simpler to use;
+- remove errors caused by a missing property when serializing a full structure;
+- make the cache optional.
+
+A message now carries the ID of its channel (`channelId`), not the channel itself.
+
+### The impact on the developer experience
+
+This change alters how you write a bot. Since each structure you receive is smaller, you explicitly ask for the resources your code needs.
+
+To do so, models expose `resolve…` methods. For example, `resolveServer()` fetches the server of a channel or a message.
+
+We chose the term `resolve` for a specific case: the model holds all the information needed to build the request, with no extra parameter. Some of these methods accept only `force`, which skips the cache and queries the Discord API directly (see [Cache and `force`](/en/discord#cache-and-force)).
+
+Here is how you access data today:
+
+```dart [bin/main.dart]
+client.events.guild.messageCreate((GuildMessage message) async {
+  if (message.authorIsBot) {
+    return;
+  }
+
+  final (channel, member) = await (
+    message.resolveChannel<GuildChannel>(),
+    message.resolveMember(),
+  ).wait;
+
+  final text = 'Hello from ${member.username} in ${channel.name}';
+  await message.reply(MessageBuilder.text(text));
+});
+```
+
+### The cache
+
+The cache is optional, but it remains very useful. It cuts your code's execution time and the number of requests sent to the Discord API, and with it the risk of hitting a rate limit.
+
+Some features actually need it: voice events, for example, compare a member's old and new state. See the [Cache](/en/tooling/cache) page of the documentation.
+
+When your code asks for a resource, Mineral's `DataStore` follows this path:
+
+```mermaid
+sequenceDiagram
+    participant C as Your code
+    participant DS as DataStore
+    participant CP as Cache (memory, Redis…)
+    participant API as Discord API
+
+    C->>DS: Asks for a channel
+    alt With a cache
+        DS->>CP: Looks up the channel
+        alt The cache has the data
+            CP-->>DS: Channel
+        else The cache does not have the data
+            DS->>API: HTTP request
+            API-->>DS: Channel
+            DS->>CP: Caches the channel
+        end
+    else Without a cache
+        DS->>API: HTTP request
+        API-->>DS: Channel
+    end
+    DS-->>C: Serialized channel
+```
+
+#### Without a cache
+
+The `DataStore` sends an HTTP request straight to the Discord API, serializes the result and returns it to your code.
+
+#### With a cache
+
+Two cases are possible:
+
+1. **The cache has the data**: the `DataStore` reads it from the cache, serializes it and returns it.
+2. **The cache does not have the data**: the `DataStore` sends an HTTP request to the Discord API, caches the result, serializes it and returns it.
+
+With `force: true`, the `DataStore` skips the cache and queries the Discord API every time.
+
+## Thanks
+
+Thanks to [Lexedia](https://github.com/Lexedia) and [Abitofevrything](https://github.com/abitofevrything), from the [Nyxx](https://github.com/nyxx-discord/nyxx) team, for the discussions and advice that led to this result.
+
+:::callout{variant="note"}
+This article was first published on [Dev.to](https://dev.to/mineral-foundation/data-structure-in-mineral-3gfn).
+:::

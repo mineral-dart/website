@@ -1,0 +1,119 @@
+---
+title: Improve your productivity with hot reload
+description: How Mineral reloads a Discord bot's code on every save, without dropping the connection to Discord.
+short_description: Reload a bot's code on every save, without dropping the connection to Discord.
+date: 2025-10-07
+tags: [hmr, tooling]
+status: published
+author: leadcode_dev
+---
+
+{/* source: core packages/core/CHANGELOG.md (5.0.0, Highlights, Breaking changes, Migration), packages/core/pubspec.yaml (hmr key), packages/core/lib/src/infrastructure/internals/packets/listeners/ready_packet.dart (registerGlobal), docs outillage/default/fr/hmr.mdx, hmr package 2.1.0 (README), https://discord.com/developers/docs/events/gateway#identifying; verified code: tools/snippets/lib/blog_en/hmr_main.dart; hmr 2.1.0 vm_service_process_strategy.dart (changed entry point = full restart) */}
+
+HMR (Hot Module Replacement) reloads only the code that changed, without restarting the whole application. The feature comes from the web, where it saves you from refreshing the page after every change.
+
+During development, it shortens each iteration: you save, and the change is already live.
+
+:::callout{variant="info"}
+This article explains how hot reload works in Mineral. To install and run it, see the [Hot reload](/en/tooling/hot-reload) page of the documentation.
+:::
+
+## What the web does
+
+[Vite](https://vite.dev), created by [Evan You](https://github.com/yyx990803), has largely replaced Webpack in web applications. It reloads the page almost instantly on every save.
+
+Vite relies on a dialogue between a development server and the browser:
+
+1. **Startup**: at launch, the server watches the project files. It also injects a small script into the page, which opens a WebSocket connection to the server.
+2. **Detection**: when you save a file, the server sees it right away.
+3. **Analysis**: the server walks the dependency graph to find the affected modules. Since Vite builds on the browser's native ES modules, this analysis is very fast, and only the changed part is rebuilt.
+4. **Notification**: the server sends an update message over the WebSocket, with the path of the changed modules.
+5. **Replacement**: the script re-imports these modules over HTTP and swaps the old code for the new one, without reloading the page. With React or Vue, only the affected component is updated, and its state is kept (for example the text typed into a form).
+
+Feedback is almost immediate, and the development loop gets much shorter.
+
+## The case of a Discord bot
+
+This model does not carry over to Mineral as is. A bot's "interface" is the Discord app itself, and there is nothing to reload on that side. Everything happens on the bot's side: its process is what must pick up the new code.
+
+Let's start from an example. Your bot listens to messages in a separate file, and you add a `print` to it:
+
+```dart [lib/greeting.dart]
+void registerGreeting(Client client) {
+  client.events.guild.messageCreate((message) async {
+    if (message.authorIsBot) {
+      return;
+    }
+
+    print('Message received: ${message.content}'); // [!code ++]
+  });
+}
+```
+
+On save, you want the next message received to show up in the console, without restarting the bot by hand.
+
+Dart cannot import code on the fly the way JavaScript does. However, the Dart virtual machine can replace the code of a running program: that is the hot reload Flutter uses. It exposes it through its VM service.
+
+## How it works since Mineral 5
+
+Mineral does not reload the code itself. It relies on [`hmr`](https://pub.dev/packages/hmr), a Dart package for command-line applications. `hmr` starts your bot attached to the VM service, watches the project files and, on every save, replaces the code in the running process.
+
+The bot therefore runs in a single process, and that process is not restarted. The connection to the Discord gateway and the in-memory state survive from one reload to the next.
+
+Your `main` stays a standard Dart `main`. All you need is to add `hmr` to your dev dependencies:
+
+```yaml [pubspec.yaml]
+dev_dependencies:
+  hmr: ^2.0.0
+```
+
+Then start the bot with:
+
+```sh
+dart run hmr
+```
+
+By default, `hmr` runs `bin/<package name>.dart`. If your entry point lives elsewhere, set it under the `hmr` key of `pubspec.yaml`:
+
+```yaml [pubspec.yaml]
+hmr:
+  entrypoint: bin/main.dart
+```
+
+Some changes cannot be applied hot. In that case, `hmr` performs a full restart (hot restart): it stops the bot's process and starts it again. This happens when you edit the entry point, because `main` does not run again after a hot reload, and when you change the shape of a class, for example by adding a field to it. You can also ask for a restart with the `R` key.
+
+:::callout{variant="note" title="Before Mineral 5"}
+Earlier versions of Mineral shipped their own system. The bot ran in two isolates, a main isolate and a development isolate, which talked through a `SendPort`: the bot's `main` received it and passed it to `ClientBuilder.setHmrDevPort`. This two-isolate model was removed in version 5.0.0.
+:::
+
+## Discord's constraints
+
+In its [official documentation](https://discord.com/developers/docs/events/gateway#identifying), Discord limits the number of connections to its gateway: 1000 identifications per 24-hour period.
+
+A bot that reconnects on every save would hit that limit quickly. That is why hot reload must not drop the connection.
+
+With `hmr`, a hot reload leaves the WebSocket alone: the session stays open and no new identification is sent. Only a full restart opens a new connection. To keep full restarts rare, keep the entry point short and put your code in other files.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant U as Developer
+    participant H as hmr
+    participant B as Bot process
+    participant D as Discord (gateway)
+
+    H->>B: Starts the bot, attached to the VM service
+    B->>D: Opens the connection (one identification)
+
+    U->>H: Saves a file
+    H->>B: Reloads the code through the VM service
+    Note over B,D: The connection and in-memory state are kept
+
+    U->>H: Edits the entry point, changes a class or presses R
+    H->>B: Stops and restarts the process
+    B->>D: Opens a new connection
+```
+
+:::callout{variant="warning"}
+Global [slash commands](/en/guides/commands/slash-commands) are sent to Discord when the `READY` event arrives, that is when the bot starts. A hot reload does not send them again: after adding or changing a command, do a full restart with `R`.
+:::
