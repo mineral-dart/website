@@ -85,3 +85,7 @@ The docs use Explainer projects as horizontal tabs (like ferriskey.rs): one proj
 | `deploiement` | Déploiement / rocket | Production |
 
 Paths become `apps/docs/src/content/docs/<tab>/default/fr/…`. The tab bar must show each project's `_meta.json` `title` and `icon` (today it shows the folder name). Tab order follows an `order` field in each project's `_meta.json`.
+
+## Target version (user decision, 2026-12-15)
+
+The docs describe the **next Mineral release** (`main` of `mineral-dart/mineral`), not the published 5.1.0. Snippets are analysed against `../core` at its current `main` commit. Warnings say "Dans la version actuelle de Mineral" instead of naming 5.1.0; the final report records the core commit the docs were verified against.
