@@ -5,10 +5,26 @@ import satori from 'satori'
 import { resolveColor } from './colors'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
+const asset = (name: string) => readFileSync(resolve(__dirname, 'assets', name))
 
-const interRegular = readFileSync(resolve(__dirname, 'assets/Inter-Regular.woff'))
-const interSemiBold = readFileSync(resolve(__dirname, 'assets/Inter-SemiBold.woff'))
-const interBold = readFileSync(resolve(__dirname, 'assets/Inter-Bold.woff'))
+const groteskRegular = asset('space-grotesk-latin-400-normal.woff')
+const groteskMedium = asset('space-grotesk-latin-500-normal.woff')
+const monoMedium = asset('jetbrains-mono-latin-500-normal.woff')
+const logo = `data:image/svg+xml;base64,${asset('logo.svg').toString('base64')}`
+
+// Dark theme tokens of packages/ui/src/styles/globals.css.
+const color = {
+  background: '#0c0f11',
+  foreground: '#ecf0f2',
+  muted: '#8b979e',
+  border: '#232a2e',
+}
+
+const WIDTH = 960
+const HEIGHT = 540
+// Same framed column as the site: vertical rules and two horizontal bands.
+const GUTTER = 56
+const BAND = 64
 
 export interface ThumbnailOptions {
   headline?: string
@@ -19,94 +35,110 @@ export interface ThumbnailOptions {
 
 export async function generateThumbnail(options: ThumbnailOptions): Promise<string> {
   const { headline, title, description } = options
-  const primaryColor = resolveColor(options.primaryColor)
+  const accent = resolveColor(options.primaryColor)
+  const mono = { fontFamily: 'JetBrains Mono', fontWeight: 500, letterSpacing: '0.14em', textTransform: 'uppercase' as const }
 
   return satori(
-    <div tw="w-full h-full flex flex-col justify-center bg-[#020420]">
-      <svg
-        tw="absolute right-0 top-0"
-        width="629"
-        height="593"
-        viewBox="0 0 629 593"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <g filter="url(#filter0_f_199_94966)">
-          <path
-            d="M628.5 -578L639.334 -94.4223L806.598 -548.281L659.827 -87.387L965.396 -462.344L676.925 -74.0787L1087.69 -329.501L688.776 -55.9396L1160.22 -164.149L694.095 -34.9354L1175.13 15.7948L692.306 -13.3422L1130.8 190.83L683.602 6.50012L1032.04 341.989L668.927 22.4412L889.557 452.891L649.872 32.7537L718.78 511.519L628.5 36.32L538.22 511.519L607.128 32.7537L367.443 452.891L588.073 22.4412L224.955 341.989L573.398 6.50012L126.198 190.83L564.694 -13.3422L81.8734 15.7948L562.905 -34.9354L96.7839 -164.149L568.224 -55.9396L169.314 -329.501L580.075 -74.0787L291.604 -462.344L597.173 -87.387L450.402 -548.281L617.666 -94.4223L628.5 -578Z"
-            fill={primaryColor}
-          />
-        </g>
-        <defs>
-          <filter
-            id="filter0_f_199_94966"
-            x="0.873535"
-            y="-659"
-            width="1255.25"
-            height="1251.52"
-            filterUnits="userSpaceOnUse"
-            color-interpolation-filters="sRGB"
-          >
-            <feFlood flood-opacity="0" result="BackgroundImageFix" />
-            <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape" />
-            <feGaussianBlur stdDeviation="80" result="effect1_foregroundBlur_199_94966" />
-          </filter>
-        </defs>
-      </svg>
+    <div
+      style={{
+        width: WIDTH,
+        height: HEIGHT,
+        display: 'flex',
+        flexDirection: 'column',
+        backgroundColor: color.background,
+        fontFamily: 'Space Grotesk',
+        color: color.foreground,
+        position: 'relative',
+      }}
+    >
+      {/* Frame rules */}
+      <div style={{ position: 'absolute', left: GUTTER, top: 0, width: 1, height: HEIGHT, backgroundColor: color.border }} />
+      <div style={{ position: 'absolute', right: GUTTER, top: 0, width: 1, height: HEIGHT, backgroundColor: color.border }} />
+      <div style={{ position: 'absolute', left: 0, top: BAND, width: WIDTH, height: 1, backgroundColor: color.border }} />
+      <div style={{ position: 'absolute', left: 0, bottom: BAND, width: WIDTH, height: 1, backgroundColor: color.border }} />
 
-      <div tw="flex flex-col w-[800px] pl-[100px]">
-        {headline && (
-          <p tw="uppercase text-[24px] mb-4" style={{ color: primaryColor, fontWeight: 600 }}>
-            {headline}
-          </p>
-        )}
-        <h1
-          tw="w-[800px] m-0 text-[75px] font-bold mb-4"
+      {/* Top band: brand and section */}
+      <div
+        style={{
+          height: BAND,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          padding: `0 ${GUTTER + 28}px`,
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <img src={logo} width={26} height={28} />
+          <span style={{ fontSize: 24, fontWeight: 500, letterSpacing: '-0.02em' }}>Mineral</span>
+        </div>
+        {headline && <span style={{ ...mono, fontSize: 15, color: accent }}>{headline}</span>}
+      </div>
+
+      {/* Body */}
+      <div
+        style={{
+          flex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
+          padding: `0 ${GUTTER + 28}px`,
+        }}
+      >
+        <div
           style={{
             display: 'block',
-            WebkitLineClamp: 2,
-            WebkitBoxOrient: 'vertical',
+            fontSize: 58,
+            fontWeight: 500,
+            lineHeight: 1.05,
+            letterSpacing: '-0.035em',
+            lineClamp: 3,
             overflow: 'hidden',
-            color: 'white',
-            fontWeight: 700,
           }}
         >
           {title}
-        </h1>
+        </div>
         {description && (
-          <p
-            tw="text-[32px] text-[#E4E4E7] leading-tight"
+          <div
             style={{
               display: 'block',
-              WebkitLineClamp: 3,
-              textOverflow: 'ellipsis',
-              opacity: 0.5,
+              marginTop: 24,
+              fontSize: 24,
+              lineHeight: 1.45,
+              color: color.muted,
+              lineClamp: 2,
+              overflow: 'hidden',
             }}
           >
             {description}
-          </p>
+          </div>
         )}
+      </div>
+
+      {/* Bottom band */}
+      <div
+        style={{
+          height: BAND,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          padding: `0 ${GUTTER + 28}px`,
+        }}
+      >
+        <span style={{ ...mono, fontSize: 14, color: color.muted }}>Taillé en Dart</span>
+        <div style={{ display: 'flex', gap: 6 }}>
+          <div style={{ width: 10, height: 10, backgroundColor: accent }} />
+          <div style={{ width: 10, height: 10, backgroundColor: accent, opacity: 0.55 }} />
+          <div style={{ width: 10, height: 10, backgroundColor: accent, opacity: 0.25 }} />
+        </div>
       </div>
     </div>,
     {
-      width: 960,
-      height: 540,
+      width: WIDTH,
+      height: HEIGHT,
       fonts: [
-        {
-          name: 'Inter',
-          data: interRegular,
-          weight: 400,
-        },
-        {
-          name: 'Inter',
-          data: interSemiBold,
-          weight: 600,
-        },
-        {
-          name: 'Inter',
-          data: interBold,
-          weight: 700,
-        },
+        { name: 'Space Grotesk', data: groteskRegular, weight: 400 },
+        { name: 'Space Grotesk', data: groteskMedium, weight: 500 },
+        { name: 'JetBrains Mono', data: monoMedium, weight: 500 },
       ],
     },
   )

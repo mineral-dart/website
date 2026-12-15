@@ -77,8 +77,8 @@ export function thumbnailIntegration(config: ThumbnailConfig): AstroIntegration 
   // Lazily built content index, shared between dev and build
   let contentIndex: Map<string, ContentEntry> | null = null
 
-  async function getContentIndex(): Promise<Map<string, ContentEntry>> {
-    if (!contentIndex && config.content.type === 'collection') {
+  async function getContentIndex(refresh = false): Promise<Map<string, ContentEntry>> {
+    if ((refresh || !contentIndex) && config.content.type === 'collection') {
       const contentDir = join(process.cwd(), config.content.dir)
       contentIndex = await buildContentIndex(contentDir)
     }
@@ -111,11 +111,11 @@ export function thumbnailIntegration(config: ThumbnailConfig): AstroIntegration 
                     }
 
                     try {
-                      const { headline, title, description } = resolvePageMeta(
-                        config,
-                        req.url,
-                        await getContentIndex(),
-                      )
+                      // Posts added while the dev server runs are not in the
+                      // index yet: rebuild it once before falling back to the slug.
+                      let meta = resolvePageMeta(config, req.url, await getContentIndex())
+                      if (meta.unresolved) meta = resolvePageMeta(config, req.url, await getContentIndex(true))
+                      const { headline, title, description } = meta
 
                       const svg = await generateThumbnail({
                         headline,
@@ -204,6 +204,8 @@ interface PageMeta {
   headline?: string
   title: string
   description?: string
+  /** No content entry matched; the title is the URL's last segment. */
+  unresolved?: boolean
 }
 
 function resolvePageMeta(
@@ -284,5 +286,6 @@ function resolveFromIndex(
   return {
     headline: appName,
     title: pathname.split('/').pop() ?? appName,
+    unresolved: true,
   }
 }

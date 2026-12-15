@@ -1,6 +1,7 @@
 import * as culori from 'culori'
 
-const DEFAULT_PRIMARY_COLOR = 'oklch(0.707 0.217 293)'
+// --color-accent-text of the dark theme (packages/ui/src/styles/globals.css).
+const DEFAULT_PRIMARY_COLOR = '#5ed8f0'
 
 export function resolveTailwindColor(value: string): string {
   if (/^\d+\s+\d+\s+\d+$/.test(value)) {
