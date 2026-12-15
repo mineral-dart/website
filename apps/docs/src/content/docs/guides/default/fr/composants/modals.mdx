@@ -17,7 +17,7 @@ Une modale est un formulaire qui s'ouvre par-dessus Discord. Le bot l'ouvre en r
 
 `ModalBuilder` prend le `customId` de la modale. `setTitle` fixe le titre, `addText` ajoute un texte non modifiable et `addTextInput` un champ de saisie. `ctx.interaction.modal` ouvre la modale :
 
-<Snippet file="lib/docs/composants/modals.dart" region="open" label="lib/components/report_button.dart" />
+<Snippet file="lib/docs/mon_bot/lib/reports/report_button.dart" label="lib/reports/report_button.dart" />
 
 `addTextInput` prend un `customId` et un `label`. Les autres paramètres sont facultatifs :
 
@@ -38,7 +38,7 @@ Une modale répond à une interaction : ouvrez-la à la place de `reply`, pas ap
 
 En classe, étendez `GuildModalSubmitEvent<Map<String, dynamic>>` et redéfinissez `customId` :
 
-<Snippet file="lib/docs/composants/modals.dart" region="submit_class" label="lib/components/report_modal.dart" />
+<Snippet file="lib/docs/mon_bot/lib/reports/report_modal.dart" label="lib/reports/report_modal.dart" />
 
 En fonction, utilisez `client.events.guild.modalSubmit` :
 

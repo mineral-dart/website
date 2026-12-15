@@ -6,7 +6,6 @@ import 'package:mineral_cache/providers/redis.dart';
 Future<void> memory() async {
   // #region memory
   final client = ClientBuilder().setCache(MemoryProvider.new).build();
-
   await client.init();
   // #endregion
 }
@@ -16,7 +15,6 @@ Future<void> redisFromEnv() async {
   final client = ClientBuilder()
       .setCache(RedisProvider.fromEnvironment)
       .build();
-
   await client.init();
   // #endregion
 }
@@ -33,7 +31,6 @@ Future<void> redisManual() async {
         ),
       )
       .build();
-
   await client.init();
   // #endregion
 }
@@ -51,7 +48,6 @@ Future<void> ttl() async {
         ),
       )
       .build();
-
   await client.init();
   // #endregion
 }
@@ -61,7 +57,6 @@ Future<void> legacy() async {
   final client = ClientBuilder()
       .setCache(MemoryProvider.new, config: CacheConfig.legacy())
       .build();
-
   await client.init();
   // #endregion
 }

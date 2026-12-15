@@ -17,7 +17,7 @@ Le client est l'objet central de votre bot. Vous le construisez avec `ClientBuil
 
 ## La configuration vient du fichier .env
 
-`build()` lit et valide l'environnement. Mineral cherche, dans le dossier courant, le fichier `.env.<DART_ENV>` (par exemple `.env.production`), et à défaut le fichier `.env`. Les variables d'environnement du processus sont lues en plus du fichier et l'emportent sur lui ; sans fichier, elles doivent tout fournir. Voir [Variables du processus](/fr/outillage/environnement#variables-du-processus). Ces clés sont obligatoires : `TOKEN`, `LOG_LEVEL`, `INTENT`, `DISCORD_REST_API_VERSION` et `DISCORD_WS_VERSION`. Si l'une manque, `build()` lève une erreur qui nomme la clé. `DISCORD_WS_ENCODING` est facultative, et `DART_ENV` vaut `development` par défaut.
+`build()` lit et valide l'environnement. Mineral cherche, dans le dossier courant, le fichier `.env.<DART_ENV>` (par exemple `.env.production`), et à défaut le fichier `.env`. Les variables d'environnement du processus sont lues en plus du fichier et l'emportent sur lui ; sans fichier, elles doivent tout fournir. Ce comportement dépend de la version d'`env_guard` (voir [#549](https://github.com/mineral-dart/mineral/issues/549)). Voir [Variables du processus](/fr/outillage/environnement#variables-du-processus). Ces clés sont obligatoires : `TOKEN`, `LOG_LEVEL`, `INTENT`, `DISCORD_REST_API_VERSION` et `DISCORD_WS_VERSION`. Si l'une manque, `build()` lève une erreur qui nomme la clé. `DISCORD_WS_ENCODING` est facultative, et `DART_ENV` vaut `development` par défaut.
 
 Le [Démarrage rapide](/fr/decouvrir/demarrage-rapide) donne un fichier `.env` complet. La page [Environnement](/fr/outillage/environnement) détaille chaque variable.
 
@@ -49,7 +49,7 @@ Les fonctions passées à `setLogger` et `setCache` reçoivent l'`Env`, mais ell
 
 Un logger implémente les cinq méthodes de `LoggerContract` :
 
-<Snippet file="lib/docs/concepts/client.dart" region="custom_logger" label="lib/console_logger.dart" />
+<Snippet file="lib/docs/mon_bot/lib/console_logger.dart" label="lib/console_logger.dart" />
 
 :::callout{variant="warning"}
 `validateEnvironment` existe sur `ClientBuilder`, mais dans la version actuelle de Mineral il n'a aucun effet : les schémas passés sont stockés et jamais validés (voir [#519](https://github.com/mineral-dart/mineral/issues/519)). Pour valider vos propres variables, utilisez `env.defineOf`, décrit dans [Environnement](/fr/outillage/environnement).

@@ -14,12 +14,12 @@ import Snippet from '@/components/snippet.astro'
 `mineral_test` démarre un bot en mémoire, sans WebSocket ni HTTP. Vous simulez une interaction, puis vous vérifiez ce que le bot a envoyé.
 
 :::callout{variant="warning"}
-`mineral_test` est en préversion (`0.1.0-dev.1`) et n'est pas publié sur pub.dev. Son API peut changer.
+`mineral_test` est en préversion (`0.1.0-dev.1`) et n'est pas publié sur pub.dev (voir [#553](https://github.com/mineral-dart/mineral/issues/553)). Son API peut changer.
 :::
 
 ## Ce que le paquet teste
 
-`mineral_test` n'exécute pas vos commandes Mineral. Il appelle des **listeners de test**, des classes légères écrites pour lui :
+`mineral_test` n'exécute pas vos commandes Mineral (voir [#554](https://github.com/mineral-dart/mineral/issues/554)). Il appelle des **listeners de test**, des classes légères écrites pour lui :
 
 - `OnCommandListener` pour une commande, identifiée par `command` ;
 - `OnButtonListener` pour un bouton, identifié par `customId` ;
@@ -38,13 +38,13 @@ Ajoutez le paquet depuis le dépôt GitHub, à côté de `test`. `ref` fixe le c
 
 Un listener de commande répond avec `TestInteractionResponder.reply`, qui passe par le client HTTP enregistreur du bot de test :
 
-<Snippet file="lib/docs/outillage/tests.dart" region="listener" label="test/ping_test.dart" />
+<Snippet file="lib/docs/mon_bot/test/ping_listener.dart" label="test/ping_listener.dart" />
 
 ## Écrire le test
 
 `TestBot.create()` démarre le bot de test. `dispose()` le libère : appelez-le dans `tearDown`. Enregistrez le listener avec `bot.events.register`, simulez la commande, puis vérifiez `bot.actions` :
 
-<Snippet file="lib/docs/outillage/tests.dart" region="test" label="test/ping_test.dart" />
+<Snippet file="lib/docs/mon_bot/test/ping_test.dart" label="test/ping_test.dart" />
 
 Lancez les tests avec la commande habituelle :
 

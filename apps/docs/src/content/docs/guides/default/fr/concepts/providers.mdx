@@ -17,7 +17,7 @@ Un provider regroupe tout ce qui forme une fonctionnalité de votre bot : ses co
 
 Un provider étend `Provider` et reçoit le `Client` dans son constructeur. Il y enregistre ses handlers avec `client.register` :
 
-<Snippet file="lib/docs/concepts/providers.dart" region="poll_provider" label="lib/providers/poll_provider.dart" />
+<Snippet file="lib/docs/mon_bot/lib/poll/poll_provider.dart" label="lib/poll/poll_provider.dart" />
 
 Le sondage tient dans une classe : la commande `/poll` et ses deux boutons de vote. L'exemple [poll](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/poll) du dépôt suit cette structure.
 
@@ -33,7 +33,7 @@ Passez le constructeur de chaque provider à `registerProvider` :
 
 `Provider` déclare deux méthodes, vides par défaut. Redéfinissez-les pour préparer ou libérer une ressource : une connexion à une base de données, un timer, un fichier.
 
-<Snippet file="lib/docs/concepts/providers.dart" region="lifecycle" label="lib/providers/welcome_provider.dart" />
+<Snippet file="lib/docs/mon_bot/lib/welcome/welcome_provider.dart" label="lib/welcome/welcome_provider.dart" />
 
 - **`ready()`** est appelée par `client.init()`, provider par provider, dans l'ordre d'enregistrement, avant la connexion à la gateway. Le bot n'est donc pas encore connecté : n'y lisez pas `Bot`. Si un `ready()` lève une exception, `client.init()` s'arrête et la relance.
 - **`dispose()`** est appelée dans l'ordre inverse d'enregistrement, après la fermeture des connexions à la gateway. Une `Exception` levée dans un `dispose()` est journalisée, et les providers suivants sont quand même libérés.

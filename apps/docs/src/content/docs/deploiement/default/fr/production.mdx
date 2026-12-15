@@ -39,7 +39,7 @@ Vous pouvez aussi compiler le bot en exécutable natif. La machine de production
 <Snippet file="docs/deploiement/run_exe.sh" lang="sh" />
 
 :::callout{variant="warning"}
-Avec un exécutable compilé, passez `DART_ENV` par une variable du processus. Une valeur passée à la compilation avec `--define=DART_ENV=production` n'est pas prise en compte : le bot démarre en `development`.
+Avec un exécutable compilé, passez `DART_ENV` par une variable du processus. Une valeur passée à la compilation avec `--define=DART_ENV=production` n'est pas prise en compte : le bot démarre en `development` (voir [#550](https://github.com/mineral-dart/mineral/issues/550)).
 :::
 
 Lancez le bot depuis le dossier qui contient `.env.production`. Mineral cherche les fichiers `.env` dans le dossier courant, pas à côté de l'exécutable. Il en va de même pour les [fichiers de commandes](/fr/guides/commandes/definitions-fichier) : les chemins passés à `File` sont relatifs au dossier courant. Copiez-les avec le bot.

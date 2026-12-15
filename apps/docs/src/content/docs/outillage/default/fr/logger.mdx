@@ -34,7 +34,7 @@ Avec `DART_ENV=production`, les lignes sont écrites sans couleurs. Sinon, les c
 
 Le mixin `Logger`, exporté par `package:mineral/container.dart`, ajoute un getter `logger` à votre classe. Il fonctionne dans les events, les commandes, les composants et les providers :
 
-<Snippet file="lib/docs/outillage/logger.dart" region="mixin" label="lib/events/ready.dart" />
+<Snippet file="lib/docs/mon_bot/lib/welcome/ready.dart" label="lib/welcome/ready.dart" />
 
 Hors d'une classe, le client expose le même logger avec `client.logger` :
 
@@ -50,7 +50,7 @@ Le logger a cinq méthodes : `trace`, `info`, `warn` et `error` prennent un mess
 
 Pour envoyer les logs ailleurs, implémentez `LoggerContract`, exporté par `package:mineral/contracts.dart` :
 
-<Snippet file="lib/docs/concepts/client.dart" region="custom_logger" label="lib/console_logger.dart" />
+<Snippet file="lib/docs/mon_bot/lib/console_logger.dart" label="lib/console_logger.dart" />
 
 Passez-le à `setLogger`. La fonction reçoit l'`Env` et renvoie le logger :
 

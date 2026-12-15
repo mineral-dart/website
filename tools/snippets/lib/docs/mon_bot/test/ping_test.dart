@@ -1,23 +1,8 @@
-// #region listener
 import 'package:mineral_test/mineral_test.dart';
 import 'package:test/test.dart';
 
-final class PingListener extends OnCommandListener {
-  @override
-  String get command => 'ping';
+import 'ping_listener.dart';
 
-  @override
-  Future<void> handle(CommandInvocation invocation) async {
-    await TestInteractionResponder.reply(
-      interactionId: invocation.interactionId,
-      token: invocation.token,
-      content: 'pong',
-    );
-  }
-}
-// #endregion
-
-// #region test
 void main() {
   late TestBot bot;
 
@@ -42,4 +27,3 @@ void main() {
     await bot.whenCommand('ping').expectReply(content: 'pong');
   });
 }
-// #endregion

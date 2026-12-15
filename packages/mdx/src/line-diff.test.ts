@@ -44,6 +44,25 @@ describe('diffLines', () => {
   it('handles an empty before side', () => {
     expect(diffLines('', 'a')).toEqual([{ kind: 'add', text: 'a' }])
   })
+
+  it('handles an empty after side', () => {
+    expect(diffLines('a\nb', '')).toEqual([
+      { kind: 'remove', text: 'a' },
+      { kind: 'remove', text: 'b' },
+    ])
+  })
+
+  it('returns nothing when both sides are empty', () => {
+    expect(diffLines('', '')).toEqual([])
+  })
+
+  it('matches repeated lines once each', () => {
+    expect(diffLines('a\nb\na', 'a')).toEqual([
+      { kind: 'same', text: 'a' },
+      { kind: 'remove', text: 'b' },
+      { kind: 'remove', text: 'a' },
+    ])
+  })
 })
 
 describe('mergeDiff', () => {
@@ -51,6 +70,12 @@ describe('mergeDiff', () => {
     const result = mergeDiff('a\nold\nz', 'a\nnew\nz')
     expect(result.code).toBe('a\nold\nnew\nz')
     expect(result.marks).toEqual(new Map([[2, 'remove'], [3, 'add']]))
+  })
+
+  it('marks only the new lines of a pure addition', () => {
+    const result = mergeDiff('final client = build();\nawait client.init();', 'final client = build();\n\nclient.register(Ping.new);\nawait client.init();')
+    expect(result.code).toBe('final client = build();\n\nclient.register(Ping.new);\nawait client.init();')
+    expect(result.marks).toEqual(new Map([[2, 'add'], [3, 'add']]))
   })
 
   it('has no marks when nothing changed', () => {

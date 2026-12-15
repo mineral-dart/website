@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:mineral/api.dart';
 import 'package:mineral/services.dart' hide Logger;
 
+
 void functional(Client client) {
   // #region functional
   client.commands.define((command) {
@@ -20,26 +21,6 @@ void functional(Client client) {
   // #endregion
 }
 
-// #region class
-final class GreetCommand implements CommandDefinition {
-  Future<void> handle(GuildCommandContext ctx, CommandOptions options) async {
-    final member = options.require<Member>('member');
-    final tone = options.require<String>('tone');
-
-    await ctx.interaction.reply(
-      builder: MessageBuilder.text('$tone, ${member.username}!'),
-    );
-  }
-
-  @override
-  CommandDefinitionBuilder build() {
-    return CommandDefinitionBuilder()
-      ..using(File('commands/greet.json'))
-      ..setHandler('greet', handle);
-  }
-}
-// #endregion
-
 void configure(Client client) {
   // #region configure
   client.commands.define((command) {
@@ -49,12 +30,7 @@ void configure(Client client) {
         builder.setContext(CommandContextType.global);
       })
       ..setHandler('greet', (CommandContext ctx, CommandOptions options) async {
-        final member = options.require<Member>('member');
-        final tone = options.require<String>('tone');
-
-        await ctx.interaction.reply(
-          builder: MessageBuilder.text('$tone, ${member.username}!'),
-        );
+        await ctx.interaction.reply(builder: MessageBuilder.text('Hello!'));
       });
   });
   // #endregion

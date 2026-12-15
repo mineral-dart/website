@@ -17,7 +17,7 @@ Une commande slash est une commande que les membres tapent avec `/` dans Discord
 
 La classe implémente `CommandDeclaration`. Sa méthode `build()` renvoie un `CommandDeclarationBuilder` qui décrit la commande :
 
-<Snippet file="lib/docs/commandes/slash_commands.dart" region="class" label="lib/commands/ping_command.dart" />
+<Snippet file="lib/docs/mon_bot/lib/ping/ping_command.dart" label="lib/ping/ping_command.dart" />
 
 - **`setName`** fixe le nom tapé après `/`. Mineral le met en minuscules et vérifie qu'il respecte les règles de Discord : 1 à 32 caractères, lettres minuscules, chiffres, `-`, `_` et `'`, ainsi que les caractères devanagari et thaïs. Un nom invalide lève une `CommandNameException`.
 - **`setDescription`** est obligatoire. Sans description, l'envoi de la commande à Discord échoue avec une `MissingPropertyException`.

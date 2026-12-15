@@ -1,21 +1,7 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/events.dart';
 
-// #region class
-final class MemberJoin extends GuildMemberAddEvent {
-  @override
-  Future<void> handle(Member member, Guild guild) async {
-    final channel = await guild.channels.resolveSystemChannel();
-    if (channel == null) {
-      return;
-    }
-
-    await channel.send(
-      MessageBuilder.text('Bienvenue sur ${guild.name}, ${member.username} !'),
-    );
-  }
-}
-// #endregion
+import 'package:mineral_landing_snippets/docs/mon_bot/lib/welcome/member_join.dart';
 
 Future<void> registerClass() async {
   // #region register
@@ -48,21 +34,6 @@ void registerReady(Client client) {
   });
   // #endregion
 }
-
-// #region custom_id_class
-final class OpenTicketButton extends GuildButtonClickEvent {
-  @override
-  String? get customId => 'open_ticket';
-
-  @override
-  Future<void> handle(GuildButtonContext ctx) async {
-    await ctx.interaction.reply(
-      builder: MessageBuilder.text('Ticket ouvert.'),
-      ephemeral: true,
-    );
-  }
-}
-// #endregion
 
 void registerCustomId(Client client) {
   // #region custom_id_functional

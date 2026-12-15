@@ -1,5 +1,6 @@
 import 'package:mineral/api.dart';
-import 'package:mineral/events.dart';
+
+import 'package:mineral_landing_snippets/docs/mon_bot/lib/requests/accept_request_button.dart';
 
 Future<void> sendButtons(GuildCommandContext ctx) async {
   // #region send
@@ -37,21 +38,6 @@ MessageBuilder buttonStyles() {
   return message;
 }
 
-// #region class
-final class AcceptRequestButton extends GuildButtonClickEvent {
-  @override
-  String? get customId => 'request_accept';
-
-  @override
-  Future<void> handle(GuildButtonContext ctx) async {
-    await ctx.interaction.reply(
-      builder: MessageBuilder.text('Demande acceptée.'),
-      ephemeral: true,
-    );
-  }
-}
-// #endregion
-
 Future<void> registerClass() async {
   // #region register
   final client = ClientBuilder().build();
@@ -72,22 +58,3 @@ void registerFunctional(Client client) {
   // #endregion
 }
 
-// #region message
-final class QuoteButton extends GuildButtonClickEvent {
-  @override
-  String? get customId => 'quote';
-
-  @override
-  Future<void> handle(GuildButtonContext ctx) async {
-    final message = await ctx.resolveMessage();
-    final channel = await ctx.resolveChannel();
-
-    await ctx.interaction.reply(
-      builder: MessageBuilder.text(
-        'Message ${message.id} du salon ${channel.name} : ${message.content}',
-      ),
-      ephemeral: true,
-    );
-  }
-}
-// #endregion

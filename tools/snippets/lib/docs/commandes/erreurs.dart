@@ -11,7 +11,6 @@ Future<void> main() async {
       'Command "${failure.commandName}" failed: ${failure.error}',
     );
   };
-
   await client.init();
   // #endregion
 }

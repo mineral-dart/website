@@ -1,17 +1,6 @@
 import 'package:mineral/api.dart';
 
-// #region schema
-final class BotEnv implements DefineEnvironment {
-  static final String guildId = 'GUILD_ID';
-  static final String welcomeEnabled = 'WELCOME_ENABLED';
-
-  @override
-  final Map<String, EnvSchema> schema = {
-    guildId: env.string(),
-    welcomeEnabled: env.boolean().optional(),
-  };
-}
-// #endregion
+import 'package:mineral_landing_snippets/docs/mon_bot/lib/bot_env.dart';
 
 Future<void> main() async {
   // #region define
@@ -24,7 +13,6 @@ Future<void> main() async {
     BotEnv.welcomeEnabled,
     defaultValue: false,
   );
-
   await client.init();
   // #endregion
 

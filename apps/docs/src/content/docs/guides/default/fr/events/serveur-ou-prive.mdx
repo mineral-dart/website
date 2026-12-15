@@ -28,11 +28,11 @@ Les deux types partagent l'essentiel : `content`, `authorIsBot`, `embeds`, `repl
 
 Sur un serveur :
 
-<Snippet file="lib/docs/events/serveur_ou_prive.dart" region="guild_class" label="lib/events/guild_ping.dart" />
+<Snippet file="lib/docs/mon_bot/lib/ping/guild_ping.dart" label="lib/ping/guild_ping.dart" />
 
 En message privé :
 
-<Snippet file="lib/docs/events/serveur_ou_prive.dart" region="private_class" label="lib/events/private_ping.dart" />
+<Snippet file="lib/docs/mon_bot/lib/ping/private_ping.dart" label="lib/ping/private_ping.dart" />
 
 Les mêmes handlers en fonction :
 
@@ -70,7 +70,7 @@ Les contextes de composants suivent la même règle : `GuildButtonContext` et `P
 Dans la version actuelle de Mineral, `client.events.private.buttonClick` n'accepte pas de `customId`. Comme un handler de bouton sans `customId` n'est jamais appelé, ce handler ne reçoit aucun clic (voir [#525](https://github.com/mineral-dart/mineral/issues/525) et [#526](https://github.com/mineral-dart/mineral/issues/526)). Utilisez la classe `PrivateButtonClickEvent` et redéfinissez `customId` :
 :::
 
-<Snippet file="lib/docs/events/serveur_ou_prive.dart" region="private_button" label="lib/components/private_confirm_button.dart" />
+<Snippet file="lib/docs/mon_bot/lib/confirm/private_confirm_button.dart" label="lib/confirm/private_confirm_button.dart" />
 
 Sans classe, passez par `client.events.make`, qui accepte un `customId`. Le handler reçoit le record `PrivateButtonClickArgs` :
 

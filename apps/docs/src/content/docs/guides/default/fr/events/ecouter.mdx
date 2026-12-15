@@ -17,7 +17,7 @@ Discord envoie un event à votre bot chaque fois que quelque chose se passe : un
 
 La classe étend le contrat de l'event, par exemple `GuildMemberAddEvent`, et implémente `handle`. Les contrats s'importent depuis `package:mineral/events.dart`.
 
-<Snippet file="lib/docs/events/ecouter.dart" region="class" label="lib/events/member_join.dart" />
+<Snippet file="lib/docs/mon_bot/lib/welcome/member_join.dart" label="lib/welcome/member_join.dart" />
 
 Les arguments de `handle` dépendent de l'event. Ici, `GuildMemberAddEvent` reçoit le membre et le serveur. La [liste des events](/fr/guides/events/liste) donne les arguments de chaque contrat.
 
@@ -59,7 +59,7 @@ Les events de boutons, de menus de sélection et de modales portent le `customId
 
 En classe, redéfinissez `customId` :
 
-<Snippet file="lib/docs/events/ecouter.dart" region="custom_id_class" label="lib/components/open_ticket_button.dart" />
+<Snippet file="lib/docs/mon_bot/lib/tickets/open_ticket_button.dart" label="lib/tickets/open_ticket_button.dart" />
 
 En fonction, passez le paramètre `customId` :
 

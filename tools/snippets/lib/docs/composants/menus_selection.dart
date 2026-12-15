@@ -1,5 +1,5 @@
 import 'package:mineral/api.dart';
-import 'package:mineral/events.dart';
+
 
 Future<void> sendTextMenu(GuildCommandContext ctx) async {
   // #region text_menu
@@ -45,21 +45,6 @@ MessageBuilder entityMenus() {
   return message;
 }
 
-// #region text_class
-final class PickLanguageMenu extends GuildTextSelectEvent {
-  @override
-  String? get customId => 'pick_language';
-
-  @override
-  Future<void> handle(GuildSelectContext ctx, List<String> values) async {
-    await ctx.interaction.reply(
-      builder: MessageBuilder.text('Choix : ${values.join(', ')}'),
-      ephemeral: true,
-    );
-  }
-}
-// #endregion
-
 void registerFunctional(Client client) {
   // #region role_functional
   client.events.guild.selectRole((ctx, roles) async {
@@ -73,46 +58,3 @@ void registerFunctional(Client client) {
   // #endregion
 }
 
-// #region context
-final class PickChannelMenu extends GuildChannelSelectEvent {
-  @override
-  String? get customId => 'pick_channel';
-
-  @override
-  Future<void> handle(
-    GuildSelectContext ctx,
-    List<GuildChannel> channels,
-  ) async {
-    final member = await ctx.resolveMember();
-    final guild = await ctx.resolveServer();
-
-    await ctx.interaction.reply(
-      builder: MessageBuilder.text(
-        '${member?.username} a choisi ${channels.first.name} sur ${guild?.name}.',
-      ),
-      ephemeral: true,
-    );
-  }
-}
-// #endregion
-
-// #region mentionable
-final class PickMentionMenu extends GuildMentionableSelectEvent {
-  @override
-  String? get customId => 'pick_mention';
-
-  @override
-  Future<void> handle(
-    GuildSelectContext ctx,
-    List<dynamic> mentionables,
-  ) async {
-    final users = mentionables.whereType<User>().length;
-    final roles = mentionables.whereType<Role>().length;
-
-    await ctx.interaction.reply(
-      builder: MessageBuilder.text('$users utilisateur(s), $roles rôle(s).'),
-      ephemeral: true,
-    );
-  }
-}
-// #endregion

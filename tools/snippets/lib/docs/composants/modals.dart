@@ -1,36 +1,5 @@
 import 'package:mineral/api.dart';
-import 'package:mineral/events.dart';
 
-// #region open
-final class ReportButton extends GuildButtonClickEvent {
-  @override
-  String? get customId => 'open_report';
-
-  @override
-  Future<void> handle(GuildButtonContext ctx) async {
-    final modal = ModalBuilder('submit_report')
-      ..setTitle('Signaler un problème')
-      ..addText('Le signalement est transmis aux modérateurs.')
-      ..addTextInput(
-        customId: 'subject',
-        label: 'Sujet',
-        placeholder: 'En une phrase',
-        maxLength: 100,
-        isRequired: true,
-      )
-      ..addTextInput(
-        customId: 'details',
-        label: 'Détails',
-        style: TextInputStyle.paragraph,
-        minLength: 10,
-        maxLength: 1000,
-        isRequired: true,
-      );
-
-    await ctx.interaction.modal(modal);
-  }
-}
-// #endregion
 
 ModalBuilder modalWithMenus() {
   // #region menus
@@ -51,26 +20,6 @@ ModalBuilder modalWithMenus() {
   // #endregion
   return modal;
 }
-
-// #region submit_class
-final class ReportModal extends GuildModalSubmitEvent<Map<String, dynamic>> {
-  @override
-  String? get customId => 'submit_report';
-
-  @override
-  Future<void> handle(GuildModalContext ctx, Map<String, dynamic> data) async {
-    final subject = data['subject'] as String;
-    final details = data['details'] as String;
-
-    await ctx.interaction.reply(
-      builder: MessageBuilder.text(
-        'Merci ${ctx.member.username}. Sujet : $subject (${details.length} caractères).',
-      ),
-      ephemeral: true,
-    );
-  }
-}
-// #endregion
 
 void registerFunctional(Client client) {
   // #region submit_functional

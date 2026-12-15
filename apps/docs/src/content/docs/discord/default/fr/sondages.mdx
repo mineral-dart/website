@@ -43,7 +43,7 @@ Ces events demandent l'intent `Intent.guildMessagePolls` (`Intent.directMessageP
 
 En classe, le type de la réponse, `PollAnswerVote`, ne peut pas être nommé : `package:mineral` ne l'exporte pas pour l'instant (voir [#544](https://github.com/mineral-dart/mineral/issues/544)). Omettez le type du paramètre : Dart le reprend de `GuildPollVoteAddEvent`, et `answer` reste typé.
 
-<Snippet file="lib/docs/discord/sondages.dart" region="votes_class" label="lib/events/poll_vote_logger.dart" />
+<Snippet file="lib/docs/mon_bot/lib/poll/poll_vote_logger.dart" label="lib/poll/poll_vote_logger.dart" />
 
 ## Référence complète
 

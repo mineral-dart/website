@@ -1,22 +1,6 @@
 import 'package:mineral/api.dart';
 
-// #region class
-final class PingCommand implements CommandDeclaration {
-  Future<void> handle(GuildCommandContext ctx, CommandOptions options) async {
-    await ctx.interaction.reply(
-      builder: MessageBuilder.text('Pong, ${ctx.member.username}!'),
-    );
-  }
-
-  @override
-  CommandDeclarationBuilder build() {
-    return CommandDeclarationBuilder()
-      ..setName('ping')
-      ..setDescription('Reply with pong')
-      ..setHandle(handle);
-  }
-}
-// #endregion
+import 'package:mineral_landing_snippets/docs/mon_bot/lib/ping/ping_command.dart';
 
 Future<void> registerClass() async {
   // #region register

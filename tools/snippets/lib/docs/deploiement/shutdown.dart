@@ -13,7 +13,6 @@ Future<void> main() async {
 
   ProcessSignal.sigint.watch().listen(shutdown);
   ProcessSignal.sigterm.watch().listen(shutdown);
-
   await client.init();
   // #endregion
 }

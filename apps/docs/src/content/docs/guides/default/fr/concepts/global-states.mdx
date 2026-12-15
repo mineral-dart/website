@@ -19,11 +19,11 @@ Cette page suit l'exemple [global_states](https://github.com/mineral-dart/minera
 
 Un état global implémente `GlobalState<T>`, où `T` est le type de la valeur exposée par le getter `state`. Commencez par une interface qui décrit ce que le reste du bot peut faire avec l'état :
 
-<Snippet file="lib/docs/concepts/global_states.dart" region="contract" label="lib/states/vote_counter_contract.dart" />
+<Snippet file="lib/docs/mon_bot/lib/poll/vote_counter_contract.dart" label="lib/poll/vote_counter_contract.dart" />
 
 Puis écrivez l'implémentation :
 
-<Snippet file="lib/docs/concepts/global_states.dart" region="implementation" label="lib/states/vote_counter.dart" />
+<Snippet file="lib/docs/mon_bot/lib/poll/vote_counter.dart" label="lib/poll/vote_counter.dart" />
 
 Le reste du bot ne connaît que `VoteCounterContract`. Vous pouvez changer d'implémentation sans toucher aux classes qui lisent l'état.
 
@@ -41,11 +41,11 @@ Vous pouvez aussi enregistrer l'état dans le constructeur d'un [provider](/fr/g
 
 Ajoutez le mixin `State` à la classe, puis appelez `state.read<T>()`. Ce bouton enregistre un vote :
 
-<Snippet file="lib/docs/concepts/global_states.dart" region="write" label="lib/components/vote_yes_button.dart" />
+<Snippet file="lib/docs/mon_bot/lib/poll/vote_yes_button.dart" label="lib/poll/vote_yes_button.dart" />
 
 Celui-ci lit le total :
 
-<Snippet file="lib/docs/concepts/global_states.dart" region="read" label="lib/components/poll_results_button.dart" />
+<Snippet file="lib/docs/mon_bot/lib/poll/poll_results_button.dart" label="lib/poll/poll_results_button.dart" />
 
 Les deux boutons reçoivent la même instance de `VoteCounter`.
 

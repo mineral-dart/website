@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:mineral/api.dart';
 
+
 void subCommands(Client client) {
   // #region sub_commands
   client.commands.declare((command) {
@@ -45,32 +46,6 @@ Future<void> kick(GuildCommandContext ctx, CommandOptions options) async {
     builder: MessageBuilder.text('${member.username} was kicked.'),
   );
 }
-
-// #region declaration
-final class StatusSubCommand implements SubCommandDeclaration {
-  Future<void> handle(GuildCommandContext ctx, CommandOptions options) async {
-    await ctx.interaction.reply(builder: MessageBuilder.text('All good.'));
-  }
-
-  @override
-  SubCommandBuilder build() {
-    return SubCommandBuilder()
-      ..setName('status')
-      ..setDescription('Show the bot status')
-      ..setHandle(handle);
-  }
-}
-
-final class AdminCommand implements CommandDeclaration {
-  @override
-  CommandDeclarationBuilder build() {
-    return CommandDeclarationBuilder()
-      ..setName('admin')
-      ..setDescription('Server administration')
-      ..registerSubCommand(StatusSubCommand.new);
-  }
-}
-// #endregion
 
 void fromFile(Client client) {
   // #region file

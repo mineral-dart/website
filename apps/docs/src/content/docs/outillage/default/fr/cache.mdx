@@ -39,7 +39,7 @@ Les deux caches fournis sont dans le paquet `mineral_cache` :
 
 <Snippet file="lib/docs/outillage/cache.dart" region="redis_env" before="minimal" beforeFile="lib/docs/concepts/client.dart" />
 
-`REDIS_HOST`, `REDIS_PORT` et `REDIS_PASSWORD` sont obligatoires. `REDIS_TLS=true` ouvre une connexion TLS, qui vérifie le certificat du serveur.
+`REDIS_HOST`, `REDIS_PORT` et `REDIS_PASSWORD` sont obligatoires, même pour un serveur sans mot de passe (voir [#552](https://github.com/mineral-dart/mineral/issues/552)). `REDIS_TLS=true` ouvre une connexion TLS, qui vérifie le certificat du serveur.
 
 ### Dans le code
 
@@ -50,7 +50,7 @@ Le constructeur prend les mêmes réglages. `password` est facultatif : utilisez
 Si la connexion à Redis échoue, `client.init()` lève une exception et le bot ne démarre pas.
 
 :::callout{variant="warning"}
-Au premier événement `READY`, Mineral vide le cache pour écarter les données devenues fausses pendant l'arrêt. Avec Redis, cela vide toute la base (`FLUSHDB`). Ne stockez rien d'autre dans la base Redis du bot, ou désactivez ce vidage avec `clearOnReady: false` (voir plus bas).
+Au premier événement `READY`, Mineral vide le cache pour écarter les données devenues fausses pendant l'arrêt. Avec Redis, cela vide toute la base avec `FLUSHDB` (voir [#551](https://github.com/mineral-dart/mineral/issues/551)). Ne stockez rien d'autre dans la base Redis du bot, ou désactivez ce vidage avec `clearOnReady: false` (voir plus bas).
 :::
 
 ## Durée de vie des entrées

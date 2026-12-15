@@ -41,7 +41,7 @@ Dans la version actuelle de Mineral, `ban` accepte un paramètre `reason` mais n
 
 `GuildBanAddEvent` et `GuildBanRemoveEvent` reçoivent l'utilisateur et le serveur. Ils demandent l'intent `Intent.guildModeration`.
 
-<Snippet file="lib/docs/discord/moderation.dart" region="bans" label="lib/events/ban_logger.dart" />
+<Snippet file="lib/docs/mon_bot/lib/moderation/ban_logger.dart" label="lib/moderation/ban_logger.dart" />
 
 ## Journal d'audit
 
@@ -53,7 +53,7 @@ Discord n'envoie cet event qu'avec l'intent `Intent.guildModeration`, et si le b
 
 En classe, le type `AuditLog` ne peut pas être nommé : `package:mineral` ne l'exporte pas pour l'instant (voir [#544](https://github.com/mineral-dart/mineral/issues/544)). Omettez le type du paramètre : Dart le reprend de `GuildAuditLogEvent`, et `audit` reste typé.
 
-<Snippet file="lib/docs/discord/moderation.dart" region="audit_class" label="lib/events/audit_logger.dart" />
+<Snippet file="lib/docs/mon_bot/lib/moderation/audit_logger.dart" label="lib/moderation/audit_logger.dart" />
 
 ## AutoMod
 
@@ -63,7 +63,7 @@ Les règles AutoMod du serveur sont dans `guild.settings.rulesManager`. `fetch` 
 
 Quand AutoMod applique une règle, `GuildRuleExecutionEvent` reçoit le détail : membre, serveur, règle, contenu et mot-clé détecté.
 
-<Snippet file="lib/docs/discord/moderation.dart" region="rule_execution" label="lib/events/auto_mod_alert.dart" />
+<Snippet file="lib/docs/mon_bot/lib/moderation/auto_mod_alert.dart" label="lib/moderation/auto_mod_alert.dart" />
 
 L'exécution des règles demande l'intent `Intent.autoModerationExecution`. Les events de création, modification et suppression de règles (`ruleCreate`, `ruleUpdate`, `ruleDelete`) demandent `Intent.autoModerationConfiguration`.
 

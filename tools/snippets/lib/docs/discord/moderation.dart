@@ -1,5 +1,5 @@
 import 'package:mineral/api.dart';
-import 'package:mineral/events.dart';
+
 
 Future<void> sanctions(Member member) async {
   // #region kick
@@ -28,16 +28,6 @@ Future<void> timeout(Member member) async {
   // #endregion
 }
 
-// #region bans
-final class BanLogger extends GuildBanAddEvent {
-  @override
-  Future<void> handle(User user, Guild guild) async {
-    final channel = await guild.channels.resolveSystemChannel();
-    await channel?.send(MessageBuilder.text('${user.username} a été banni.'));
-  }
-}
-// #endregion
-
 void auditLog(Client client) {
   // #region audit
   client.events.guild.auditLog((audit) async {
@@ -55,26 +45,3 @@ Future<void> listRules(Guild guild) async {
   // #endregion
 }
 
-// #region rule_execution
-final class AutoModAlert extends GuildRuleExecutionEvent {
-  @override
-  Future<void> handle(RuleExecution execution) async {
-    final channel = await execution.guild.channels.resolveSystemChannel();
-    await channel?.send(
-      MessageBuilder.text(
-        'AutoMod a bloqué un message de ${execution.member} '
-        '(mot-clé : ${execution.matchedKeyword})',
-      ),
-    );
-  }
-}
-// #endregion
-
-// #region audit_class
-final class AuditLogger extends GuildAuditLogEvent {
-  @override
-  Future<void> handle(audit) async {
-    print('Journal d\'audit : ${audit.type} par ${audit.userId}');
-  }
-}
-// #endregion

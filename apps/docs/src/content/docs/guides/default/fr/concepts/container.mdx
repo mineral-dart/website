@@ -17,11 +17,11 @@ Mineral fournit un container de services, `ioc`. Vous y enregistrez un service u
 
 Prenez un service simple :
 
-<Snippet file="lib/docs/concepts/container.dart" region="service" label="lib/services/greeter.dart" />
+<Snippet file="lib/docs/mon_bot/lib/greeter/greeter.dart" label="lib/greeter/greeter.dart" />
 
 Enregistrez-le avec `ioc.bind`, par exemple dans le constructeur d'un [provider](/fr/guides/concepts/providers) :
 
-<Snippet file="lib/docs/concepts/container.dart" region="bind" label="lib/providers/greeter_provider.dart" />
+<Snippet file="lib/docs/mon_bot/lib/greeter/greeter_provider.dart" label="lib/greeter/greeter_provider.dart" />
 
 `bind` appelle la fonction tout de suite et garde l'instance obtenue. Chaque lecture renvoie donc la même instance.
 
@@ -29,7 +29,7 @@ Enregistrez-le avec `ioc.bind`, par exemple dans le constructeur d'un [provider]
 
 `ioc.resolve<T>()` renvoie le service enregistré pour le type `T` :
 
-<Snippet file="lib/docs/concepts/container.dart" region="resolve" label="lib/commands/hello_command.dart" />
+<Snippet file="lib/docs/mon_bot/lib/greeter/hello_command.dart" label="lib/greeter/hello_command.dart" />
 
 Si aucun service n'est enregistré pour `T`, `resolve` lève une `ServiceNotFoundException`. `ioc.resolveOrNull<T>()` renvoie `null` à la place.
 
@@ -45,7 +45,7 @@ Si aucun service n'est enregistré pour `T`, `resolve` lève une `ServiceNotFoun
 
 Un service qui implémente `Disposable` est libéré à l'arrêt du client : `client.dispose()` appelle sa méthode `dispose()` en dernier, après les providers.
 
-<Snippet file="lib/docs/concepts/container.dart" region="disposable" label="lib/services/score_store.dart" />
+<Snippet file="lib/docs/mon_bot/lib/scores/score_store.dart" label="lib/scores/score_store.dart" />
 
 ## Les mixins Logger, State et Components
 
@@ -55,7 +55,7 @@ Trois mixins lisent le container pour vous. Ajoutez-les à n'importe quelle clas
 - **`State`** donne `state`, pour lire les [états globaux](/fr/guides/concepts/global-states) avec `state.read<T>()`.
 - **`Components`** donne `components`, pour retrouver un composant interactif enregistré à partir de son `customId` avec `components.get<T>(customId)`.
 
-<Snippet file="lib/docs/concepts/container.dart" region="mixins" label="lib/commands/stats_command.dart" />
+<Snippet file="lib/docs/mon_bot/lib/stats/stats_command.dart" label="lib/stats/stats_command.dart" />
 
 :::callout{variant="warning"}
 Dans la version actuelle de Mineral, le mixin `State` échoue avec une `ServiceNotFoundException` : `GlobalStateManager` n'est pas enregistré dans le container. C'est un bug connu de Mineral (voir [#518](https://github.com/mineral-dart/mineral/issues/518)).
