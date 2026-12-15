@@ -1,0 +1,80 @@
+---
+title: Cache
+description: Keep Discord entities in memory or in Redis with the mineral_cache package, and set how long they live.
+icon: database
+order: 5
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/cache/README.md, packages/cache/CHANGELOG.md, packages/cache/lib/providers/memory.dart, packages/cache/lib/providers/redis.dart, packages/cache/lib/src/providers/memory/memory_provider.dart, packages/cache/lib/src/providers/redis/redis_provider.dart, packages/cache/lib/src/providers/redis/redis_env_keys.dart, packages/core/lib/src/domains/services/cache/cache_config.dart, packages/core/lib/src/domains/services/cache/cache_ttl_policy.dart, packages/core/lib/src/domains/services/cache/cache_provider_contract.dart, packages/core/lib/src/domains/client/client_builder.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/ready_packet.dart */}
+
+# Cache
+
+Without a cache, Mineral queries the Discord REST API every time it reads a server, a member or a channel. With a cache, it keeps the entities received from Discord and reads them from the cache first. See [Cache and `force`](/en/discord#cache-and-force).
+
+Some features need a cache: [voice events](/en/discord/voice#voice-events) compare a member's new state with the previous one, read from the cache.
+
+Both bundled caches live in the `mineral_cache` package:
+
+<Snippet file="docs_en/outillage/cache_install.sh" lang="sh" />
+
+## In memory
+
+`MemoryProvider` keeps entities in the process memory. They are gone when the bot stops.
+
+<Snippet file="lib/docs_en/outillage/cache.dart" region="memory" before="minimal" beforeFile="lib/docs_en/concepts/client.dart" />
+
+`setCache` takes a function that receives the `Env` and returns the cache. `MemoryProvider.new` works as is. The cache is initialized by `client.init()`, before connecting to Discord.
+
+## Redis
+
+`RedisProvider` keeps entities in a Redis server. Import it from `package:mineral_cache/providers/redis.dart`.
+
+### From the environment
+
+`RedisProvider.fromEnvironment` reads its configuration from the [`.env` file](/en/tooling/environment) or the process variables:
+
+<Snippet file="docs_en/outillage/redis.env" beforeFile="docs_en/introduction/quickstart.env" lang="ini" label=".env" />
+
+<Snippet file="lib/docs_en/outillage/cache.dart" region="redis_env" before="minimal" beforeFile="lib/docs_en/concepts/client.dart" />
+
+`REDIS_HOST`, `REDIS_PORT` and `REDIS_PASSWORD` are required, even for a server without a password (see [#552](https://github.com/mineral-dart/mineral/issues/552)). `REDIS_TLS=true` opens a TLS connection, which verifies the server's certificate.
+
+### In code
+
+The constructor takes the same settings. `password` is optional: use the constructor for a Redis server without a password.
+
+<Snippet file="lib/docs_en/outillage/cache.dart" region="redis_manual" before="minimal" beforeFile="lib/docs_en/concepts/client.dart" />
+
+If the connection to Redis fails, `client.init()` throws an exception and the bot does not start.
+
+:::callout{variant="warning"}
+On the first `READY` event, Mineral clears the cache to discard data that went stale while the bot was down. With Redis, this wipes the whole database with `FLUSHDB` (see [#551](https://github.com/mineral-dart/mineral/issues/551)). Store nothing else in the bot's Redis database, or turn this off with `clearOnReady: false` (see below).
+:::
+
+## Entry lifetime
+
+By default, each entry expires after a duration that depends on its type: a member does not stay as long as a channel. An entry that matches no rule expires after one hour.
+
+Pass a `CacheConfig` to `setCache` to change these durations. `CacheTtlPolicy.defaults().override` adds rules that take precedence over the defaults:
+
+<Snippet file="lib/docs_en/outillage/cache.dart" region="ttl" before="memory" />
+
+A rule that starts with `/` applies to keys that contain that segment, for example `'/members/'`. Other rules apply to keys that start with that prefix, for example `'users/'`. A `null` duration keeps the entry with no limit.
+
+`CacheConfig` also has these settings:
+
+- **`clearOnReady`** (`true` by default) clears the cache on the first `READY`.
+- **`invalidationEnabled`** (`true` by default) removes entities from the cache when Discord reports them deleted: a message, a channel, a role, a member who leaves the server.
+- **`sweeperInterval`** (one minute by default) sets how often `MemoryProvider` deletes expired entries. `Duration.zero` turns this cleanup off. Redis handles expiration itself.
+
+`CacheConfig.legacy()` turns everything off: no expiration, no clearing on startup, no invalidation.
+
+<Snippet file="lib/docs_en/outillage/cache.dart" region="legacy" before="memory" />
+
+## Write your own cache
+
+A cache implements `CacheProviderContract`, exported by `package:mineral/contracts.dart`. `put` and `putMany` must accept the named parameter `{Duration? ttl}`. The [`MemoryProvider`](https://github.com/mineral-dart/mineral/tree/main/packages/cache/lib/src/providers/memory) and [`RedisProvider`](https://github.com/mineral-dart/mineral/tree/main/packages/cache/lib/src/providers/redis) implementations serve as models.
+
+For the full list of members, see [`MemoryProvider`](https://pub.dev/documentation/mineral_cache/latest/providers_memory/MemoryProvider-class.html), [`RedisProvider`](https://pub.dev/documentation/mineral_cache/latest/providers_redis/RedisProvider-class.html) and [`CacheConfig`](https://pub.dev/documentation/mineral/latest/mineral/CacheConfig-class.html) on pub.dev.

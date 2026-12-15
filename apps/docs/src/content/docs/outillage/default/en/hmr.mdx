@@ -1,0 +1,56 @@
+---
+title: Hot reload
+description: Run the bot with hmr to reload the code on every save.
+icon: refresh-cw
+order: 1
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/CHANGELOG.md (5.0.0, HMR migration), packages/core/pubspec.yaml, packages/core/example/main.dart, packages/core/lib/src/infrastructure/services/logger/logger.dart; external package hmr 2.1.0 (https://pub.dev/packages/hmr) */}
+
+# Hot reload
+
+Mineral does not reload code by itself. It relies on [`hmr`](https://pub.dev/packages/hmr), a Dart package that runs your program and reloads it when a file changes. The bot runs in a single process. A hot reload swaps the code without stopping that process: the connection to the Discord gateway and the in-memory state are kept.
+
+## Install hmr
+
+Add `hmr` to your project's dev dependencies:
+
+<Snippet file="docs_en/outillage/hmr_install.sh" lang="sh" />
+
+## Run the bot
+
+From the project root:
+
+<Snippet file="docs_en/outillage/hmr_run.sh" lang="sh" />
+
+`hmr` watches the project's `.dart` files. On every save, it reloads the bot's code.
+
+## Choose the entry point
+
+By default, `hmr` runs `bin/<package name>.dart`. In a project created with `dart create my_bot`, that is `bin/my_bot.dart`: no configuration is needed.
+
+If your `main` lives elsewhere, set it in `pubspec.yaml`, under the `hmr` key:
+
+<Snippet file="docs_en/outillage/hmr_pubspec.yaml" lang="yaml" label="pubspec.yaml" />
+
+The examples in the Mineral repository use this configuration.
+
+## What you see
+
+On startup, `hmr` prints its version, the startup time and the entry point. Each reload adds an `[hmr]` line. Here, `bin/main.dart` was modified twice in a row:
+
+<Snippet file="docs_en/outillage/hmr_output.txt" lang="text" />
+
+The `hot restart` line means a full restart: `hmr` stops the bot's process and starts it again. The gateway connection and the in-memory state are lost, and the bot reconnects to Discord. `hmr` restarts this way when the entry point changes, when you press `R`, and when a change cannot be applied hot, for example a field added to a class.
+
+Each line starts with the time. The `(x2)` counter shows how many times in a row the same file triggered a reload.
+
+Mineral's logs stay in color under `hmr`, except with `DART_ENV=production`. See [Logger](/en/tooling/logger).
+
+:::callout{variant="info"}
+`hmr` is a development tool. In production, run the bot directly: see [Production](/en/deployment/production).
+:::
+
+The other `hmr` options (watched files, delay, JSON output, keyboard shortcuts) are described on the [package page](https://pub.dev/packages/hmr).

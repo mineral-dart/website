@@ -1,0 +1,33 @@
+---
+title: Tooling
+description: "The tools around your bot: hot reload, environment, logs, placeholders, cache and testing."
+icon: wrench
+order: 0
+---
+
+{/* source: packages/core/pubspec.yaml, packages/core/CHANGELOG.md, packages/core/lib/src/infrastructure/internals/environment/app_env.dart, packages/core/lib/src/infrastructure/services/logger/logger.dart, packages/core/lib/src/infrastructure/services/placeholder/placeholder.dart, packages/cache/pubspec.yaml, packages/test/pubspec.yaml */}
+
+# Tooling
+
+These pages cover what surrounds your bot's code: running it during development, configuring it, reading its logs and testing it.
+
+::::card-group{cols=2}
+:::card{label="Hot reload" icon="lucide:refresh-cw" href="/en/tooling/hot-reload"}
+Reload the bot on every save with `hmr`.
+:::
+:::card{label="Environment" icon="lucide:file-key" href="/en/tooling/environment"}
+`.env` files, the variables Mineral reads and your own variables.
+:::
+:::card{label="Logger" icon="lucide:scroll-text" href="/en/tooling/logger"}
+Log levels, `with Logger` and custom loggers.
+:::
+:::card{label="Placeholders" icon="lucide:braces" href="/en/tooling/placeholders"}
+Replace markers in command files.
+:::
+:::card{label="Cache" icon="lucide:database" href="/en/tooling/cache"}
+Keep Discord entities in memory or in Redis with `mineral_cache`.
+:::
+:::card{label="Testing" icon="lucide:flask-conical" href="/en/tooling/testing"}
+Simulate interactions without Discord using `mineral_test`.
+:::
+::::
