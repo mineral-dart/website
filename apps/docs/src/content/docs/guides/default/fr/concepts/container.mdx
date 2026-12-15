@@ -1,0 +1,68 @@
+---
+title: Le container
+description: Le container ioc partage des services dans tout le bot. Les mixins Logger, State et Components y accèdent pour vous.
+icon: box
+order: 3
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/container.dart, packages/core/lib/src/domains/container/ioc_container.dart, packages/core/lib/src/domains/client/client_builder.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/domains/common/kernel.dart, packages/core/lib/src/domains/global_states/global_state_manager.dart, packages/core/lib/src/domains/components/interactives/interactive_component_manager.dart */}
+
+# Le container
+
+Mineral fournit un container de services, `ioc`. Vous y enregistrez un service une fois, puis vous le récupérez par son type depuis n'importe quelle classe du bot. Tout ce qui est décrit ici s'importe depuis `package:mineral/container.dart`.
+
+## Enregistrer un service
+
+Prenez un service simple :
+
+<Snippet file="lib/docs/concepts/container.dart" region="service" />
+
+Enregistrez-le avec `ioc.bind`, par exemple dans le constructeur d'un [provider](/fr/guides/concepts/providers) :
+
+<Snippet file="lib/docs/concepts/container.dart" region="bind" />
+
+`bind` appelle la fonction tout de suite et garde l'instance obtenue. Chaque lecture renvoie donc la même instance.
+
+## Récupérer un service
+
+`ioc.resolve<T>()` renvoie le service enregistré pour le type `T` :
+
+<Snippet file="lib/docs/concepts/container.dart" region="resolve" />
+
+Si aucun service n'est enregistré pour `T`, `resolve` lève une `ServiceNotFoundException`. `ioc.resolveOrNull<T>()` renvoie `null` à la place.
+
+`client.container` renvoie le même container que `ioc`.
+
+## Ce que Mineral enregistre
+
+`build()` enregistre dans le container les services internes du client, dont le logger (`LoggerContract`), le client HTTP, le data store REST et le cache s'il y en a un. Vous pouvez les résoudre comme vos propres services.
+
+`Bot` y est aussi, mais il n'existe qu'après l'event READY de la gateway. Le résoudre avant lève une `StateError`.
+
+## Libérer un service
+
+Un service qui implémente `Disposable` est libéré à l'arrêt du client : `client.dispose()` appelle sa méthode `dispose()` en dernier, après les providers.
+
+<Snippet file="lib/docs/concepts/container.dart" region="disposable" />
+
+## Les mixins Logger, State et Components
+
+Trois mixins lisent le container pour vous. Ajoutez-les à n'importe quelle classe avec `with` :
+
+- **`Logger`** donne `logger`, le logger du client.
+- **`State`** donne `state`, pour lire les [états globaux](/fr/guides/concepts/global-states) avec `state.read<T>()`.
+- **`Components`** donne `components`, pour retrouver un composant interactif enregistré à partir de son `customId` avec `components.get<T>(customId)`.
+
+<Snippet file="lib/docs/concepts/container.dart" region="mixins" />
+
+:::callout{variant="info"}
+`package:mineral/services.dart` exporte aussi une classe `Logger`, le logger par défaut. Si vous importez `services.dart` et `container.dart` dans le même fichier, le nom `Logger` devient ambigu et l'analyseur signale une erreur. Masquez l'un des deux avec `hide Logger` sur l'import concerné.
+:::
+
+## Dans les tests
+
+`runWithIoc(container, body)` exécute `body` avec un autre container que le container global. Vous y enregistrez des doublures sans toucher au container du bot.
+
+Pour la liste complète des membres, voir [IocContainer](https://pub.dev/documentation/mineral/latest/mineral/IocContainer-class.html) sur pub.dev.

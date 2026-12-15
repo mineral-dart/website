@@ -1,0 +1,64 @@
+---
+title: Le client
+description: ClientBuilder construit le client à partir du fichier .env. Intents, encodage, cache, logger, puis client.init().
+icon: plug
+order: 1
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/domains/client/client_builder.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/domains/common/kernel.dart, packages/core/lib/src/infrastructure/internals/environment/app_env.dart, packages/core/lib/src/infrastructure/internals/wss/encoding_strategies/websocket_encoder.dart, packages/core/lib/src/api/common/intent.dart, packages/core/lib/src/domains/services/logger/logger_contract.dart, packages/core/lib/src/domains/common/utils/helper.dart, packages/cache/lib/src/providers/memory/memory_provider.dart, env_guard 1.3.2 lib/src/env.dart */}
+
+# Le client
+
+Le client est l'objet central de votre bot. Vous le construisez avec `ClientBuilder`, vous y enregistrez vos commandes, events et providers, puis `client.init()` le connecte à Discord.
+
+<Snippet file="lib/docs/concepts/client.dart" region="minimal" />
+
+## La configuration vient du fichier .env
+
+`build()` lit et valide le fichier `.env` à la racine du projet. Ces clés sont obligatoires : `TOKEN`, `DART_ENV`, `LOG_LEVEL`, `INTENT`, `DISCORD_REST_API_VERSION` et `DISCORD_WS_VERSION`. Si l'une manque, `build()` lève une erreur qui nomme la clé. La seule clé facultative est `DISCORD_WS_ENCODING`.
+
+Le [Démarrage rapide](/fr/decouvrir/demarrage-rapide) donne un fichier `.env` complet. La page [Environnement](/fr/outillage/environnement) détaille chaque variable.
+
+`ClientBuilder` propose aussi `setToken`, `setIntent`, `setDiscordRestHttpVersion` et `setDiscordWssVersion`. Pour chacune de ces valeurs, la clé du `.env` est prioritaire. Comme ces clés sont obligatoires, c'est toujours la valeur du `.env` que Mineral utilise.
+
+## Intents
+
+Les intents fixent les events que Discord envoie à votre bot. La classe `Intent` expose une constante par intent, et `Intent.allNonPrivileged` les regroupe tous sauf les intents privilégiés (`guildMembers`, `guildPresences`, `messageContent`).
+
+`INTENT` attend un nombre : la combinaison des intents voulus. Pour l'obtenir, combinez les constantes avec `|` et affichez le résultat :
+
+<Snippet file="lib/docs/concepts/intent_value.dart" region="intent_value" />
+
+Ce programme affiche `33281`. Copiez ce nombre dans `INTENT`.
+
+:::callout{variant="warning"}
+Un intent privilégié doit aussi être activé pour votre application, dans l'onglet Bot du [portail développeur de Discord](https://discord.com/developers/applications).
+:::
+
+## Encodage, cache et logger
+
+<Snippet file="lib/docs/concepts/client.dart" region="builder" />
+
+- **`setEncoder`** choisit le format des messages de la gateway : `WebsocketEncoder.json` (par défaut) ou `WebsocketEncoder.etf`. La clé `DISCORD_WS_ENCODING` du `.env`, si elle est présente, est prioritaire.
+- **`setCache`** branche un cache. `MemoryProvider` vient du paquet `mineral_cache`. Sans cache, les lectures passent par l'API REST. Voir [Cache](/fr/outillage/cache).
+- **`setLogger`** remplace le logger par défaut. Il reçoit une fonction qui prend l'`Env` et renvoie un `LoggerContract`. Voir [Logger](/fr/outillage/logger).
+
+Un logger implémente les cinq méthodes de `LoggerContract` :
+
+<Snippet file="lib/docs/concepts/client.dart" region="custom_logger" />
+
+:::callout{variant="warning"}
+`validateEnvironment` existe sur `ClientBuilder`, mais dans Mineral 5.1 il n'a aucun effet : les schémas passés sont stockés et jamais validés. Pour valider vos propres variables, utilisez `env.defineOf`, décrit dans [Environnement](/fr/outillage/environnement).
+:::
+
+## Enregistrer et démarrer
+
+`client.register` ajoute une commande, un event, un composant ou un état global. Pour grouper ces enregistrements par fonctionnalité, utilisez des [providers](/fr/guides/concepts/providers).
+
+`client.init()` initialise le cache s'il y en a un, appelle `ready()` sur chaque provider, puis ouvre la connexion à la gateway. `client.dispose()` ferme les connexions et libère les providers et le container.
+
+`client.onCommandError` reçoit les erreurs levées par vos commandes. Voir [Erreurs](/fr/guides/commandes/erreurs).
+
+Pour la liste complète des membres, voir [ClientBuilder](https://pub.dev/documentation/mineral/latest/mineral/ClientBuilder-class.html) et [Client](https://pub.dev/documentation/mineral/latest/mineral/Client-class.html) sur pub.dev.

@@ -9,7 +9,14 @@ dependencies:
   # Path dependency on the local framework checkout (see ../../../core).
   mineral:
     path: ../../../core/packages/core
+  mineral_cache:
+    path: ../../../core/packages/cache
 
 dev_dependencies:
   lints: ^6.0.0
   nyxx: ^6.9.1
+
+dependency_overrides:
+  # mineral_cache depends on the hosted mineral; force the local checkout.
+  mineral:
+    path: ../../../core/packages/core
