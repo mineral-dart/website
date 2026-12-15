@@ -2,7 +2,7 @@ import type { AstroIntegration } from 'astro'
 import matter from 'gray-matter'
 import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { generateThumbnail } from './generator'
+import { generateThumbnail, type ThumbnailOptions } from './generator'
 import { renderThumbnail, renderThumbnailToFile } from './renderer'
 
 export interface ThumbnailConfig {
@@ -77,8 +77,8 @@ export function thumbnailIntegration(config: ThumbnailConfig): AstroIntegration 
   // Lazily built content index, shared between dev and build
   let contentIndex: Map<string, ContentEntry> | null = null
 
-  async function getContentIndex(): Promise<Map<string, ContentEntry>> {
-    if (!contentIndex && config.content.type === 'collection') {
+  async function getContentIndex(refresh = false): Promise<Map<string, ContentEntry>> {
+    if ((refresh || !contentIndex) && config.content.type === 'collection') {
       const contentDir = join(process.cwd(), config.content.dir)
       contentIndex = await buildContentIndex(contentDir)
     }
@@ -89,8 +89,6 @@ export function thumbnailIntegration(config: ThumbnailConfig): AstroIntegration 
     name: '@explainer/thumbnail',
     hooks: {
       'astro:config:setup': ({ updateConfig, logger }) => {
-        const cache = new Map<string, Buffer>()
-
         updateConfig({
           vite: {
             plugins: [
@@ -98,35 +96,31 @@ export function thumbnailIntegration(config: ThumbnailConfig): AstroIntegration 
                 name: '@explainer/thumbnail-dev',
                 configureServer(server) {
                   server.middlewares.use(async (req, res, next) => {
-                    if (!req.url?.endsWith('/thumbnail.png')) {
+                    const match = req.url?.match(/\/thumbnail(-light)?\.png$/)
+                    if (!req.url || !match) {
                       return next()
                     }
+                    const theme = match[1] ? 'light' : 'dark'
 
-                    const cached = cache.get(req.url)
-                    if (cached) {
-                      res.setHeader('Content-Type', 'image/png')
-                      res.setHeader('Cache-Control', 'no-cache')
-                      res.end(cached)
-                      return
-                    }
-
+                    // No cache: a thumbnail is regenerated on every request, so an
+                    // edited title or a changed generator shows up right away.
                     try {
-                      const { headline, title, description } = resolvePageMeta(
-                        config,
-                        req.url,
-                        await getContentIndex(),
-                      )
+                      // Posts added while the dev server runs are not in the
+                      // index yet: rebuild it once before falling back to the slug.
+                      let meta = resolvePageMeta(config, req.url, await getContentIndex())
+                      if (meta.unresolved) meta = resolvePageMeta(config, req.url, await getContentIndex(true))
+                      const { headline, title, description } = meta
 
                       const svg = await generateThumbnail({
                         headline,
                         title,
                         description,
                         primaryColor: config.primaryColor,
+                        theme,
                       })
 
                       const png = await renderThumbnail(svg)
 
-                      cache.set(req.url, png)
                       logger.info(`Dev thumbnail generated for ${req.url}`)
 
                       res.setHeader('Content-Type', 'image/png')
@@ -151,14 +145,12 @@ export function thumbnailIntegration(config: ThumbnailConfig): AstroIntegration 
         if (config.content.type === 'static') {
           for (const page of config.content.pages) {
             try {
-              const svg = await generateThumbnail({
+              const pagePath = page.path === '/' ? '' : page.path.replace(/^\//, '')
+              await writeThumbnails(join(outputDir, pagePath), {
                 title: page.title,
                 description: page.description,
                 primaryColor: config.primaryColor,
               })
-              const pagePath = page.path === '/' ? '' : page.path.replace(/^\//, '')
-              const outputPath = join(outputDir, pagePath, 'thumbnail.png')
-              await renderThumbnailToFile(svg, outputPath)
               logger.info(`Thumbnail generated for ${page.path}`)
             } catch (error) {
               logger.warn(`Failed to generate thumbnail for ${page.path}: ${error}`)
@@ -179,15 +171,12 @@ export function thumbnailIntegration(config: ThumbnailConfig): AstroIntegration 
               config.appName,
             )
 
-            const svg = await generateThumbnail({
+            await writeThumbnails(join(outputDir, pathname), {
               headline,
               title,
               description,
               primaryColor: config.primaryColor,
             })
-
-            const outputPath = join(outputDir, pathname, 'thumbnail.png')
-            await renderThumbnailToFile(svg, outputPath)
             logger.info(`Thumbnail generated for ${pathname}`)
           } catch (error) {
             logger.warn(`Failed to generate thumbnail for ${pathname}: ${error}`)
@@ -200,10 +189,19 @@ export function thumbnailIntegration(config: ThumbnailConfig): AstroIntegration 
   }
 }
 
+/** Writes `thumbnail.png` (dark, used for Open Graph) and `thumbnail-light.png` in `dir`. */
+async function writeThumbnails(dir: string, options: Omit<ThumbnailOptions, 'theme'>): Promise<void> {
+  for (const [theme, file] of [['dark', 'thumbnail.png'], ['light', 'thumbnail-light.png']] as const) {
+    await renderThumbnailToFile(await generateThumbnail({ ...options, theme }), join(dir, file))
+  }
+}
+
 interface PageMeta {
   headline?: string
   title: string
   description?: string
+  /** No content entry matched; the title is the URL's last segment. */
+  unresolved?: boolean
 }
 
 function resolvePageMeta(
@@ -212,7 +210,7 @@ function resolvePageMeta(
   index: Map<string, ContentEntry>,
 ): PageMeta {
   if (config.content.type === 'static') {
-    const pagePath = url.replace(/\/thumbnail\.png$/, '') || '/'
+    const pagePath = url.replace(/\/thumbnail(-light)?\.png$/, '') || '/'
     const page = config.content.pages.find((p) => p.path === pagePath)
     return {
       title: page?.title ?? config.appName,
@@ -220,7 +218,7 @@ function resolvePageMeta(
     }
   }
 
-  const pathname = url.replace(/\/thumbnail\.png$/, '').replace(/^\//, '')
+  const pathname = url.replace(/\/thumbnail(-light)?\.png$/, '').replace(/^\//, '')
   return resolveFromIndex(pathname, index, config.appName)
 }
 
@@ -284,5 +282,6 @@ function resolveFromIndex(
   return {
     headline: appName,
     title: pathname.split('/').pop() ?? appName,
+    unresolved: true,
   }
 }

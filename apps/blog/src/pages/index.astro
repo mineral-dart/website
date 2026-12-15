@@ -4,7 +4,6 @@ import Base from '../layouts/base.astro'
 import { TagFilter } from '../components/TagFilter'
 import PostCard from '../components/PostCard.astro'
 import { getPublishedPosts, getPostHref, getPostLocale, getLocales, getAllTags, getReadingTime } from '../lib/posts'
-import { getAuthor } from '../lib/authors'
 import { defaultLang, ui } from '../i18n/ui'
 import { useTranslations } from '../i18n/utils'
 
@@ -17,45 +16,45 @@ const t = useTranslations(locale)
 ---
 
 <Base title={t('index.title')} locale={locale}>
-  <!-- Page header -->
-  <section class="mb-8">
-    <h1 class="text-4xl md:text-5xl font-bold tracking-tight">
+  <section class="border-b border-border px-12 pt-[88px] pb-12 max-[900px]:px-5 max-[900px]:pt-16 max-[900px]:pb-8">
+    <span class="font-mono text-[11px] leading-none font-medium tracking-[.14em] text-accent-text uppercase">Blog</span>
+    <h1 class="mt-4 max-w-[15em] text-[clamp(32px,4.4vw,52px)] leading-[1.04] font-medium tracking-[-.035em]">
       <span data-i18n="index.heading.prefix">{t('index.heading.prefix')}</span>{' '}
-      <span class="text-primary" data-i18n="index.heading.highlight">{t('index.heading.highlight')}</span>
+      <em class="text-accent-text not-italic" data-i18n="index.heading.highlight">{t('index.heading.highlight')}</em>
     </h1>
+    <p class="mt-4 max-w-[36em] text-muted-foreground" data-i18n="index.lead">{t('index.lead')}</p>
   </section>
 
-  <!-- Tag filter -->
   <TagFilter tags={tags} locale={locale} client:load />
 
-  <!-- Articles grid -->
   {posts.length > 0 && (
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+    <div class="-mr-px grid grid-cols-1 min-[701px]:grid-cols-2 min-[1001px]:grid-cols-3">
       {posts.map((post) => (
-        <div data-tags={JSON.stringify(post.data.tags)} data-title={post.data.title} data-description={post.data.description ?? ''} data-locale={getPostLocale(post)}>
+        <div
+          class="min-w-0 border-r border-b border-border"
+          data-tags={JSON.stringify(post.data.tags)}
+          data-title={post.data.title}
+          data-description={post.data.description ?? ''}
+          data-locale={getPostLocale(post)}
+        >
           <PostCard
             title={post.data.title}
             description={post.data.short_description ?? post.data.description}
             date={post.data.date}
             tags={post.data.tags}
-            cover={post.data.cover ?? `${getPostHref(post)}/thumbnail.png`}
+            cover={post.data.cover}
             href={getPostHref(post)}
-            locale={locale}
+            locale={getPostLocale(post)}
             readingTime={getReadingTime(post.body ?? '')}
-            author={post.data.author ? getAuthor(post.data.author) : undefined}
           />
         </div>
       ))}
     </div>
   )}
 
-  <!-- Empty state (no posts at all) -->
   {posts.length === 0 && (
-    <div class="text-center py-20">
-      <p class="text-muted-foreground text-lg">{t('index.empty')}</p>
-    </div>
+    <p class="border-b border-border px-12 py-20 text-center text-muted-foreground max-[900px]:px-5">{t('index.empty')}</p>
   )}
-
 </Base>
 
 <script define:vars={{ supportedLocales: locales, fallbackLocale: locale, translations: ui }}>
@@ -63,20 +62,28 @@ const t = useTranslations(locale)
     var match = document.cookie.match(/(?:^|; )locale=([^;]*)/)
     var cookieLocale = match ? match[1] : null
     var browserLang = (navigator.language || '').split('-')[0]
-    return (cookieLocale && supportedLocales.includes(cookieLocale))
+    var known = Object.keys(translations)
+    return (cookieLocale && known.includes(cookieLocale))
       ? cookieLocale
-      : supportedLocales.includes(browserLang) ? browserLang : fallbackLocale
+      : known.includes(browserLang) ? browserLang : fallbackLocale
+  }
+
+  // A locale with no published post shows the fallback locale's posts
+  // instead of an empty grid.
+  function showPosts(locale) {
+    var shown = supportedLocales.includes(locale) ? locale : fallbackLocale
+    document.querySelectorAll('[data-locale]').forEach(function (el) {
+      el.style.display = el.dataset.locale === shown ? '' : 'none'
+    })
   }
 
   function applyLocale(detected) {
     window.__detectedLocale = detected
-    document.querySelectorAll('[data-locale]').forEach(function (el) {
-      el.style.display = el.dataset.locale === detected ? '' : 'none'
-    })
     window.dispatchEvent(new CustomEvent('locale:change', { detail: { locale: detected } }))
   }
 
   window.addEventListener('locale:change', function (e) {
+    showPosts(e.detail.locale)
     var t = translations[e.detail.locale] || translations[fallbackLocale]
     document.querySelectorAll('[data-i18n]').forEach(function (el) {
       var key = el.dataset.i18n

@@ -5,7 +5,6 @@ import { useTranslations } from '../i18n/utils'
 interface ShareButtonsProps {
   url: string
   title: string
-  horizontal?: boolean
   locale?: string
 }
 
@@ -50,7 +49,7 @@ function CheckIcon() {
   )
 }
 
-export function ShareButtons({ url, title, horizontal, locale = 'en' }: ShareButtonsProps) {
+export function ShareButtons({ url, title, locale = 'fr' }: ShareButtonsProps) {
   const t = useTranslations(locale)
   const [copied, setCopied] = React.useState(false)
 
@@ -65,8 +64,8 @@ export function ShareButtons({ url, title, horizontal, locale = 'en' }: ShareBut
   const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`
 
   const buttonClass = cn(
-    'flex items-center justify-center rounded-full size-10 border text-muted-foreground transition-colors',
-    'hover:bg-primary/10 hover:text-primary hover:border-primary/30',
+    'flex size-9 items-center justify-center border border-border text-muted-foreground transition-colors',
+    'hover:bg-soft hover:text-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
   )
 
   const buttons = (
@@ -86,13 +85,10 @@ export function ShareButtons({ url, title, horizontal, locale = 'en' }: ShareBut
     </>
   )
 
-  if (horizontal) {
-    return <div className="flex gap-3 justify-center">{buttons}</div>
-  }
-
   return (
-    <div className="sticky top-24 flex flex-col gap-3">
-      {buttons}
+    <div>
+      <p className="mb-3 font-mono text-[11px] tracking-[.14em] text-muted-foreground uppercase">{t('share.title')}</p>
+      <div className="flex gap-2">{buttons}</div>
     </div>
   )
 }

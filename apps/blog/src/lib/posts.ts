@@ -1,4 +1,5 @@
 import type { CollectionEntry } from 'astro:content'
+import { ui } from '../i18n/ui'
 
 export type Post = CollectionEntry<'posts'>
 
@@ -50,7 +51,7 @@ export function getPostsByLocale(posts: Post[], locale: string): Post[] {
 
 export function getLocales(posts: Post[]): string[] {
   const locales = new Set<string>()
-  for (const post of posts) {
+  for (const post of getPublishedPosts(posts)) {
     locales.add(getPostLocale(post))
   }
   return Array.from(locales).sort()
@@ -60,7 +61,7 @@ export function buildLocaleSwitchUrls(posts: Post[], currentPost: Post, locales:
   const slug = getPostSlug(currentPost)
   const urls: Record<string, string> = {}
   for (const locale of locales) {
-    const match = posts.find((p) => getPostLocale(p) === locale && getPostSlug(p) === slug)
+    const match = getPublishedPosts(posts).find((p) => getPostLocale(p) === locale && getPostSlug(p) === slug)
     if (match) {
       urls[locale] = getPostHref(match)
     } else {
@@ -70,12 +71,18 @@ export function buildLocaleSwitchUrls(posts: Post[], currentPost: Post, locales:
   return urls
 }
 
-export function buildListingSwitchUrls(locales: string[]): Record<string, string> {
-  const urls: Record<string, string> = {}
-  for (const locale of locales) {
-    urls[locale] = `/${locale}`
-  }
-  return urls
+/** Locale switch targets for a post page: every UI locale, so the header toggle always navigates. */
+export function postLocaleSwitchUrls(posts: Post[], currentPost: Post): Record<string, string> {
+  return buildLocaleSwitchUrls(posts, currentPost, Object.keys(ui))
+}
+
+/** Neighbours in the same locale, newest first: `prev` is newer, `next` is older. */
+export function getAdjacentPosts(posts: Post[], current: Post): { prev?: Post; next?: Post } {
+  const locale = getPostLocale(current)
+  const list = getPublishedPosts(posts).filter((p) => getPostLocale(p) === locale)
+  const index = list.findIndex((p) => p.id === current.id)
+  if (index === -1) return { prev: undefined, next: undefined }
+  return { prev: list[index - 1], next: list[index + 1] }
 }
 
 export function formatDate(date: Date, locale = 'en'): string {
@@ -91,23 +98,4 @@ export function getReadingTime(body: string): number {
   const text = body.replace(/<[^>]*>/g, '').replace(/\{[^}]*\}/g, '')
   const words = text.split(/\s+/).filter(Boolean).length
   return Math.max(1, Math.ceil(words / 200))
-}
-
-export function getFeaturedPosts(posts: Post[], count = 3): Post[] {
-  return posts.slice(0, count)
-}
-
-export function getNonFeaturedPosts(posts: Post[], featuredCount = 3): Post[] {
-  return posts.slice(featuredCount)
-}
-
-export const POSTS_PER_PAGE = 10
-
-export function paginatePosts(posts: Post[], page: number): { posts: Post[]; totalPages: number } {
-  const totalPages = Math.ceil(posts.length / POSTS_PER_PAGE)
-  const start = (page - 1) * POSTS_PER_PAGE
-  return {
-    posts: posts.slice(start, start + POSTS_PER_PAGE),
-    totalPages,
-  }
 }
