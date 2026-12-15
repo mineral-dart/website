@@ -6,6 +6,7 @@ export const ui = {
     'index.title': 'Articles',
     'index.heading.prefix': 'Latest',
     'index.heading.highlight': 'articles',
+    'index.lead': 'Design notes, migrations and tooling behind Mineral, the Dart framework for Discord bots.',
     'index.empty': 'No articles yet.',
     'index.noResults': 'No articles match your search.',
 
@@ -17,6 +18,7 @@ export const ui = {
     // Post layout
     'post.back': 'Back to writing',
     'post.published': 'Published',
+    'post.minRead': 'min read',
 
 
     // Navbar
@@ -45,6 +47,7 @@ export const ui = {
     'index.title': 'Articles',
     'index.heading.prefix': 'Derniers',
     'index.heading.highlight': 'articles',
+    'index.lead': 'Choix de conception, migrations et outils derrière Mineral, le framework Dart pour créer des bots Discord.',
     'index.empty': 'Aucun article pour le moment.',
     'index.noResults': 'Aucun article ne correspond à votre recherche.',
 
@@ -56,6 +59,7 @@ export const ui = {
     // Post layout
     'post.back': "Retour aux articles",
     'post.published': 'Publié le',
+    'post.minRead': 'min de lecture',
 
 
     // Navbar

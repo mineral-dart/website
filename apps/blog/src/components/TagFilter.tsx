@@ -7,15 +7,6 @@ interface TagFilterProps {
   locale?: string
 }
 
-function TagIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" />
-      <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" />
-    </svg>
-  )
-}
-
 function SearchIcon({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -41,7 +32,7 @@ function writeURL(selectedTags: string[], query: string) {
   window.history.replaceState(null, '', url)
 }
 
-export function TagFilter({ tags, initialTags = [], locale = 'en' }: TagFilterProps) {
+export function TagFilter({ tags, initialTags = [], locale = 'fr' }: TagFilterProps) {
   const t = useTranslations(locale)
   const [selectedTags, setSelectedTags] = useState<string[]>(initialTags)
   const [query, setQuery] = useState<string>('')
@@ -59,6 +50,14 @@ export function TagFilter({ tags, initialTags = [], locale = 'en' }: TagFilterPr
   }
 
   const [visibleCount, setVisibleCount] = useState<number | null>(null)
+  // Recount when the listing switches locale: cards of the other locale are hidden.
+  const [localeTick, setLocaleTick] = useState(0)
+
+  useEffect(() => {
+    const onLocale = () => setLocaleTick((n) => n + 1)
+    window.addEventListener('locale:change', onLocale)
+    return () => window.removeEventListener('locale:change', onLocale)
+  }, [])
   const hasActiveFilter = selectedTags.length > 0 || query.trim().length > 0
 
   useEffect(() => {
@@ -84,53 +83,49 @@ export function TagFilter({ tags, initialTags = [], locale = 'en' }: TagFilterPr
     setVisibleCount(count)
     writeURL(selectedTags, query)
     window.dispatchEvent(new Event('tags:filter'))
-  }, [selectedTags, query])
+  }, [selectedTags, query, localeTick])
 
   return (
     <>
-      <div className="mb-10 space-y-4">
-        <div className="relative">
-          <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-4 border-b border-border px-12 py-5 max-[900px]:px-5">
+        <label className="relative w-full max-w-xs">
+          <span className="sr-only">{t('tagFilter.placeholder')}</span>
+          <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground" />
           <input
-            type="text"
+            type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('tagFilter.placeholder')}
-            className="w-full rounded-md border border-border bg-transparent pl-10 pr-4 py-2 max-w-sm text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-primary/50"
+            className="h-9 w-full rounded-[5px] border border-border bg-transparent pr-3 pl-9 text-[13px] text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-primary"
           />
-        </div>
+        </label>
 
-        <div className="flex items-center gap-3 flex-wrap">
-          {tags.map((tag) => {
-            const active = selectedTags.includes(tag.name)
-            return (
-              <button
-                key={tag.name}
-                type="button"
-                onClick={() => toggleTag(tag.name)}
-                className={`flex items-center gap-1.5 rounded-md border px-4 py-1.5 text-sm transition-colors cursor-pointer border-dashed ${
-                  active
-                    ? 'border-primary/50 bg-primary/5 text-primary font-medium'
-                    : 'border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground'
-                }`}
-              >
-                <TagIcon className="size-3.5" />
-                {tag.name}
-              </button>
-            )
-          })}
-        </div>
+        {tags.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            {tags.map((tag) => {
+              const active = selectedTags.includes(tag.name)
+              return (
+                <button
+                  key={tag.name}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => toggleTag(tag.name)}
+                  className={`cursor-pointer border px-2.5 py-1.5 font-mono text-[11px] leading-none tracking-[.14em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                    active
+                      ? 'border-accent-text text-accent-text'
+                      : 'border-border text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {tag.name}
+                </button>
+              )
+            })}
+          </div>
+        )}
       </div>
 
       {hasActiveFilter && visibleCount === 0 && (
-        <div className="flex flex-col items-center justify-center gap-4 rounded-xl border-2 border-dashed border-border py-20">
-          <svg className="size-10 text-muted-foreground/50" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="11" cy="11" r="8" />
-            <path d="m21 21-4.3-4.3" />
-            <path d="M8 11h6" />
-          </svg>
-          <p className="text-muted-foreground text-lg">{t('index.noResults')}</p>
-        </div>
+        <p className="border-b border-border px-12 py-20 text-center text-muted-foreground max-[900px]:px-5">{t('index.noResults')}</p>
       )}
     </>
   )
