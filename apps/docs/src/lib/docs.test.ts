@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getProjects, type MetaFile } from './docs'
+import { buildNavTree, getProjects, type MetaFile } from './docs'
 
 const entry = (id: string) => ({ id }) as never
 
@@ -33,5 +33,22 @@ describe('getProjects', () => {
     const projects = getProjects([...entries, entry('zeta/default/fr/x')], meta)
     expect(projects.at(-1)?.name).toBe('zeta')
     expect(projects.filter((p) => p.name === 'decouvrir')).toHaveLength(1)
+  })
+})
+
+describe('buildNavTree', () => {
+  const page = (id: string, title: string, order: number) =>
+    ({ id, data: { title, order } }) as never
+
+  it('lists the tab root page (index.mdx) in the sidebar', () => {
+    const entries = [
+      page('decouvrir/default/fr', 'Accueil', 1),
+      page('decouvrir/default/fr/suite', 'Suite', 2),
+    ]
+    const tree = buildNavTree(entries, {}, 'decouvrir', 'default', 'fr')
+    expect(tree.map((item) => [item.title, item.href])).toEqual([
+      ['Accueil', '/fr/decouvrir/'],
+      ['Suite', '/fr/decouvrir/suite'],
+    ])
   })
 })

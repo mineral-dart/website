@@ -3,7 +3,7 @@ import type { I18nMessages } from '../contracts'
 export const i18n: Record<string, I18nMessages> = {
   en: {
     'description': 'Documentation boilerplate for developers.',
-    'footer.description': 'A modern documentation framework built with Astro. Create beautiful, fast, and accessible docs with ease.',
+    'footer.description': 'Mineral is a Dart framework for building Discord bots: it handles the gateway, the REST API and interaction routing.',
     'footer.columns.documentation': 'Documentation',
     'footer.columns.resources': 'Resources',
     'footer.columns.community': 'Community',
@@ -20,7 +20,7 @@ export const i18n: Record<string, I18nMessages> = {
   },
   fr: {
     'description': 'Boilerplate de documentation pour les développeurs.',
-    'footer.description': 'Un framework de documentation moderne construit avec Astro. Créez des docs belles, rapides et accessibles facilement.',
+    'footer.description': 'Mineral est un framework Dart pour écrire des bots Discord : il gère la gateway, l\'API REST et le routage des interactions.',
     'footer.columns.documentation': 'Documentation',
     'footer.columns.resources': 'Ressources',
     'footer.columns.community': 'Communauté',

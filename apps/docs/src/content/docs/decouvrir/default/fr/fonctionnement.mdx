@@ -1,0 +1,36 @@
+---
+title: Comment ça marche
+description: Le trajet d'une interaction, de Discord jusqu'à votre classe, puis de votre réponse jusqu'à Discord.
+icon: workflow
+order: 4
+---
+
+{/* source: packages/core/lib/src/infrastructure/internals/wss/websocket_orchestrator.dart, packages/core/lib/src/infrastructure/internals/wss/shard.dart, packages/core/lib/src/infrastructure/internals/packets/packet_listener.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/command_interaction_create_packet.dart, packages/core/lib/src/infrastructure/internals/marshaller/marshaller.dart, packages/core/lib/src/domains/commands/command_interaction_dispatcher.dart, packages/core/lib/src/domains/events/event_listener.dart, packages/core/lib/src/infrastructure/internals/datastore/request_bucket.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/member_part.dart */}
+
+# Comment ça marche
+
+Voici ce qui se passe quand un membre tape `/ping` et que votre bot répond `Pong!`.
+
+```mermaid
+sequenceDiagram
+    participant D as Discord
+    participant M as Client Mineral
+    participant C as Votre classe
+    D->>M: Interaction reçue sur la gateway
+    M->>M: Payload brut vers objets typés
+    M->>C: handle(ctx, options)
+    C->>M: ctx.interaction.reply(...)
+    M->>D: Requête REST, limites de débit gérées
+```
+
+## Réception
+
+Le client garde une connexion WebSocket ouverte avec la gateway de Discord, une par shard. Chaque message reçu porte un type, par exemple `INTERACTION_CREATE` ou `GUILD_MEMBER_ADD`. Mineral le transmet au listener qui gère ce type.
+
+## Traduction et routage
+
+Le payload JSON devient un objet Dart : un `Member`, un `Guild`, un contexte de commande. Si vous avez configuré un cache, les entités y sont enregistrées, et les lectures suivantes passent par lui avant l'API REST. Mineral appelle ensuite votre classe : la commande par son nom, le bouton ou la modale par son `customId`, l'event par son type.
+
+## Réponse
+
+Votre handler répond en appelant des méthodes sur les objets reçus, comme `ctx.interaction.reply`. Chaque méthode envoie une requête à l'API REST. Mineral met ces requêtes en file par route et attend quand Discord signale une limite de débit. Si le handler d'une commande lève une erreur, elle est transmise à `client.onCommandError` et le bot continue de tourner.

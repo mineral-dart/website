@@ -194,22 +194,32 @@ export function buildNavTree(
     let currentLevel = root
     let currentPath = `${project}/${version}/${locale}`
 
+    const pageItem = (): NavItem => {
+      const access = resolvePageAccess(entry.id, entry.data.auth, metaFiles)
+      return {
+        type: 'page',
+        title: entry.data.title,
+        slug: entry.id,
+        href: buildHref(entry),
+        icon: entry.data.icon,
+        order: entry.data.order ?? Infinity,
+        requiresAuth: access.enabled || undefined,
+        requiredRoles: access.roles.length ? access.roles : undefined,
+      }
+    }
+
+    // The tab's root page (index.mdx) has no segments of its own.
+    if (segments.length === 0) {
+      root.push(pageItem())
+      continue
+    }
+
     for (let i = 0; i < segments.length; i++) {
       const segment = segments[i]
       const isLast = i === segments.length - 1
 
       if (isLast) {
-        const access = resolvePageAccess(entry.id, entry.data.auth, metaFiles)
-        currentLevel.push({
-          type: 'page',
-          title: entry.data.title,
-          slug: entry.id,
-          href: buildHref(entry),
-          icon: entry.data.icon,
-          order: entry.data.order ?? Infinity,
-          requiresAuth: access.enabled || undefined,
-          requiredRoles: access.roles.length ? access.roles : undefined,
-        })
+        currentLevel.push(pageItem())
       } else {
         currentPath += `/${segment}`
 

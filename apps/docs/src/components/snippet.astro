@@ -5,7 +5,7 @@ import { extractRegion } from '@explainer/mdx/region'
 interface Props {
   file: string
   region?: string
-  lang?: 'dart' | 'yaml' | 'json' | 'sh' | 'ini'
+  lang?: 'dart' | 'yaml' | 'json' | 'sh' | 'ini' | 'javascript'
   title?: string
 }
 
@@ -22,10 +22,10 @@ if (source === undefined) throw new Error(`Snippet not found: ${file}`)
 const code = extractRegion(source, region)
 ---
 
-<div class="not-prose my-6 overflow-hidden rounded-md border border-border bg-card">
+<div class="code-block not-prose my-6 overflow-hidden rounded-md border border-border bg-card">
   {
     title && (
-      <div class="border-b border-border bg-card px-3 py-1.5 font-mono text-xs text-muted-foreground">
+      <div class="code-block-header border-b border-border bg-card px-3 py-1.5 font-mono text-xs text-muted-foreground">
         {title}
       </div>
     )
