@@ -56,7 +56,7 @@ export const ui = {
     'build.command.title': 'Write a command',
     'build.command.body': 'A command is a class: its name, its description, what it replies.',
     'build.start.title': 'Start the bot',
-    'build.start.body': 'Register the command and connect. The token comes from the TOKEN variable.',
+    'build.start.body': 'Register the command and connect. The token, intents and other settings are read from your .env file.',
 
     // Landing: compare
     'compare.eyebrow': 'Compare',
@@ -72,7 +72,8 @@ export const ui = {
     'compare.js.slash': 'Separate deploy script over REST',
     'compare.js.cache': 'In memory',
     'compare.mineral.guild': 'Two events: guild and private',
-    'compare.mineral.slash': 'Synced at startup, skipped if unchanged',
+    'compare.mineral.slash': 'Synced by Mineral at startup, no deploy script',
+    'compare.note': 'Reading message content requires the privileged Message Content intent, in all three libraries.',
     'compare.mineral.cache': 'In memory or external, with mineral_cache',
     'compare.nyxx.guild': 'One event, check guildId',
     'compare.nyxx.slash': 'Extra package: nyxx_commands',
@@ -235,7 +236,7 @@ export const ui = {
     'build.command.title': 'Écrire une commande',
     'build.command.body': 'Une commande est une classe : son nom, sa description, sa réponse.',
     'build.start.title': 'Lancer le bot',
-    'build.start.body': 'Enregistrez la commande et connectez-vous. Le token vient de la variable TOKEN.',
+    'build.start.body': 'Enregistrez la commande et connectez-vous. Le token, les intents et les autres réglages sont lus dans votre fichier .env.',
 
     // Landing: compare
     'compare.eyebrow': 'Comparer',
@@ -251,7 +252,8 @@ export const ui = {
     'compare.js.slash': 'Script de déploiement séparé via REST',
     'compare.js.cache': 'En mémoire',
     'compare.mineral.guild': 'Deux events : serveur et privé',
-    'compare.mineral.slash': 'Synchronisées au démarrage, ignorées si inchangées',
+    'compare.mineral.slash': 'Synchronisées par Mineral au démarrage, sans script de déploiement',
+    'compare.note': "Lire le contenu des messages demande l'intent privilégié Message Content, dans les trois bibliothèques.",
     'compare.mineral.cache': 'En mémoire ou externe, avec mineral_cache',
     'compare.nyxx.guild': 'Un seul event, tester guildId',
     'compare.nyxx.slash': 'Paquet en plus : nyxx_commands',

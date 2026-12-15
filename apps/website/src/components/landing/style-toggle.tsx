@@ -79,6 +79,7 @@ export function CompareGrid({ js, mineralFunctional, mineralClass, nyxx }: Props
   const [style, setStyle] = useState<Style>('functional')
 
   return (
+    <>
     <div className="grid border-b border-border grid-cols-1 min-[901px]:grid-cols-3">
       <div className={`${COLUMN} min-[901px]:border-r-transparent`}>
         <Header chip="JavaScript">Discord.js</Header>
@@ -121,5 +122,7 @@ export function CompareGrid({ js, mineralFunctional, mineralClass, nyxx }: Props
         <Rows column="nyxx" />
       </div>
     </div>
+    <p className="border-b border-border px-5 py-3 text-xs text-muted-foreground min-[901px]:px-12">{t('compare.note')}</p>
+    </>
   )
 }
