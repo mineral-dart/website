@@ -1,3 +1,4 @@
+// #region quickstart
 import 'package:mineral/api.dart';
 
 final class PingCommand implements CommandDeclaration {
@@ -20,3 +21,4 @@ void main() async {
   client.register(PingCommand.new);
   await client.init();
 }
+// #endregion

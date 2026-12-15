@@ -59,6 +59,10 @@ Le bot répond `Pong!` au message `!ping` et ignore les autres bots. Discord.js 
 
 En style classe, la classe s'enregistre avec `client.register(PingListener.new)`.
 
+:::callout{variant="warning"}
+Ces exemples lisent le contenu des messages. Il faut pour cela l'intent privilégié Message Content : activez-le dans le portail développeur de Discord et ajoutez `Intent.messageContent` à la valeur de `INTENT`. `Intent.allNonPrivileged` ne l'inclut pas.
+:::
+
 | | Discord.js | Mineral | Nyxx |
 |---|---|---|---|
 | Serveur ou message privé | Un seul event, tester `message.guild` | Deux events : `events.guild` et `events.private` | Un seul event, tester `guildId` |
