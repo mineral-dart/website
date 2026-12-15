@@ -1,0 +1,123 @@
+---
+title: Gagner en productivité avec le rechargement à chaud
+description: Comment Mineral recharge le code d'un bot Discord à chaque sauvegarde, sans couper la connexion à Discord.
+short_description: Recharger le code d'un bot à chaque sauvegarde, sans couper la connexion à Discord.
+date: 2025-10-07
+tags: [hmr, outillage]
+status: published
+author: leadcode_dev
+---
+
+{/* source: core packages/core/CHANGELOG.md (5.0.0, Highlights, Breaking changes, Migration), packages/core/pubspec.yaml (clé hmr), packages/core/lib/src/infrastructure/internals/packets/listeners/ready_packet.dart (registerGlobal), docs outillage/default/fr/hmr.mdx, paquet hmr 2.1.0 (README), https://discord.com/developers/docs/events/gateway#identifying ; code vérifié : tools/snippets/lib/blog/hmr_main.dart */}
+
+Le HMR (Hot Module Replacement) recharge uniquement le code modifié, sans relancer toute l'application. Cette fonctionnalité vient du monde du web, où elle évite de rafraîchir la page à chaque modification.
+
+En développement, elle raccourcit chaque itération : vous sauvegardez, et le changement est déjà actif.
+
+:::callout{variant="info"}
+Cet article explique comment le rechargement à chaud fonctionne dans Mineral. Pour l'installer et le lancer, voir la page [Rechargement à chaud](/fr/outillage/hmr) de la documentation.
+:::
+
+## Ce que fait le web
+
+[Vite](https://vite.dev), créé par [Evan You](https://github.com/yyx990803), a largement remplacé Webpack dans les applications web. Il recharge la page presque instantanément à chaque sauvegarde.
+
+Vite repose sur un dialogue entre un serveur de développement et le navigateur :
+
+1. **Initialisation** : au lancement, le serveur surveille les fichiers du projet. Il injecte aussi un petit script dans la page, qui ouvre une connexion WebSocket vers le serveur.
+2. **Détection** : quand vous sauvegardez un fichier, le serveur le voit tout de suite.
+3. **Analyse** : le serveur parcourt le graphe de dépendances pour trouver les modules touchés. Comme Vite s'appuie sur les modules ES natifs du navigateur, cette analyse est très rapide, et seule la partie modifiée est reconstruite.
+4. **Envoi** : le serveur envoie le nouveau code des modules modifiés par la WebSocket.
+5. **Remplacement** : le script remplace l'ancien code par le nouveau directement en mémoire, sans recharger la page. Avec React ou Vue, seul le composant concerné est mis à jour, et son état est conservé (par exemple le texte saisi dans un formulaire).
+
+Le retour est presque immédiat, et le cycle de développement s'en trouve nettement raccourci.
+
+## Le cas d'un bot Discord
+
+Ce modèle ne se transpose pas tel quel à Mineral. L'« interface » d'un bot, c'est l'application Discord elle-même, et il n'y a rien à recharger de ce côté. Tout se passe côté serveur : c'est le processus du bot qui doit prendre le nouveau code.
+
+Partons d'un exemple. Vous ajoutez un `print` dans le point d'entrée du bot :
+
+```dart [bin/main.dart]
+void main(List<String> args) async {
+  print('Hello World !'); // [!code ++]
+
+  final client = ClientBuilder()
+      .setIntent(Intent.allNonPrivileged)
+      .build();
+
+  client.events.ready((bot) {
+    client.logger.info('Bot prêt : ${bot.username}');
+  });
+
+  await client.init();
+}
+```
+
+À la sauvegarde, vous voulez voir `Hello World !` dans la console, sans relancer le bot à la main.
+
+Dart ne peut pas importer de code à la volée comme JavaScript. En revanche, la machine virtuelle Dart sait remplacer le code d'un programme en cours d'exécution : c'est le hot reload que Flutter utilise. Elle l'expose via son VM service.
+
+## Comment ça marche depuis Mineral 5
+
+Mineral ne recharge pas le code lui-même. Il s'appuie sur [`hmr`](https://pub.dev/packages/hmr), un paquet Dart pour les applications en ligne de commande. `hmr` lance votre bot en le rattachant au VM service, surveille les fichiers du projet et, à chaque sauvegarde, remplace le code dans le processus en cours.
+
+Le bot tourne donc dans un seul processus, et ce processus n'est pas relancé. La connexion à la gateway Discord et l'état en mémoire sont conservés d'un rechargement à l'autre.
+
+Votre `main` reste un `main` Dart standard. Il suffit d'ajouter `hmr` aux dépendances de développement :
+
+```yaml [pubspec.yaml]
+dev_dependencies:
+  hmr: ^2.0.0
+```
+
+Puis de lancer le bot avec :
+
+```sh
+dart run hmr
+```
+
+Par défaut, `hmr` lance `bin/<nom du paquet>.dart`. Si votre point d'entrée est ailleurs, indiquez-le sous la clé `hmr` du `pubspec.yaml` :
+
+```yaml [pubspec.yaml]
+hmr:
+  entrypoint: bin/main.dart
+```
+
+Certains changements ne peuvent pas être appliqués à chaud, par exemple un champ ajouté à une classe. Dans ce cas, `hmr` fait un redémarrage complet (hot restart) : il arrête le processus du bot et le relance. Vous pouvez aussi le demander avec la touche `R`.
+
+:::callout{variant="note" title="Avant Mineral 5"}
+Les versions précédentes de Mineral embarquaient leur propre système : un processus parent surveillait les fichiers, recompilait le bot en un nouveau binaire et le lançait comme processus enfant. Le `main` du bot devait recevoir un `SendPort` et le passer à `ClientBuilder.setHmrDevPort`. Ce modèle à deux processus a été supprimé dans la version 5.0.0.
+:::
+
+## Les contraintes de Discord
+
+Dans sa [documentation officielle](https://discord.com/developers/docs/events/gateway#identifying), Discord limite le nombre de connexions à sa gateway : 1000 identifications par période de 24 heures.
+
+Un bot qui se reconnecte à chaque sauvegarde atteindrait vite cette limite. C'est la raison pour laquelle le rechargement à chaud ne doit pas couper la connexion.
+
+Avec `hmr`, un rechargement à chaud ne touche pas à la WebSocket : la session reste ouverte et aucune nouvelle identification n'est envoyée. Seul un redémarrage complet ouvre une nouvelle connexion.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant U as Développeur
+    participant H as hmr
+    participant B as Processus du bot
+    participant D as Discord (gateway)
+
+    H->>B: Lance le bot, rattaché au VM service
+    B->>D: Ouvre la connexion (une identification)
+
+    U->>H: Sauvegarde un fichier
+    H->>B: Recharge le code via le VM service
+    Note over B,D: La connexion et l'état en mémoire sont conservés
+
+    U->>H: Change la forme d'une classe ou appuie sur R
+    H->>B: Arrête et relance le processus
+    B->>D: Ouvre une nouvelle connexion
+```
+
+:::callout{variant="warning"}
+Les [commandes slash](/fr/guides/commandes/slash-commands) globales sont envoyées à Discord à la réception de l'event `READY`, c'est-à-dire au démarrage du bot. Un rechargement à chaud ne les renvoie pas : après avoir ajouté ou modifié une commande, faites un redémarrage complet avec `R`.
+:::
