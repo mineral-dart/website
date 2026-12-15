@@ -94,6 +94,9 @@ function SidebarItem({ item, currentPath, depth = 0 }: { item: NavItem; currentP
       <li>
         <a
           href={item.href}
+          // Sidebar pages are fetched as soon as they are visible, so a click
+          // swaps the page without waiting for the network.
+          data-astro-prefetch="viewport"
           className={cn(
             'flex items-center gap-2.5 px-4 py-[7px] text-sm transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary',
             isActive
