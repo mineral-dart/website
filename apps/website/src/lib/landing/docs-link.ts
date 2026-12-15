@@ -4,9 +4,9 @@ import type { Locale } from './use-locale'
 // apps/docs/src/lib/url-slugs.ts.
 const DOCS_PAGES = {
   home: { en: '/en/discover/', fr: '/fr/decouvrir/' },
-  testing: { en: '/en/tooling/testing', fr: '/fr/outillage/tests' },
-  cache: { en: '/en/tooling/cache', fr: '/fr/outillage/cache' },
-  serverOrPrivate: { en: '/en/guides/events/server-or-private', fr: '/fr/guides/events/serveur-ou-prive' },
+  testing: { en: '/en/tooling/testing/', fr: '/fr/outillage/tests/' },
+  cache: { en: '/en/tooling/cache/', fr: '/fr/outillage/cache/' },
+  serverOrPrivate: { en: '/en/guides/events/server-or-private/', fr: '/fr/guides/events/serveur-ou-prive/' },
   deployment: { en: '/en/deployment/', fr: '/fr/deploiement/' },
 } satisfies Record<string, Record<Locale, string>>
 

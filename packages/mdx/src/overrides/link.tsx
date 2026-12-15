@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { cn } from '@explainer/ui'
+import { cn, withTrailingSlash } from '@explainer/ui'
 
 export function Link({
   className,
@@ -10,7 +10,7 @@ export function Link({
   const isExternal = href?.startsWith('http')
   return (
     <a
-      href={href}
+      href={href ? withTrailingSlash(href) : href}
       className={cn(
         'text-accent-text underline-offset-4 hover:underline',
         className,

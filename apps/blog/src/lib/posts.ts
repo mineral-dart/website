@@ -51,7 +51,8 @@ export function getPostSlug(post: Post): string {
 }
 
 export function getPostHref(post: Post): string {
-  return `/${getPostLocale(post)}/${getPostSlug(post)}`
+  // Trailing slash: the host serves slug/index.html and redirects /slug to /slug/.
+  return `/${getPostLocale(post)}/${getPostSlug(post)}/`
 }
 
 export function getPostsByLocale(posts: Post[], locale: string): Post[] {

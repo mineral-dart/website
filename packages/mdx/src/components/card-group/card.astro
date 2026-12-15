@@ -1,6 +1,6 @@
 ---
 import { Icon } from '@iconify/react'
-import { cn } from '@explainer/ui'
+import { cn, withTrailingSlash } from '@explainer/ui'
 
 interface Props {
   label: string
@@ -13,7 +13,7 @@ const Tag = href ? 'a' : 'div'
 ---
 
 <Tag
-  href={href}
+  href={href ? withTrailingSlash(href) : href}
   class={cn(
     'group flex min-w-0 flex-col gap-2 border-r border-b border-border px-5 py-5 transition-colors',
     href && 'hover:bg-soft focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary',

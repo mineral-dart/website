@@ -7,14 +7,14 @@ describe('siteHeaderLinks', () => {
     expect(links.home).toBe('https://mineral.dev')
     expect(links.docs).toBe('https://docs.mineral.dev/')
     expect(links.guide).toBe('https://docs.mineral.dev/fr/guides/')
-    expect(links.quickstart).toBe('https://docs.mineral.dev/fr/decouvrir/demarrage-rapide')
+    expect(links.quickstart).toBe('https://docs.mineral.dev/fr/decouvrir/demarrage-rapide/')
     expect(links.blog).toBe('https://blog.mineral.dev')
   })
 
   it('points the quickstart link at the docs page in the page locale', () => {
     const urls = { docs: 'https://docs.mineral.dev' }
-    expect(siteHeaderLinks(urls, 'en').quickstart).toBe('https://docs.mineral.dev/en/discover/quickstart')
-    expect(siteHeaderLinks(urls, 'fr').quickstart).toBe('https://docs.mineral.dev/fr/decouvrir/demarrage-rapide')
+    expect(siteHeaderLinks(urls, 'en').quickstart).toBe('https://docs.mineral.dev/en/discover/quickstart/')
+    expect(siteHeaderLinks(urls, 'fr').quickstart).toBe('https://docs.mineral.dev/fr/decouvrir/demarrage-rapide/')
   })
 
   it('points the guide link at the guides section, not the docs root', () => {
@@ -25,8 +25,8 @@ describe('siteHeaderLinks', () => {
   })
 
   it('uses the English quickstart for other or missing locales', () => {
-    expect(siteHeaderLinks({}, 'de').quickstart).toBe('/en/discover/quickstart')
-    expect(siteHeaderLinks().quickstart).toBe('/en/discover/quickstart')
+    expect(siteHeaderLinks({}, 'de').quickstart).toBe('/en/discover/quickstart/')
+    expect(siteHeaderLinks().quickstart).toBe('/en/discover/quickstart/')
   })
 
   it('falls back to same-origin paths without overrides', () => {

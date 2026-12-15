@@ -46,3 +46,4 @@ export {
   type SiteHeaderLinks,
 } from './lib/site-header'
 
+export { withTrailingSlash } from './lib/url'
