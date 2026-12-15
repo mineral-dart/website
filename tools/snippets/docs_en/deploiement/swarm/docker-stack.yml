@@ -1,0 +1,25 @@
+services:
+  bot:
+    image: registry.example.com/my-bot:1.0.0
+    environment:
+      DISCORD_REST_API_VERSION: "10"
+      DISCORD_WS_VERSION: "10"
+      INTENT: "53575421"
+      LOG_LEVEL: WARN
+    secrets:
+      - discord_token
+    stop_grace_period: 30s
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+        delay: 10s
+      update_config:
+        order: stop-first
+        failure_action: rollback
+      rollback_config:
+        order: stop-first
+
+secrets:
+  discord_token:
+    external: true

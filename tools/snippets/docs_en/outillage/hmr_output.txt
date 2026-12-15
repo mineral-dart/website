@@ -1,0 +1,5 @@
+HMR v2.1.0 ready in … ms
+
+→ Entrypoint: bin/main.dart
+
+11:41:41 [hmr] hot restart bin/main.dart (x2)

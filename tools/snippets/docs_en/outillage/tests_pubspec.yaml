@@ -1,0 +1,7 @@
+dev_dependencies:
+  test: ^1.28.0
+  mineral_test:
+    git:
+      url: https://github.com/mineral-dart/mineral
+      path: packages/test
+      ref: 6fa7b859a5164a0c44c60434aad93ed02328a161

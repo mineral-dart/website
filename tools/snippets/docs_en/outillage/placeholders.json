@@ -1,0 +1,8 @@
+{
+  "commands": {
+    "status": {
+      "name": { "_default": "status" },
+      "description": { "_default": "{{ bot.name }} status on {{ env.GUILD_NAME }}" }
+    }
+  }
+}
