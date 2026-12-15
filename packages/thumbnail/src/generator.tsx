@@ -36,6 +36,26 @@ const STRATA_ROWS = 24
 // Big gem on the right, in 14px pixels.
 const GEM_PIXEL = 14
 
+// Text column: width, and the height left between the eyebrow and the crystals.
+const TEXT_WIDTH = 800
+const TEXT_BUDGET = 250
+const TITLE_SIZES = [80, 72, 64, 56, 48]
+const DESCRIPTION_SIZE = 30
+
+/** Rough line count: a Space Grotesk glyph averages about 0.58 of the font size in width (French text, measured on the rendered thumbnails). */
+function lineCount(text: string, size: number): number {
+  return Math.ceil((text.length * size * 0.58) / TEXT_WIDTH)
+}
+
+/** Largest title that fits in three lines; the description only when both fit above the crystals. */
+function fitText(title: string, description?: string): { titleSize: number; showDescription: boolean } {
+  const fits = (size: number) => lineCount(title, size) <= 3 && lineCount(title, size) * size * 1.04 <= TEXT_BUDGET - 20
+  const titleSize = TITLE_SIZES.find(fits) ?? TITLE_SIZES[TITLE_SIZES.length - 1]
+  const titleHeight = Math.min(3, lineCount(title, titleSize)) * titleSize * 1.04
+  const descriptionHeight = description ? 20 + Math.min(2, lineCount(description, DESCRIPTION_SIZE)) * DESCRIPTION_SIZE * 1.35 : 0
+  return { titleSize, showDescription: Boolean(description) && titleHeight + descriptionHeight <= TEXT_BUDGET }
+}
+
 export interface ThumbnailOptions {
   headline?: string
   title: string
@@ -53,10 +73,7 @@ export async function generateThumbnail(options: ThumbnailOptions): Promise<stri
     textTransform: 'uppercase' as const,
   }
   const eyebrow = [headline, 'Dart', 'Discord'].filter(Boolean).join(' · ')
-  // Keep the text above the crystals: long titles get a smaller size, and a
-  // title long enough to need three lines drops the description.
-  const titleSize = title.length <= 36 ? 66 : title.length <= 56 ? 56 : 48
-  const showDescription = Boolean(description) && title.length <= 56
+  const { titleSize, showDescription } = fitText(title, description)
 
   const gemWidth = GEM[0].length * GEM_PIXEL
   const gemHeight = GEM.length * GEM_PIXEL
@@ -106,24 +123,24 @@ export async function generateThumbnail(options: ThumbnailOptions): Promise<stri
           position: 'absolute',
           left: PADDING,
           top: 50,
-          width: 760,
+          width: TEXT_WIDTH,
           display: 'flex',
           flexDirection: 'column',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <img src={logo} width={34} height={37} />
-          <span style={{ fontSize: 32, fontWeight: 500, letterSpacing: '-0.02em' }}>Mineral</span>
+          <img src={logo} width={38} height={41} />
+          <span style={{ fontSize: 36, fontWeight: 500, letterSpacing: '-0.02em' }}>Mineral</span>
         </div>
 
-        <span style={{ ...mono, marginTop: 44, fontSize: 20, color: accent }}>{eyebrow}</span>
+        <span style={{ ...mono, marginTop: 40, fontSize: 22, color: accent }}>{eyebrow}</span>
         <div
           style={{
             display: 'block',
             marginTop: 18,
             fontSize: titleSize,
             fontWeight: 500,
-            lineHeight: 1.05,
+            lineHeight: 1.04,
             letterSpacing: '-0.035em',
             lineClamp: 3,
             overflow: 'hidden',
@@ -136,8 +153,8 @@ export async function generateThumbnail(options: ThumbnailOptions): Promise<stri
             style={{
               display: 'block',
               marginTop: 20,
-              fontSize: 28,
-              lineHeight: 1.4,
+              fontSize: DESCRIPTION_SIZE,
+              lineHeight: 1.35,
               color: color.muted,
               lineClamp: 2,
               overflow: 'hidden',
