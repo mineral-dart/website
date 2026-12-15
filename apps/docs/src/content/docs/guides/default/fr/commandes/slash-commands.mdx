@@ -1,0 +1,71 @@
+---
+title: Commandes slash
+description: Déclarez une commande slash avec une classe CommandDeclaration ou avec client.commands.declare, puis répondez à l'interaction.
+icon: square-slash
+order: 1
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/api/common/commands/command_declaration.dart, packages/core/lib/src/api/common/commands/builder/command_declaration_builder.dart, packages/core/lib/src/api/common/commands/command_helper.dart, packages/core/lib/src/api/common/commands/command_context_type.dart, packages/core/lib/src/api/common/commands/application_integration_type.dart, packages/core/lib/src/api/common/commands/interaction_context_type.dart, packages/core/lib/src/domains/commands/command_declaration_bucket.dart, packages/core/lib/src/domains/commands/command_handler.dart, packages/core/lib/src/domains/commands/command_context.dart, packages/core/lib/src/domains/commands/contexts/guild_command_context.dart, packages/core/lib/src/domains/commands/contexts/global_command_context.dart, packages/core/lib/src/domains/commands/command_interaction_dispatcher.dart, packages/core/lib/src/domains/commands/command_interaction_manager.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/ready_packet.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/guild_create_packet.dart */}
+
+# Commandes slash
+
+Une commande slash est une commande que les membres tapent avec `/` dans Discord. Mineral propose deux écritures : une classe qui implémente `CommandDeclaration`, ou une fonction passée à `client.commands.declare`. Les deux produisent la même commande.
+
+## Avec une classe
+
+La classe implémente `CommandDeclaration`. Sa méthode `build()` renvoie un `CommandDeclarationBuilder` qui décrit la commande :
+
+<Snippet file="lib/docs/mon_bot/lib/ping/ping_command.dart" label="lib/ping/ping_command.dart" />
+
+- **`setName`** fixe le nom tapé après `/`. Mineral le met en minuscules et vérifie qu'il respecte les règles de Discord : 1 à 32 caractères, lettres minuscules, chiffres, `-`, `_` et `'`, ainsi que les caractères devanagari et thaïs. Un nom invalide lève une `CommandNameException`.
+- **`setDescription`** est obligatoire. Sans description, l'envoi de la commande à Discord échoue avec une `MissingPropertyException`.
+- **`setHandle`** reçoit la fonction appelée quand un membre utilise la commande.
+
+Enregistrez ensuite la classe sur le client, directement ou depuis un [provider](/fr/guides/concepts/providers) :
+
+<Snippet file="lib/docs/commandes/slash_commands.dart" region="register" before="minimal" beforeFile="lib/docs/concepts/client.dart" />
+
+## Avec une fonction
+
+`client.commands.declare` vous donne le même `CommandDeclarationBuilder`, sans classe. La commande est enregistrée immédiatement :
+
+<Snippet file="lib/docs/commandes/slash_commands.dart" region="functional" />
+
+:::callout{variant="warning"}
+Typez toujours les paramètres du handler : `(GuildCommandContext ctx, CommandOptions options)`. Sans type, Dart ne déduit pas `GuildCommandContext` : l'analyseur considère `ctx` comme pouvant être `null` et refuse `ctx.interaction`.
+:::
+
+## Le handler
+
+Un handler reçoit deux arguments :
+
+- **le contexte**, qui décrit l'interaction. `ctx.interaction` sert à répondre, `ctx.channel` donne le salon d'où vient la commande, quand Mineral le connaît (sinon `null`).
+- **les options** saisies par le membre. Voir [Options](/fr/guides/commandes/options).
+
+Le type du contexte dépend de l'endroit où la commande est utilisée. Sur un serveur, Mineral passe un `GuildCommandContext`, qui donne aussi `ctx.member` et `ctx.guild`. En dehors d'un serveur, il passe un `GlobalCommandContext`, qui donne `ctx.user`.
+
+Pour répondre, appelez `ctx.interaction.reply`. Le paramètre `ephemeral: true` rend la réponse visible du seul membre qui a lancé la commande.
+
+## Commandes de serveur et commandes globales
+
+Par défaut, une commande est une commande de serveur (`CommandContextType.guild`). Mineral l'envoie à Discord pour chaque serveur du bot, à la réception de l'event `GUILD_CREATE`. Si la liste des commandes n'a pas changé pour un serveur, Mineral ne la renvoie pas tant que le processus tourne.
+
+Une commande globale (`CommandContextType.global`) est envoyée une seule fois, à la réception de l'event `READY`. Elle peut être utilisée sur un serveur comme en message privé. Son handler peut donc recevoir un `GuildCommandContext` ou un `GlobalCommandContext` : typez-le avec `CommandContext` et distinguez les cas.
+
+<Snippet file="lib/docs/commandes/slash_commands.dart" region="global" />
+
+:::callout{variant="warning"}
+Si le handler d'une commande globale est typé `GuildCommandContext`, son appel échoue quand la commande est utilisée en message privé. L'erreur arrive dans [`onCommandError`](/fr/guides/commandes/erreurs).
+:::
+
+`setIntegrationTypes` et `setInteractionContexts` précisent où la commande est disponible : installation sur un serveur ou par un utilisateur, et serveur, message privé avec le bot ou conversation privée.
+
+<Snippet file="lib/docs/commandes/slash_commands.dart" region="contexts" before="global" />
+
+:::callout{variant="warning"}
+Avec `ApplicationIntegrationType.userInstall`, un membre peut utiliser la commande sur un serveur où le bot n'est pas. L'interaction porte alors un serveur, et Mineral prépare un `GuildCommandContext` en lisant le membre et le serveur. Cette lecture risque d'échouer pour un serveur que le bot n'a pas rejoint : le handler n'est alors pas appelé. Testez ce cas avant de vous y fier.
+:::
+
+Pour la liste complète des membres, voir [CommandDeclarationBuilder](https://pub.dev/documentation/mineral/latest/mineral/CommandDeclarationBuilder-class.html) sur pub.dev.

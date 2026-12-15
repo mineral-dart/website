@@ -1,80 +1,32 @@
-import { MobileMenu as MobileMenuShell, LocaleSwitcher } from '@explainer/ui'
-import type { AppLink } from '@explainer/ui'
-import { Sidebar } from './sidebar'
-import { VersionSwitcher } from './version-switcher'
+import { MobileMenu as MobileMenuShell } from '@explainer/ui'
 import type { NavItem } from '../lib/docs'
+import { docsStrings } from '../lib/ui-strings'
+import { SearchCommand } from './search-command'
+import { Sidebar } from './sidebar'
 
 interface MobileMenuProps {
+  locale: string
   items: NavItem[]
   currentPath: string
-  locales: string[]
-  currentLocale: string
-  localeSwitchUrls: Record<string, string>
-  versions: string[]
-  currentVersion: string
-  hasVersioning: boolean
-  versionSwitchUrls: Record<string, string>
-  appLinks?: AppLink[]
   authEnabled?: boolean
 }
 
-export function MobileMenu({
-  items,
-  currentPath,
-  locales,
-  currentLocale,
-  localeSwitchUrls,
-  versions,
-  currentVersion,
-  hasVersioning,
-  versionSwitchUrls,
-  appLinks,
-  authEnabled = false,
-}: MobileMenuProps) {
+/** Below md the sidebar is hidden: this drawer, opened from the tab bar, holds search and navigation. */
+export function MobileMenu({ locale, items, currentPath, authEnabled = false }: MobileMenuProps) {
+  const t = docsStrings(locale)
+
   return (
     <MobileMenuShell
-      breakpoint="lg"
-      footer={
-        <>
-          <LocaleSwitcher
-            locales={locales}
-            currentLocale={currentLocale}
-            switchUrls={localeSwitchUrls}
-            dropUp
-          />
-          <VersionSwitcher
-            versions={versions}
-            currentVersion={currentVersion}
-            hasVersioning={hasVersioning}
-            switchUrls={versionSwitchUrls}
-            dropUp
-          />
-        </>
-      }
+      title={t.menu}
+      openLabel={t.openMenu}
+      closeLabel={t.closeMenu}
+      breakpoint="md"
+      triggerClassName="flex items-center self-stretch border-r border-border px-3.5 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
     >
-      <Sidebar items={items} currentPath={currentPath} authEnabled={authEnabled} />
-      {appLinks && appLinks.length > 0 && (
-        <div className="mt-4 pt-4 border-t">
-          <span className="px-3 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wider">
-            Explainer
-          </span>
-          <nav className="flex flex-col gap-1 mt-1">
-            {appLinks.map((link) => (
-              <a
-                key={link.id}
-                href={link.href}
-                className={`rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-                  link.current
-                    ? 'bg-secondary text-foreground'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-secondary/50'
-                }`}
-              >
-                {link.label}
-              </a>
-            ))}
-          </nav>
-        </div>
-      )}
+      <SearchCommand label={t.search} shortcut={false} />
+      <div className="mt-4">
+        <Sidebar items={items} currentPath={currentPath} authEnabled={authEnabled} />
+      </div>
     </MobileMenuShell>
   )
 }

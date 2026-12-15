@@ -1,0 +1,63 @@
+---
+title: Démarrage rapide
+description: Créez un projet Dart, ajoutez Mineral et lancez un bot qui répond à /ping.
+icon: rocket
+order: 5
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/pubspec.yaml, packages/core/lib/src/infrastructure/internals/environment/app_env.dart, packages/core/lib/src/domains/client/client_builder.dart, packages/core/lib/src/api/common/intent.dart, packages/core/lib/src/api/common/commands/builder/command_declaration_builder.dart, packages/core/lib/src/domains/commands/command_interaction_manager.dart, packages/core/test/unit/client_builder_test.dart */}
+
+# Démarrage rapide
+
+Vous aurez besoin de Dart 3.9 ou plus récent, et d'une application Discord avec un bot. Créez-la dans le [portail développeur de Discord](https://discord.com/developers/applications), copiez le token du bot, puis invitez le bot sur un serveur de test avec les scopes `bot` et `applications.commands`.
+
+::::step-group
+:::step{title="Créer un projet Dart"}
+<Snippet file="docs/introduction/create.sh" lang="sh" />
+:::
+:::step{title="Ajouter Mineral"}
+<Snippet file="docs/introduction/install.sh" lang="sh" />
+:::
+:::step{title="Configurer le fichier .env"}
+Créez un fichier `.env` à la racine du projet. Mineral le lit et le valide au démarrage. Toutes les clés ci-dessous sont obligatoires, sauf `DART_ENV`, qui vaut `development` par défaut. Voir [Environnement](/fr/outillage/environnement).
+
+<Snippet file="docs/introduction/quickstart.env" lang="ini" label=".env" />
+
+`TOKEN` est le token de votre bot. `INTENT` fixe les intents demandés à Discord : `53575421` est la valeur de `Intent.allNonPrivileged`, qui exclut les intents privilégiés.
+:::
+:::step{title="Écrire la commande /ping"}
+Remplacez le contenu de `bin/mon_bot.dart` :
+
+<Snippet file="lib/docs/introduction/quickstart.dart" region="quickstart" label="bin/mon_bot.dart" />
+
+`PingCommand` déclare le nom et la description de la commande, et son handler. `main` construit le client, enregistre la commande et se connecte.
+:::
+:::step{title="Lancer le bot"}
+<Snippet file="docs/introduction/run.sh" lang="sh" />
+
+À la connexion, Mineral envoie la commande `/ping` aux serveurs où le bot est présent. Tapez `/ping` sur votre serveur de test : le bot répond `Pong!`.
+:::
+::::
+
+:::callout{variant="warning"}
+Le token donne le contrôle de votre bot. N'ajoutez pas `.env` à votre dépôt Git.
+:::
+
+## Étapes suivantes
+
+::::card-group{cols=2}
+:::card{label="Comment ça marche" icon="lucide:workflow" href="/fr/decouvrir/fonctionnement"}
+Le trajet d'une interaction, de Discord à votre classe.
+:::
+:::card{label="Ce que vous pouvez construire" icon="lucide:blocks" href="/fr/decouvrir/exemples"}
+Les sept bots d'exemple du dépôt et leurs guides.
+:::
+:::card{label="Commandes slash" icon="lucide:terminal" href="/fr/guides/commandes/slash-commands"}
+Options, sous-commandes, traductions.
+:::
+:::card{label="Rechargement à chaud" icon="lucide:refresh-cw" href="/fr/outillage/hmr"}
+Rechargez le bot à chaque sauvegarde avec `hmr`.
+:::
+::::

@@ -1,0 +1,55 @@
+---
+title: Providers
+description: Un provider regroupe les commandes, events et composants d'une fonctionnalité, et reçoit les appels ready() et dispose().
+icon: package
+order: 2
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/domains/providers/provider.dart, packages/core/lib/src/domains/providers/provider_manager.dart, packages/core/lib/src/domains/client/client_builder.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/domains/common/kernel.dart, packages/core/lib/src/infrastructure/internals/wss/dispatchers/shard_network_error.dart, packages/core/example/main.dart, packages/core/example/poll/poll_provider.dart */}
+
+# Providers
+
+Un provider regroupe tout ce qui forme une fonctionnalité de votre bot : ses commandes, ses events, ses boutons. Votre `main` enregistre un provider par fonctionnalité au lieu d'une longue liste de handlers.
+
+## Écrire un provider
+
+Un provider étend `Provider` et reçoit le `Client` dans son constructeur. Il y enregistre ses handlers avec `client.register` :
+
+<Snippet file="lib/docs/mon_bot/lib/poll/poll_provider.dart" label="lib/poll/poll_provider.dart" />
+
+Le sondage tient dans une classe : la commande `/poll` et ses deux boutons de vote. L'exemple [poll](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/poll) du dépôt suit cette structure.
+
+## Enregistrer les providers
+
+Passez le constructeur de chaque provider à `registerProvider` :
+
+<Snippet file="lib/docs/concepts/providers.dart" region="register" before="minimal" beforeFile="lib/docs/concepts/client.dart" />
+
+`build()` appelle chaque constructeur avec le client, dans l'ordre d'enregistrement. Les handlers déclarés dans les constructeurs sont donc enregistrés avant `client.init()`.
+
+## ready() et dispose()
+
+`Provider` déclare deux méthodes, vides par défaut. Redéfinissez-les pour préparer ou libérer une ressource : une connexion à une base de données, un timer, un fichier.
+
+<Snippet file="lib/docs/mon_bot/lib/welcome/welcome_provider.dart" label="lib/welcome/welcome_provider.dart" />
+
+- **`ready()`** est appelée par `client.init()`, provider par provider, dans l'ordre d'enregistrement, avant la connexion à la gateway. Le bot n'est donc pas encore connecté : n'y lisez pas `Bot`. Si un `ready()` lève une exception, `client.init()` s'arrête et la relance.
+- **`dispose()`** est appelée dans l'ordre inverse d'enregistrement, après la fermeture des connexions à la gateway. Une `Exception` levée dans un `dispose()` est journalisée, et les providers suivants sont quand même libérés.
+
+Avec `registerProvider(WelcomeProvider.new)` puis `registerProvider(PollProvider.new)`, `WelcomeProvider.ready()` s'exécute en premier et `WelcomeProvider.dispose()` en dernier.
+
+## Quand dispose() est appelée
+
+Mineral appelle `dispose()` dans trois cas :
+
+- vous appelez `client.dispose()` ;
+- la connexion à la gateway échoue pendant `client.init()` ;
+- la gateway se ferme sur une erreur fatale, sans reconnexion possible.
+
+Mineral n'écoute pas les signaux du processus. Pour libérer vos ressources quand vous arrêtez le bot avec Ctrl+C, appelez `client.dispose()` vous-même :
+
+<Snippet file="lib/docs/concepts/providers.dart" region="dispose" before="register" />
+
+Pour la liste complète des membres, voir [Provider](https://pub.dev/documentation/mineral/latest/mineral/Provider-class.html) sur pub.dev.

@@ -1,0 +1,89 @@
+---
+title: Voix
+description: Lire l'état vocal d'un membre, le déplacer ou couper son micro, suivre les events vocaux et gérer la soundboard du serveur.
+icon: volume-2
+order: 9
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/api/guild/member.dart, packages/core/lib/src/api/guild/managers/member_voice_manager.dart, packages/core/lib/src/api/guild/voice_state.dart, packages/core/lib/src/api/guild/channels/guild_voice_channel.dart, packages/core/lib/src/infrastructure/internals/marshaller/factories/channels/guild_voice_channel_factory.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/voice_state_update_packet.dart, packages/core/lib/src/domains/events/event_bucket.dart, packages/core/lib/src/api/guild/managers/soundboard_manager.dart, packages/core/lib/src/api/guild/soundboard_sound.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/soundboard_part.dart, packages/core/lib/src/domains/services/wss/constants/op_code.dart, packages/core/example/soundboard/, https://docs.discord.com/developers/resources/soundboard, https://docs.discord.com/developers/resources/guild */}
+
+# Voix
+
+Mineral lit et modifie l'état vocal des membres : salon, micro coupé, son coupé. Il gère aussi les sons de la soundboard du serveur. Il ne transmet pas d'audio : la version actuelle de Mineral n'a pas de méthode pour connecter le bot à un salon vocal (voir [#547](https://github.com/mineral-dart/mineral/issues/547)).
+
+## Agir sur un membre en vocal
+
+`member.resolveVoiceContext()` renvoie l'état vocal du membre et les actions possibles :
+
+<Snippet file="lib/docs/discord/voix.dart" region="context" />
+
+| Méthode | Effet | Permission du bot |
+| --- | --- | --- |
+| `mute`, `unMute`, `setMute`, `toggleMute` | coupe ou rétablit le micro | `Permission.muteMembers` |
+| `deafen`, `unDeafen`, `setDeafen`, `toggleDeafen` | coupe ou rétablit le son | `Permission.deafenMembers` |
+| `move` | déplace dans un autre salon vocal | `Permission.moveMembers` |
+| `disconnect` | déconnecte du salon vocal | `Permission.moveMembers` |
+
+Si le membre n'est dans aucun salon vocal, ces méthodes n'appellent pas Discord : elles écrivent un avertissement dans le logger et s'arrêtent. Testez `isOnVoiceChannel` avant.
+
+Le contexte donne aussi l'état lu : `isMuted`, `isSelfMuted`, `isDeafened`, `isSelfDeafened`, `hasSelfVideo`.
+
+## Events vocaux
+
+Les events vocaux sont sur `client.events`, pas sur `client.events.guild`. Ils demandent l'intent `Intent.guildVoiceStates`.
+
+<Snippet file="lib/docs/discord/voix.dart" region="events" />
+
+| Méthode | Déclenché quand | Argument |
+| --- | --- | --- |
+| `voiceJoin` | le membre arrive dans un salon, y compris après un déplacement | état après |
+| `voiceLeave` | le membre quitte un salon, déplacé ou déconnecté | état avant |
+| `voiceMove` | l'état change alors que le membre était déjà dans un salon | état avant, état après |
+| `voiceConnect` | aucun état précédent n'était connu | état après |
+| `voiceDisconnect` | le membre se déconnecte du vocal | état avant |
+| `voiceStateUpdate` | à chaque changement | état après |
+
+`voiceMove` est aussi déclenché quand le membre coupe son micro sans changer de salon. Comparez `before.channelId` et `after.channelId` pour détecter un vrai déplacement.
+
+:::callout{variant="warning"}
+Ces events comparent le nouvel état à l'état précédent, lu dans le cache. Sans cache branché sur le client, aucun état précédent n'existe : `voiceMove`, `voiceLeave` et `voiceDisconnect` ne sont jamais déclenchés, et `voiceConnect` et `voiceJoin` le sont à chaque changement. Branchez un cache avec `setCache` : voir [Le client](/fr/guides/concepts/client#encodage-cache-et-logger).
+:::
+
+## Salons vocaux
+
+`GuildVoiceChannel` règle la limite de places, le débit, la région et la qualité vidéo. `members` liste les états vocaux des membres présents.
+
+<Snippet file="lib/docs/discord/voix.dart" region="channel" />
+
+`members` est rempli à partir du cache : sans cache, la liste est vide.
+
+## Soundboard
+
+`guild.soundboardSounds` gère les sons de la soundboard du serveur. L'exemple `soundboard` les liste dans une sous-commande :
+
+<Snippet file="lib/docs/discord/voix.dart" region="sounds_list" />
+
+`create` prend le son sous forme d'URI `data:` (par exemple `data:audio/mp3;base64,...`). `update` et `delete` prennent l'identifiant du son :
+
+<Snippet file="lib/docs/discord/voix.dart" region="sounds_manage" />
+
+`fetchDefault` renvoie les sons fournis par Discord. Pour ajouter un son, Discord demande la permission `CREATE_GUILD_EXPRESSIONS`, qui n'a pas de valeur dans l'enum `Permission` de la version actuelle de Mineral (voir [#548](https://github.com/mineral-dart/mineral/issues/548)). Pour modifier ou supprimer un son ajouté par quelqu'un d'autre, il faut `Permission.manageEmojisAndStickers` (le bit `MANAGE_GUILD_EXPRESSIONS` de Discord).
+
+:::callout{variant="warning"}
+`GuildVoiceChannel.sendSoundboardSound` existe, mais Discord exige que l'auteur de la requête soit connecté au salon vocal. La version actuelle de Mineral ne sait pas connecter le bot à un salon vocal : cet appel échoue (voir [#547](https://github.com/mineral-dart/mineral/issues/547)).
+:::
+
+Les events `soundboardSoundCreate`, `soundboardSoundUpdate`, `soundboardSoundDelete` et `voiceChannelEffectSend` (un membre joue un son ou envoie une réaction dans un salon vocal) sont dans la [liste des events](/fr/guides/events/liste).
+
+## Exemples
+
+- [example/soundboard](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/soundboard) : la commande `/sounds list` liste les sons de la soundboard du serveur.
+
+## Référence complète
+
+- [`VoiceState`](https://pub.dev/documentation/mineral/latest/mineral/VoiceState-class.html)
+- [`GuildVoiceChannel`](https://pub.dev/documentation/mineral/latest/mineral/GuildVoiceChannel-class.html)
+- [`SoundboardManager`](https://pub.dev/documentation/mineral/latest/mineral/SoundboardManager-class.html)
+- [`SoundboardSound`](https://pub.dev/documentation/mineral/latest/mineral/SoundboardSound-class.html)

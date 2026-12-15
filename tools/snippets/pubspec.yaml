@@ -1,0 +1,26 @@
+name: mineral_landing_snippets
+description: Code samples shown on the Mineral landing page, compiled and analysed against the real framework.
+publish_to: none
+
+environment:
+  sdk: ">=3.9.0 <4.0.0"
+
+dependencies:
+  # Path dependency on the local framework checkout (see ../../../core).
+  mineral:
+    path: ../../../core/packages/core
+  mineral_cache:
+    path: ../../../core/packages/cache
+  # Docs "Tests" page: mineral_test is not on pub.dev yet.
+  mineral_test:
+    path: ../../../core/packages/test
+  test: ^1.28.0
+
+dev_dependencies:
+  lints: ^6.0.0
+  nyxx: ^6.9.1
+
+dependency_overrides:
+  # mineral_cache depends on the hosted mineral; force the local checkout.
+  mineral:
+    path: ../../../core/packages/core

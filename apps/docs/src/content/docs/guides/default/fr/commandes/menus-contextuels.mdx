@@ -1,0 +1,42 @@
+---
+title: Menus contextuels
+description: Ajoutez une commande au clic droit sur un utilisateur ou un message, avec UserCommand et MessageCommand.
+icon: mouse-pointer-click
+order: 7
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/api/common/commands/user_command.dart, packages/core/lib/src/api/common/commands/message_command.dart, packages/core/lib/src/api/common/commands/builder/user_command_builder.dart, packages/core/lib/src/api/common/commands/builder/message_command_builder.dart, packages/core/lib/src/api/common/commands/command_kind.dart, packages/core/lib/src/domains/commands/contexts/user_command_context.dart, packages/core/lib/src/domains/commands/contexts/message_command_context.dart, packages/core/lib/src/domains/commands/command_interaction_dispatcher.dart, packages/core/lib/src/domains/client/client.dart */}
+
+# Menus contextuels
+
+Un menu contextuel est une commande sans saisie. Le membre la trouve dans le menu **Applications** d'un clic droit sur un utilisateur ou sur un message. Mineral propose `UserCommand` pour les utilisateurs et `MessageCommand` pour les messages.
+
+## Sur un utilisateur
+
+<Snippet file="lib/docs/mon_bot/lib/user_info/user_info_command.dart" label="lib/user_info/user_info_command.dart" />
+
+Le handler reçoit un `UserCommandContext` :
+
+- **`target`** : l'utilisateur ciblé (`User`).
+- **`targetMember`** : le membre correspondant sur le serveur, ou `null` en dehors d'un serveur.
+- **`guild`** : le serveur, ou `null` en dehors d'un serveur.
+
+## Sur un message
+
+<Snippet file="lib/docs/mon_bot/lib/quote/quote_command.dart" label="lib/quote/quote_command.dart" />
+
+Le handler reçoit un `MessageCommandContext`. `target` est le message ciblé (`Message`), `guild` le serveur ou `null`.
+
+## Nom et enregistrement
+
+Le nom d'un menu contextuel est le libellé affiché dans le menu. Contrairement à une commande slash, il accepte les majuscules et les espaces. Il doit compter de 1 à 32 caractères, sinon `setName` lève une `CommandNameException`. Il n'y a ni description ni options : le second argument du handler, `CommandOptions`, est toujours vide.
+
+Il n'existe pas d'écriture fonctionnelle : enregistrez les classes avec `client.register`.
+
+<Snippet file="lib/docs/commandes/menus_contextuels.dart" region="register" before="minimal" beforeFile="lib/docs/concepts/client.dart" />
+
+Comme une commande slash, un menu contextuel est par défaut une commande de serveur. `setContext`, `setIntegrationTypes` et `setInteractionContexts` fonctionnent comme sur une [commande slash](/fr/guides/commandes/slash-commands#commandes-de-serveur-et-commandes-globales). Sans `setHandle`, l'enregistrement lève une `InvalidCommandException`.
+
+Pour la liste complète des membres, voir [UserCommandContext](https://pub.dev/documentation/mineral/latest/mineral/UserCommandContext-class.html) et [MessageCommandContext](https://pub.dev/documentation/mineral/latest/mineral/MessageCommandContext-class.html) sur pub.dev.

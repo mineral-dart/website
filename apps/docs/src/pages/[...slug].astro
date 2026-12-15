@@ -11,6 +11,7 @@ import {
   buildDocsContext,
   buildSwitchHref,
   getBreadcrumb,
+  findPageHref,
 } from '../lib/docs'
 import Callout from '@explainer/mdx/components/callout.astro'
 import CardGroup from '@explainer/mdx/components/card-group.astro'
@@ -26,7 +27,10 @@ import MermaidBlock from '@explainer/mdx/components/mermaid.astro'
 import Pre from '@explainer/mdx/overrides/pre.astro'
 import Blockquote from '@explainer/mdx/overrides/blockquote.astro'
 import { Code } from '@explainer/mdx'
-import { H1, H2, H3, H4, H5, H6, Link, Paragraph, UnorderedList, OrderedList } from '@explainer/mdx'
+import {
+  H1, H2, H3, H4, H5, H6, Link, Paragraph, UnorderedList, OrderedList,
+  Table, TableHead, TableRow, TableHeaderCell, TableCell,
+} from '@explainer/mdx'
 import { resolvePageAccess } from '@explainer/auth'
 
 export async function getStaticPaths() {
@@ -89,6 +93,8 @@ for (const l of projectLocales) {
   localeSwitchUrls[l] = buildSwitchHref(allDocs, current, { locale: l })
 }
 
+const getStartedHref = findPageHref(allDocs, `decouvrir/default/${locale}/demarrage-rapide`)
+
 const { Content, headings } = await render(entry)
 ---
 
@@ -104,11 +110,11 @@ const { Content, headings } = await render(entry)
   currentProject={project}
   currentVersion={version}
   currentLocale={locale}
-  locales={projectLocales}
   projectSwitchUrls={projectSwitchUrls}
   versionSwitchUrls={versionSwitchUrls}
   localeSwitchUrls={localeSwitchUrls}
   breadcrumb={breadcrumb}
+  getStartedHref={getStartedHref}
   requiresAuth={access.enabled}
   requiredRoles={access.roles}
   thumbnail={`${currentHref}/thumbnail.png`}
@@ -117,6 +123,7 @@ const { Content, headings } = await render(entry)
     h1: H1, h2: H2, h3: H3, h4: H4, h5: H5, h6: H6,
     a: Link, p: Paragraph, ul: UnorderedList, ol: OrderedList,
     pre: Pre, code: Code, blockquote: Blockquote,
+    table: Table, thead: TableHead, tr: TableRow, th: TableHeaderCell, td: TableCell,
     Callout, Steps, Step, CodeGroup,
     CardGroup, Card, Preview, PreviewDemo, PreviewCode,
     MathBlock, MermaidBlock,

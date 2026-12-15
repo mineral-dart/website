@@ -9,20 +9,28 @@ interface Props {
 }
 
 const { label, icon, href } = Astro.props
-const baseClass = 'group flex w-full flex-col rounded-md border p-6 hover:bg-secondary'
 const Tag = href ? 'a' : 'div'
 ---
 
-<Tag href={href} class={cn(baseClass, href && 'no-underline')}>
-  {icon && (
-    <div class="flex size-8 items-center justify-center rounded-full border bg-secondary duration-150 group-hover:border-primary/60 group-hover:bg-primary/10">
-      <Icon client:load icon={icon} className="size-4 duration-150 group-hover:text-primary" />
-    </div>
+<Tag
+  href={href}
+  class={cn(
+    'group flex min-w-0 flex-col gap-2 border-r border-b border-border px-5 py-5 transition-colors',
+    href && 'hover:bg-soft focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary',
   )}
-  <div class={cn(icon && 'mt-4')}>
-    <p class="!mt-0 !p-0 font-semibold text-muted-foreground">{label}</p>
-    <p class="!mt-0 !p-0 text-sm text-gray-500">
-      <slot />
-    </p>
+>
+  <div class="flex items-center gap-2.5">
+    {icon && <Icon client:load icon={icon} className="size-4 shrink-0 text-accent-text" />}
+    <span class="text-base font-semibold text-foreground">{label}</span>
+    {
+      href && (
+        <span class="ml-auto font-mono text-[13px] text-muted-foreground transition-[color,transform] group-hover:translate-x-0.5 group-hover:text-accent-text">
+          →
+        </span>
+      )
+    }
+  </div>
+  <div class="text-[14.5px] leading-normal text-muted-foreground [&_p]:mt-0 [&_p]:text-[14.5px] [&_p]:leading-normal [&_p]:text-muted-foreground">
+    <slot />
   </div>
 </Tag>

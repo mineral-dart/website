@@ -12,7 +12,7 @@ export function Link({
     <a
       href={href}
       className={cn(
-        'font-medium text-primary underline underline-offset-4 hover:text-primary/80 transition-colors',
+        'text-accent-text underline-offset-4 hover:underline',
         className,
       )}
       {...(isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}

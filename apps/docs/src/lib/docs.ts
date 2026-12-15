@@ -26,6 +26,8 @@ export interface ProjectInfo {
   versions: string[]
   hasVersioning: boolean
   icon?: string
+  title?: string
+  order?: number
 }
 
 export interface DocsContext {
@@ -62,6 +64,12 @@ export function buildHref(entry: CollectionEntry<'docs'>): string {
   return buildHrefFromParts(project, version, locale, segments)
 }
 
+/** Href of the page whose content id is `id` (e.g. `decouvrir/default/fr/demarrage-rapide`), or null. */
+export function findPageHref(entries: CollectionEntry<'docs'>[], id: string): string | null {
+  const entry = entries.find((e) => e.id.replace(/\.mdx$/, '') === id)
+  return entry ? buildHref(entry) : null
+}
+
 export function buildHrefFromParts(
   project: string,
   version: string,
@@ -72,8 +80,8 @@ export function buildHrefFromParts(
   return `/${locale}/${project}${versionSegment}/${segments.join('/')}`
 }
 
-/** Extract all unique projects with their versions from the collection */
-export function getProjectsInfo(entries: CollectionEntry<'docs'>[], metaFiles?: Record<string, MetaFile>): ProjectInfo[] {
+/** Extract all unique projects with their versions, sorted by `_meta.json` order */
+export function getProjects(entries: CollectionEntry<'docs'>[], metaFiles?: Record<string, MetaFile>): ProjectInfo[] {
   const projectMap = new Map<string, Set<string>>()
 
   for (const entry of entries) {
@@ -84,12 +92,16 @@ export function getProjectsInfo(entries: CollectionEntry<'docs'>[], metaFiles?: 
     projectMap.get(project)!.add(version)
   }
 
-  return Array.from(projectMap.entries()).map(([name, versions]) => ({
-    name,
-    versions: Array.from(versions).sort(),
-    hasVersioning: versions.size > 1 || !versions.has('default'),
-    icon: metaFiles?.[name]?.icon,
-  }))
+  return Array.from(projectMap.entries())
+    .map(([name, versions]) => ({
+      name,
+      versions: Array.from(versions).sort(),
+      hasVersioning: versions.size > 1 || !versions.has('default'),
+      icon: metaFiles?.[name]?.icon,
+      title: metaFiles?.[name]?.title,
+      order: metaFiles?.[name]?.order,
+    }))
+    .sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity) || a.name.localeCompare(b.name))
 }
 
 /** Extract all unique locales from the collection */
@@ -112,7 +124,7 @@ export function buildDocsContext(
     project,
     version,
     locale,
-    projects: getProjectsInfo(entries, metaFiles),
+    projects: getProjects(entries, metaFiles),
     locales: getLocales(entries),
   }
 }
@@ -188,22 +200,32 @@ export function buildNavTree(
     let currentLevel = root
     let currentPath = `${project}/${version}/${locale}`
 
+    const pageItem = (): NavItem => {
+      const access = resolvePageAccess(entry.id, entry.data.auth, metaFiles)
+      return {
+        type: 'page',
+        title: entry.data.title,
+        slug: entry.id,
+        href: buildHref(entry),
+        icon: entry.data.icon,
+        order: entry.data.order ?? Infinity,
+        requiresAuth: access.enabled || undefined,
+        requiredRoles: access.roles.length ? access.roles : undefined,
+      }
+    }
+
+    // The tab's root page (index.mdx) has no segments of its own.
+    if (segments.length === 0) {
+      root.push(pageItem())
+      continue
+    }
+
     for (let i = 0; i < segments.length; i++) {
       const segment = segments[i]
       const isLast = i === segments.length - 1
 
       if (isLast) {
-        const access = resolvePageAccess(entry.id, entry.data.auth, metaFiles)
-        currentLevel.push({
-          type: 'page',
-          title: entry.data.title,
-          slug: entry.id,
-          href: buildHref(entry),
-          icon: entry.data.icon,
-          order: entry.data.order ?? Infinity,
-          requiresAuth: access.enabled || undefined,
-          requiredRoles: access.roles.length ? access.roles : undefined,
-        })
+        currentLevel.push(pageItem())
       } else {
         currentPath += `/${segment}`
 

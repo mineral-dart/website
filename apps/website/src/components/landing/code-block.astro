@@ -1,0 +1,27 @@
+---
+import { Code } from 'astro:components'
+import { codeBlockClasses } from '@explainer/ui'
+
+interface Props {
+  code: string
+  lang: 'dart' | 'yaml' | 'js' | 'ini' | 'sh'
+  filename?: string
+  class?: string
+  /** Tight 14px 16px padding instead of p-4. */
+  compact?: boolean
+}
+
+const { code, lang, filename, class: className, compact = false } = Astro.props
+---
+
+<div class:list={[codeBlockClasses.frame, className]}>
+  {filename && <div class={codeBlockClasses.header}>{filename}</div>}
+  <div class:list={[codeBlockClasses.body, compact ? '[&_pre]:p-[14px_16px]' : '[&_pre]:p-4']}>
+    <Code
+      code={code}
+      lang={lang}
+      themes={{ light: 'github-light', dark: 'catppuccin-frappe' }}
+      defaultColor={false}
+    />
+  </div>
+</div>

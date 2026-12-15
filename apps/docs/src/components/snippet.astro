@@ -1,0 +1,48 @@
+---
+import { Code } from 'astro:components'
+import CodeFrame from '@explainer/mdx/components/code-frame.astro'
+import { extractRegion } from '@explainer/mdx/region'
+import { mergeDiff } from '@explainer/mdx/line-diff'
+import { notationTransformers, transformerLineMarks } from '@explainer/mdx/shiki'
+
+interface Props {
+  file: string
+  region?: string
+  /** Region holding the code before the change; the snippet then shows `region` as a diff against it. */
+  before?: string
+  /** File holding the `before` code, when it is not `file`. */
+  beforeFile?: string
+  lang?: 'dart' | 'yaml' | 'json' | 'sh' | 'ini' | 'javascript' | 'dockerfile' | 'text'
+  /** File path shown in the header, with the language icon. */
+  label?: string
+}
+
+const { file, region, before, beforeFile, lang = 'dart', label } = Astro.props
+
+const sources = import.meta.glob(
+  ['../../../../tools/snippets/**/*', '../../../../tools/snippets/**/.dockerignore', '!**/.dart_tool/**', '!**/pubspec.lock'],
+  { query: '?raw', import: 'default', eager: true },
+) as Record<string, string>
+
+function read(path: string): string {
+  const source = sources[`../../../../tools/snippets/${path}`]
+  if (source === undefined) throw new Error(`Snippet not found: ${path}`)
+  return source
+}
+
+const after = extractRegion(read(file), region)
+const isDiff = before !== undefined || beforeFile !== undefined
+const { code, marks } = isDiff
+  ? mergeDiff(extractRegion(read(beforeFile ?? file), before), after)
+  : { code: after, marks: new Map<number, 'add' | 'remove'>() }
+---
+
+<CodeFrame language={lang} label={label} code={code}>
+  <Code
+    code={code}
+    lang={lang}
+    themes={{ light: 'github-light', dark: 'catppuccin-frappe' }}
+    defaultColor={false}
+    transformers={[...notationTransformers(), transformerLineMarks(marks)]}
+  />
+</CodeFrame>

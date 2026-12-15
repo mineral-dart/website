@@ -1,0 +1,35 @@
+---
+import CodeBlock from './code-block.astro'
+import { BuildIntro, StepText } from './getting-started-text'
+import { extractRegion } from '@explainer/mdx/region'
+import pingSrc from '../../../../../tools/snippets/lib/ping_command.dart?raw'
+import mainSrc from '../../../../../tools/snippets/lib/main_basic.dart?raw'
+
+const steps = [
+  { step: 'install', code: 'dart pub add mineral', lang: 'sh' },
+  { step: 'command', code: extractRegion(pingSrc, 'ping_command'), lang: 'dart' },
+  { step: 'start', code: extractRegion(mainSrc, 'main'), lang: 'dart' },
+] as const
+---
+
+<section id="build" class="grid border-b border-border grid-cols-1 min-[901px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+  <div class="relative flex min-h-[440px] flex-col gap-[18px] overflow-hidden bg-deep px-5 pt-8 min-[901px]:min-h-[560px] min-[901px]:px-10 min-[901px]:pt-10">
+    <BuildIntro client:load />
+    <img src="/crystals/c1.webp" alt="" width="240" class="mx-auto mt-auto -mb-10 block w-[min(240px,55%)] h-auto" />
+  </div>
+  <div class="grid min-w-0 grid-rows-[repeat(3,auto)]">
+    {
+      steps.map(({ step, code, lang }) => (
+        <div class="grid min-w-0 border-b border-border last:border-b-0 grid-cols-1 min-[901px]:grid-cols-[minmax(0,3fr)_minmax(0,4fr)]">
+          <StepText step={step} client:load />
+          <CodeBlock
+            code={code}
+            lang={lang}
+            class="h-full min-w-0 border-0 [&>div]:h-full [&_pre]:h-full"
+            compact
+          />
+        </div>
+      ))
+    }
+  </div>
+</section>

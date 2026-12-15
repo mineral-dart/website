@@ -1,0 +1,61 @@
+---
+title: Rôles
+description: Lister, créer, modifier et supprimer les rôles d'un serveur, puis les attribuer aux membres.
+icon: shield
+order: 4
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/api/guild/role.dart, packages/core/lib/src/api/guild/managers/role_manager.dart, packages/core/lib/src/api/guild/managers/member_role_manager.dart, packages/core/lib/src/api/common/permission.dart, packages/core/lib/src/api/common/color.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/role_part.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart */}
+
+# Rôles
+
+Les rôles d'un serveur sont dans `guild.roles`. Les rôles d'un membre sont dans `member.roles`. Pour modifier des rôles, le bot a besoin de la permission `Permission.manageRoles`, et il ne peut agir que sur les rôles placés sous son rôle le plus haut.
+
+## Lister les rôles
+
+`fetch` renvoie tous les rôles du serveur, indexés par identifiant. `get` en renvoie un seul :
+
+<Snippet file="lib/docs/discord/roles.dart" region="list" />
+
+## Créer un rôle
+
+`create` demande un nom, une liste de permissions et une couleur. `hoist` affiche les membres du rôle à part dans la liste des membres. `mentionable` autorise tout le monde à le mentionner.
+
+<Snippet file="lib/docs/discord/roles.dart" region="create" />
+
+Les permissions sont les valeurs de l'enum `Permission`. `Color` propose une palette de constantes (`Color.blue_500`, `Color.red_500`…) et accepte une couleur hexadécimale : `Color('#5865f2')`.
+
+## Modifier ou supprimer un rôle
+
+`update` modifie le nom, la couleur, `hoist`, l'emoji Unicode et `mentionable` en un appel. Seuls les champs passés sont envoyés.
+
+<Snippet file="lib/docs/discord/roles.dart" region="update" />
+
+`setName`, `setColor`, `setHoist`, `setUnicodeEmoji` et `setMentionable` modifient un seul champ. Leur raison est un paramètre positionnel : `role.setName('Équipe', null)`.
+
+:::callout{variant="info"}
+La version actuelle de Mineral ne permet pas de modifier les permissions d'un rôle existant : `update` n'a pas de paramètre pour elles. Fixez-les à la création (voir [#546](https://github.com/mineral-dart/mineral/issues/546)).
+:::
+
+## Rôles d'un membre
+
+`member.roles` ajoute ou retire un rôle par son identifiant. `fetch` renvoie les rôles du membre.
+
+<Snippet file="lib/docs/discord/roles.dart" region="member" />
+
+`sync` remplace tous les rôles du membre par la liste donnée. `clear` les retire tous.
+
+<Snippet file="lib/docs/discord/roles.dart" region="sync" />
+
+## Events
+
+`roleCreate`, `roleUpdate` et `roleDelete` sont déclenchés quand un rôle du serveur change. Un changement de rôles d'un membre déclenche `memberUpdate`, qui demande l'intent privilégié `Intent.guildMembers`. Voir la [liste des events](/fr/guides/events/liste).
+
+## Référence complète
+
+- [`Role`](https://pub.dev/documentation/mineral/latest/mineral/Role-class.html)
+- [`RoleManager`](https://pub.dev/documentation/mineral/latest/mineral/RoleManager-class.html)
+- [`MemberRoleManager`](https://pub.dev/documentation/mineral/latest/mineral/MemberRoleManager-class.html)
+- [`Permission`](https://pub.dev/documentation/mineral/latest/mineral/Permission.html)

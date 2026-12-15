@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { cn } from '@explainer/ui'
 import { Icon } from '@iconify/react'
-import { languageIcons, shellLanguages, terminalCommands } from '../../language-icons'
+import { resolveCodeIcon } from '../../language-icons'
 
 function extractTextContent(children: React.ReactNode): string {
   if (typeof children === 'string') return children
@@ -11,34 +11,12 @@ function extractTextContent(children: React.ReactNode): string {
   return ''
 }
 
-function resolveIcon(language: string | undefined, label: string | undefined, children: React.ReactNode): string {
-  const lang = (language || '').toLowerCase()
-  const lbl = (label || '').toLowerCase()
-
-  // Check label first, then language
-  let icon = languageIcons[lbl] || languageIcons[lang] || 'mdi:code-tags'
-
-  // For shell languages, detect package manager from content
-  if (shellLanguages.includes(lang)) {
-    const text = extractTextContent(children).trim()
-    const match = text.match(/^(\w+)/)
-    if (match) {
-      const cmd = match[1].toLowerCase()
-      if (terminalCommands.includes(cmd) && languageIcons[cmd]) {
-        icon = languageIcons[cmd]
-      }
-    }
-  }
-
-  return icon
-}
-
 export function Pre({ className, children, ...props }: React.HTMLAttributes<HTMLPreElement>) {
   const language = (props as any)['data-language'] as string | undefined
   const label = (props as any)['data-label'] as string | undefined
 
   if (label) {
-    const icon = resolveIcon(language, label, children)
+    const icon = resolveCodeIcon(language, label, extractTextContent(children))
     return (
       <div className="code-block group relative my-4 overflow-hidden rounded-lg border bg-background text-sm">
         <div className="code-block-header flex items-center gap-2 border-b bg-background px-4 py-2.5">
@@ -76,7 +54,7 @@ export function Code({ className, children, ...props }: React.HTMLAttributes<HTM
     return (
       <code
         className={cn(
-          'relative rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm font-semibold',
+          'rounded-[3px] border border-border bg-soft px-[0.35em] py-[0.1em] font-mono text-[0.875em] font-medium',
           className,
         )}
         {...props}

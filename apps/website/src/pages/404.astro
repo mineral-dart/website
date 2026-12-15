@@ -1,8 +1,7 @@
 ---
 import Base from '../layouts/base.astro'
-import { WebsiteNavbar } from '../components/website-navbar'
-import { Footer } from '@explainer/ui'
-import { siteConfig } from '../config'
+import SiteNav from '../components/landing/site-nav.astro'
+import SiteFooter from '../components/landing/site-footer.astro'
 
 const appUrlOverrides = {
   website: import.meta.env.PUBLIC_WEBSITE_URL,
@@ -12,23 +11,20 @@ const appUrlOverrides = {
 ---
 
 <Base title="404 — Page not found">
-  <WebsiteNavbar appUrlOverrides={appUrlOverrides} client:load transition:persist />
+  <SiteNav appUrlOverrides={appUrlOverrides} />
 
-  <main class="flex-1 flex flex-col items-center justify-center px-6 text-center">
-    <p class="text-primary text-sm font-semibold tracking-widest uppercase mb-4">404</p>
-    <h1 class="text-4xl md:text-5xl font-bold tracking-tight mb-4">Page not found</h1>
-    <p class="text-muted-foreground text-lg max-w-md mb-8">
+  <main class="mx-auto flex w-full max-w-[1160px] flex-1 flex-col items-center justify-center border-x border-border px-6 text-center">
+    <p class="mb-4 font-mono text-[11px] tracking-[.14em] text-accent-text uppercase">404</p>
+    <h1 class="mb-4 text-4xl font-medium tracking-[-.035em] md:text-5xl">Page not found</h1>
+    <p class="mb-8 max-w-md text-lg text-muted-foreground">
       Sorry, we couldn't find the page you're looking for.
     </p>
     <a
       href="/"
-      class="inline-flex items-center justify-center rounded-md bg-primary px-6 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
+      class="inline-flex items-center border border-primary bg-primary px-[18px] py-3.5 text-sm leading-none font-semibold text-primary-foreground hover:brightness-110"
     >
       Back to home
     </a>
   </main>
-
-  <div class="mx-auto max-w-6xl px-6 w-full">
-    <Footer config={siteConfig} appUrlOverrides={appUrlOverrides} client:load />
-  </div>
+  <SiteFooter />
 </Base>

@@ -1,0 +1,19 @@
+---
+import CodeBlock from './code-block.astro'
+import { ClickTrace, ClickTraceIntro } from './click-trace'
+import { extractRegion } from '@explainer/mdx/region'
+import feedbackSrc from '../../../../../tools/snippets/lib/feedback_button.dart?raw'
+---
+
+<section id="under-the-hood">
+  <div class="border-b border-border px-5 pt-[88px] pb-12 min-[901px]:px-12">
+    <ClickTraceIntro client:load />
+  </div>
+  <ClickTrace client:visible>
+    <CodeBlock
+      code={extractRegion(feedbackSrc, 'feedback_button')}
+      lang="dart"
+      class="min-w-0 flex-1 border-0 [&>div]:h-full [&_pre]:h-full [&_pre]:px-[22px] [&_pre]:py-[18px]"
+    />
+  </ClickTrace>
+</section>

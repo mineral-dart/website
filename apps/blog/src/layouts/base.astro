@@ -2,7 +2,7 @@
 import '../styles/globals.css'
 import { ClientRouter } from 'astro:transitions'
 import { BlogNavbar } from '../components/blog-navbar'
-import { Footer } from '@explainer/ui'
+import { LINKS, SiteFooter, siteFooterLabels } from '@explainer/ui'
 import { formatTitle } from '@explainer/config'
 import { siteConfig } from '../config'
 import { useTranslations } from '../i18n/utils'
@@ -12,12 +12,12 @@ interface Props {
   description?: string
   thumbnail?: string
   locale?: string
-  locales?: string[]
   localeSwitchUrls?: Record<string, string>
 }
 
-const { title, description = siteConfig.description, thumbnail, locale = 'en', locales = ['en'], localeSwitchUrls = {} } = Astro.props
+const { title, description = siteConfig.description, thumbnail, locale = 'en', localeSwitchUrls = {} } = Astro.props
 const t = useTranslations(locale)
+const footer = siteFooterLabels(locale)
 const thumbnailUrl = thumbnail ?? `${Astro.url.pathname.replace(/\/$/, '')}/thumbnail.png`
 
 const appUrlOverrides = {
@@ -50,6 +50,7 @@ const appUrlOverrides = {
         var theme = match ? match[1] : 'system'
         var isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
         document.documentElement.classList.toggle('dark', isDark)
+        document.documentElement.dataset.theme = theme
       })()
     </script>
     <script is:inline>
@@ -58,16 +59,24 @@ const appUrlOverrides = {
         var theme = match ? match[1] : 'system'
         var isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
         document.documentElement.classList.toggle('dark', isDark)
+        document.documentElement.dataset.theme = theme
       })
     </script>
   </head>
-  <body class="min-h-screen antialiased flex flex-col">
-    <BlogNavbar activePath={Astro.url.pathname} appUrlOverrides={appUrlOverrides} locale={locale} locales={locales} localeSwitchUrls={localeSwitchUrls} client:load transition:persist />
+  <body class="flex min-h-screen flex-col bg-background font-sans text-foreground antialiased">
+    <BlogNavbar activePath={Astro.url.pathname} appUrlOverrides={appUrlOverrides} locale={locale} localeSwitchUrls={localeSwitchUrls} client:load transition:persist />
     <main class="flex-1 flex flex-col mx-auto max-w-6xl px-6 py-10 w-full">
       <slot />
     </main>
-    <div class="mx-auto max-w-6xl px-6">
-      <Footer config={siteConfig} locale={locale} appUrlOverrides={appUrlOverrides} client:load />
-    </div>
+    <SiteFooter
+      className="border-t"
+      copyright={footer.copyright}
+      tagline={footer.tagline}
+      links={[
+        { label: 'GitHub', href: LINKS.github },
+        { label: 'Discord', href: LINKS.discord },
+        { label: t('nav.rss'), href: `/${locale}/rss.xml` },
+      ]}
+    />
   </body>
 </html>

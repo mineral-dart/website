@@ -1,0 +1,11 @@
+---
+import { LandingHeader } from './landing-header'
+
+interface Props {
+  appUrlOverrides?: Partial<Record<string, string>>
+}
+
+const { appUrlOverrides } = Astro.props
+---
+
+<LandingHeader appUrlOverrides={appUrlOverrides} client:load />

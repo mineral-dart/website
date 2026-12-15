@@ -24,8 +24,6 @@ export const ui = {
     'hero.minRead': 'min read',
 
     // Navbar
-    'nav.allArticles': 'All articles',
-    'nav.categories': 'Categories',
     'nav.rss': 'RSS',
 
     // Tag filter
@@ -69,8 +67,6 @@ export const ui = {
     'hero.minRead': 'min de lecture',
 
     // Navbar
-    'nav.allArticles': 'Tous les articles',
-    'nav.categories': 'Catégories',
     'nav.rss': 'RSS',
 
     // Tag filter

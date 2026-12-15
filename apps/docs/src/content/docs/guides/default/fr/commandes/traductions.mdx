@@ -1,0 +1,51 @@
+---
+title: Traductions
+description: Traduisez le nom et la description d'une commande avec Translation et Lang, directement dans le code ou depuis un fichier.
+icon: languages
+order: 5
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/api/common/commands/builder/translation.dart, packages/core/lib/src/api/common/lang.dart, packages/core/lib/src/api/common/commands/command_helper.dart, packages/core/lib/src/api/common/commands/builder/command_declaration_builder.dart, packages/core/lib/src/api/common/commands/builder/sub_command_builder.dart, packages/core/lib/src/api/common/commands/builder/command_group_builder.dart, packages/core/lib/src/api/common/commands/builder/user_command_builder.dart, packages/core/lib/src/api/common/commands/builder/message_command_builder.dart */}
+
+# Traductions
+
+Discord affiche le nom et la description d'une commande dans la langue du membre, si vous lui fournissez une traduction. Le nom passé à `setName` reste la valeur par défaut.
+
+## Dans le code
+
+`setName` et `setDescription` acceptent un paramètre `translation`. Un `Translation` associe une clé (`name` ou `description`) à une traduction par langue :
+
+<Snippet file="lib/docs/commandes/traductions.dart" region="inline" />
+
+`setName` lit la clé `name`, `setDescription` lit la clé `description`. Sur la commande principale, Mineral vérifie les noms traduits avec les mêmes règles que le nom par défaut, et lève une `CommandNameException` si l'un d'eux est invalide.
+
+Le paramètre `translation` existe aussi sur les [sous-commandes et groupes](/fr/guides/commandes/sous-commandes) et sur le nom des [menus contextuels](/fr/guides/commandes/menus-contextuels).
+
+## Les langues
+
+`Lang` liste les langues acceptées par Discord. Chaque valeur porte le code que Discord attend :
+
+| Valeur | Code | Valeur | Code |
+| --- | --- | --- | --- |
+| `Lang.fr` | `fr` | `Lang.enUS` | `en-US` |
+| `Lang.de` | `de` | `Lang.enGB` | `en-GB` |
+| `Lang.esES` | `es-ES` | `Lang.pt` | `pt-BR` |
+| `Lang.it` | `it` | `Lang.ja` | `ja` |
+
+Voir [Lang](https://pub.dev/documentation/mineral/latest/mineral/Lang.html) sur pub.dev pour la liste complète.
+
+## Depuis un fichier
+
+`Translation.file` lit les traductions dans un fichier JSON. Le fichier range les traductions sous `commands`, puis sous une clé de votre choix :
+
+<Snippet file="docs/commandes/translations.json" lang="json" label="i18n/commands.json" />
+
+Les langues sont désignées par leur code (`fr`, `es-ES`). `key` choisit l'entrée à lire :
+
+<Snippet file="lib/docs/commandes/traductions.dart" region="file" />
+
+Le même `Translation` sert à `setName` et à `setDescription`, puisque chacun lit sa propre clé. `Translation.file` accepte aussi les fichiers `.yaml` et `.yml`. Un code de langue inconnu lève une `InvalidCommandException`.
+
+Pour déclarer toute la commande dans un fichier, traductions comprises, voir [Définitions par fichier](/fr/guides/commandes/definitions-fichier).

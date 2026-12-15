@@ -4,6 +4,7 @@ import { cn } from '@explainer/ui'
 import { Icon } from '@iconify/react'
 import { type PropsWithChildren, useEffect, useRef, useState } from 'react'
 import { languageIcons, terminalCommands } from '../../language-icons'
+import { tabBox, tabList, tabPanel, tabTrigger } from '../tabs/tab-styles'
 
 interface Tab {
   label: string
@@ -78,31 +79,25 @@ export function CodeGroup({ titles, children, className }: PropsWithChildren<Cod
   }, [activeTab, tabs])
 
   return (
-    <div className={cn('my-4 overflow-hidden rounded-lg border bg-background', className)}>
+    <div className={cn(tabBox, className)}>
       {tabs.length > 0 && (
-        <div className="flex gap-2 overflow-x-auto border-b p-2">
+        <div className={tabList} role="tablist">
           {tabs.map((tab, i) => (
             <button
               key={i}
               type="button"
+              role="tab"
+              aria-selected={activeTab === i}
               onClick={() => setActiveTab(i)}
-              className={cn(
-                'inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1.5 text-sm transition-colors cursor-pointer',
-                activeTab === i
-                  ? 'bg-muted font-medium text-foreground'
-                  : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-              )}
+              className={tabTrigger(activeTab === i)}
             >
-              <Icon icon={tab.icon} width={16} />
+              <Icon icon={tab.icon} width={14} />
               <span>{tab.label}</span>
             </button>
           ))}
         </div>
       )}
-      <div
-        ref={containerRef}
-        className="[&_.code-block-header]:hidden [&_.code-block]:my-0 [&_.code-block]:rounded-none [&_.code-block]:border-0 [&_pre]:my-0 [&_pre]:rounded-none [&_pre]:border-0"
-      >
+      <div ref={containerRef} className={tabPanel}>
         {children}
       </div>
     </div>

@@ -1,0 +1,23 @@
+---
+import { getAppLinks } from '@explainer/ui'
+import { FeaturesIntro, ComponentsCard } from './feature-card'
+import { CommandPicker } from './command-picker'
+import { EventLog } from './event-log'
+
+interface Props {
+  appUrlOverrides?: Partial<Record<string, string>>
+}
+
+const { appUrlOverrides } = Astro.props
+const links = getAppLinks('website', appUrlOverrides)
+const docsUrl = links.find((link) => link.id === 'docs')?.href ?? '/'
+---
+
+<section id="features">
+  <FeaturesIntro docsUrl={docsUrl} client:load />
+  <div class="grid grid-cols-6 [&>astro-island:last-child_article]:border-r-0">
+    <CommandPicker client:load />
+    <ComponentsCard client:load />
+    <EventLog client:load />
+  </div>
+</section>

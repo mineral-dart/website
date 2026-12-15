@@ -1,0 +1,87 @@
+---
+title: Pourquoi Mineral
+description: Les principes de Mineral, et le même bot écrit avec Discord.js, Mineral et Nyxx.
+icon: scale
+order: 2
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/domains/client/client_builder.dart, packages/core/lib/src/domains/events/event_bucket.dart, packages/core/lib/src/domains/commands/command_interaction_manager.dart, packages/core/lib/src/domains/commands/command_options.dart, packages/core/lib/src/infrastructure/internals/environment/app_env.dart, packages/core/lib/container.dart, packages/core/lib/src/infrastructure/services/placeholder/placeholder.dart, packages/core/CHANGELOG.md (5.0.0, hmr), packages/core/example/, packages/cache/README.md, packages/test/pubspec.yaml */}
+
+# Pourquoi Mineral
+
+## Les principes
+
+### Une classe par fonctionnalité
+
+Une commande slash est une classe qui déclare son nom, ses options et son handler. Un event est une classe qui étend le type de l'event, par exemple `GuildMemberAddEvent`. Un bouton est une classe qui déclare son `customId`. Vous enregistrez chaque classe sur le client avec `client.register`.
+
+Quand le bot grandit, un provider regroupe les classes d'une même fonctionnalité. Les [exemples du dépôt](/fr/decouvrir/exemples) sont organisés ainsi : un dossier et un provider par fonctionnalité.
+
+Si vous préférez les fonctions, `client.events` et `client.commands` acceptent aussi des handlers déclarés directement.
+
+### Des types à chaque étape
+
+Votre handler reçoit des objets typés : un `Member` et un `Guild` quand un membre arrive, un `GuildMessage` quand un message est posté sur un serveur. Les options d'une commande se lisent avec leur type : `options.require<String>('question')`.
+
+La configuration aussi est typée. Au démarrage, Mineral valide le fichier `.env` avec un schéma. Une valeur manquante ou invalide arrête le bot avant sa connexion à Discord.
+
+### L'outillage fourni
+
+Mineral fournit les outils qui entourent votre code :
+
+- un logger par niveau, réglé par `LOG_LEVEL` et disponible dans toute classe avec `with Logger` ;
+- des états globaux, partagés entre handlers avec `with State` ;
+- des placeholders pour insérer des valeurs dans vos textes ;
+- le rechargement à chaud avec le paquet `hmr`, configuré dans `pubspec.yaml` ;
+- un cache en mémoire ou Redis avec `mineral_cache` ;
+- `mineral_test` pour tester vos handlers, en préversion (`0.1.0-dev.1`).
+
+## Le même bot, trois bibliothèques
+
+Le bot répond `Pong!` au message `!ping` et ignore les autres bots. Discord.js est écrit en JavaScript, Nyxx et Mineral en Dart.
+
+<Tabs items={["Discord.js", "Mineral (fonction)", "Mineral (classe)", "Nyxx"]}>
+  <Tab label="Discord.js">
+    <Snippet file="other/discordjs_message.js" lang="javascript" />
+  </Tab>
+  <Tab label="Mineral (fonction)">
+    <Snippet file="lib/message_functional.dart" region="message_functional" />
+  </Tab>
+  <Tab label="Mineral (classe)">
+    <Snippet file="lib/message_class.dart" region="message_class" />
+  </Tab>
+  <Tab label="Nyxx">
+    <Snippet file="other/nyxx_message.dart" region="nyxx_message" />
+  </Tab>
+</Tabs>
+
+En style classe, la classe s'enregistre avec `client.register(PingListener.new)`.
+
+:::callout{variant="warning"}
+Ces exemples lisent le contenu des messages. Il faut pour cela l'intent privilégié Message Content : activez-le dans le portail développeur de Discord et ajoutez `Intent.messageContent` à la valeur de `INTENT`. `Intent.allNonPrivileged` ne l'inclut pas.
+:::
+
+| | Discord.js | Mineral | Nyxx |
+|---|---|---|---|
+| Serveur ou message privé | Un seul event, tester `message.guild` | Deux events : `events.guild` et `events.private` | Un seul event, tester `guildId` |
+| Slash commands | Script de déploiement séparé, via REST | Envoyées à Discord à la connexion du bot | Paquet en plus : `nyxx_commands` |
+| Cache | En mémoire | En mémoire ou externe, avec `mineral_cache` | En mémoire |
+
+Sources : le guide Discord.js ([déploiement des commandes](https://discordjs.guide/creating-your-bot/command-deployment.html)), les paquets [nyxx](https://pub.dev/packages/nyxx) et [nyxx_commands](https://pub.dev/packages/nyxx_commands), et pour Mineral `command_interaction_manager.dart`, `event_bucket.dart` et le paquet `mineral_cache` dans le [dépôt](https://github.com/mineral-dart/mineral).
+
+:::callout{variant="info"}
+Mineral envoie les commandes globales à la connexion, puis les commandes de chaque serveur à l'arrivée de ce serveur. Pendant une même session, la liste d'un serveur n'est pas renvoyée si elle n'a pas changé.
+:::
+
+## Et ensuite
+
+::::card-group{cols=2}
+:::card{label="Démarrage rapide" icon="lucide:rocket" href="/fr/decouvrir/demarrage-rapide"}
+Lancez un bot qui répond à `/ping`.
+:::
+:::card{label="Comment ça marche" icon="lucide:workflow" href="/fr/decouvrir/fonctionnement"}
+Le trajet d'une interaction, de Discord à votre classe.
+:::
+::::

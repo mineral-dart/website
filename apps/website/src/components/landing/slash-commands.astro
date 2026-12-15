@@ -1,0 +1,41 @@
+---
+import CodeBlock from './code-block.astro'
+import { CommandsIntro, CommandModes } from './command-modes'
+import { DiscordSim } from './discord-sim'
+import { extractRegion } from '@explainer/mdx/region'
+import classSrc from '../../../../../tools/snippets/lib/greet_class.dart?raw'
+import functionalSrc from '../../../../../tools/snippets/lib/greet_functional.dart?raw'
+import definitionClassSrc from '../../../../../tools/snippets/lib/greet_definition_class.dart?raw'
+import definitionFunctionalSrc from '../../../../../tools/snippets/lib/greet_definition_functional.dart?raw'
+import yamlSrc from '../../../../../tools/snippets/commands/greet.yaml?raw'
+
+const blockClass = 'min-w-0 border-0 [&_pre]:text-xs'
+const yaml = yamlSrc.trimEnd()
+const fileHead =
+  'border-y border-border bg-card px-4 py-[9px] font-mono text-[11px] leading-none font-medium tracking-[.06em] text-muted-foreground first:border-t-0'
+---
+
+<section id="commands">
+  <div class="border-b border-border px-5 pt-[88px] pb-12 min-[901px]:px-12">
+    <CommandsIntro client:load />
+  </div>
+  <div class="grid border-b border-border grid-cols-1 min-[901px]:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+    <CommandModes client:load>
+      <CodeBlock slot="cl-code" code={extractRegion(classSrc, 'greet_class')} lang="dart" class={blockClass} compact />
+      <CodeBlock slot="fn-code" code={extractRegion(functionalSrc, 'greet_functional')} lang="dart" class={blockClass} compact />
+      <Fragment slot="cl-yaml">
+        <div class={fileHead}>greet_command.dart</div>
+        <CodeBlock code={extractRegion(definitionClassSrc, 'greet_definition_class')} lang="dart" class={blockClass} compact />
+        <div class={fileHead}>commands/greet.yaml</div>
+        <CodeBlock code={yaml} lang="yaml" class={blockClass} compact />
+      </Fragment>
+      <Fragment slot="fn-yaml">
+        <div class={fileHead}>main.dart</div>
+        <CodeBlock code={extractRegion(definitionFunctionalSrc, 'greet_definition_functional')} lang="dart" class={blockClass} compact />
+        <div class={fileHead}>commands/greet.yaml</div>
+        <CodeBlock code={yaml} lang="yaml" class={blockClass} compact />
+      </Fragment>
+    </CommandModes>
+    <DiscordSim client:visible />
+  </div>
+</section>

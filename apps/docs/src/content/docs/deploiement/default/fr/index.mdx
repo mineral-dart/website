@@ -1,0 +1,32 @@
+---
+title: Déploiement
+description: Faire tourner un bot Mineral en dehors de votre machine de développement.
+icon: rocket
+order: 0
+---
+
+{/* source: packages/core/lib/src/infrastructure/internals/environment/app_env.dart, packages/core/lib/src/infrastructure/services/logger/logger.dart, packages/core/lib/src/domains/client/client.dart */}
+
+# Déploiement
+
+Un bot Mineral est un programme Dart. Il tourne partout où Dart tourne : un serveur, une machine virtuelle, un conteneur. Il n'a pas besoin de port ouvert : c'est lui qui se connecte à Discord.
+
+En production, trois choses changent par rapport au développement : la configuration, la façon de lancer le bot et son arrêt. Pour un conteneur, la section décrit aussi l'image Docker, puis le déploiement sur Docker Swarm ou Kubernetes.
+
+::::card-group{cols=2}
+:::card{label="Production" icon="lucide:server" href="/fr/deploiement/production"}
+`DART_ENV=production`, fichier `.env.production`, exécutable compilé et arrêt propre.
+:::
+:::card{label="Environnement" icon="lucide:file-key" href="/fr/outillage/environnement"}
+Toutes les variables lues par Mineral.
+:::
+:::card{label="Image Docker" icon="lucide:container" href="/fr/deploiement/image-docker"}
+Image en deux étapes, variables passées au conteneur et `docker stop`.
+:::
+:::card{label="Docker Swarm" icon="lucide:boxes" href="/fr/deploiement/docker-swarm"}
+Une stack avec une réplique et le token dans un secret Docker.
+:::
+:::card{label="Kubernetes" icon="lucide:ship-wheel" href="/fr/deploiement/kubernetes"}
+Des manifestes ou un chart Helm, avec la stratégie `Recreate`.
+:::
+::::

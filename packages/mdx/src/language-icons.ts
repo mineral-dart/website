@@ -33,6 +33,7 @@ export const languageIcons: Record<string, string> = {
   yaml: 'devicon:yaml',
   yml: 'devicon:yaml',
   json: 'devicon:json',
+  ini: 'mdi:file-cog-outline',
   dockerfile: 'devicon:docker',
   git: 'devicon:git',
   github: 'devicon:github',
@@ -44,3 +45,15 @@ export const languageIcons: Record<string, string> = {
 
 export const shellLanguages = ['bash', 'sh', 'shell']
 export const terminalCommands = ['npm', 'npx', 'pnpm', 'yarn', 'bun', 'cargo']
+
+/** Header icon of a code block: label first, then language; shell blocks use the icon of their first command. */
+export function resolveCodeIcon(language?: string, label?: string, code = ''): string {
+  const lang = (language || '').toLowerCase()
+  const lbl = (label || '').toLowerCase()
+  const icon = languageIcons[lbl] || languageIcons[lang] || 'mdi:code-tags'
+
+  if (!shellLanguages.includes(lang)) return icon
+
+  const cmd = code.trim().match(/^(\w+)/)?.[1].toLowerCase()
+  return cmd && terminalCommands.includes(cmd) && languageIcons[cmd] ? languageIcons[cmd] : icon
+}

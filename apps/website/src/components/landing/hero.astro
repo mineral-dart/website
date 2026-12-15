@@ -1,0 +1,12 @@
+---
+import { HeroContent } from './hero-content'
+import { Strata } from './strata'
+import { LINKS } from '@explainer/ui'
+---
+
+<HeroContent
+  githubUrl={LINKS.github}
+  changelogUrl={LINKS.changelog}
+  client:load
+/>
+<Strata client:load />

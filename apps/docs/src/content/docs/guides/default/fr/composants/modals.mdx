@@ -1,0 +1,70 @@
+---
+title: Modals
+description: Ouvrez un formulaire avec ModalBuilder et lisez les réponses dans GuildModalSubmitEvent.
+icon: app-window
+order: 3
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/api/common/components/builder/modal_builder.dart, packages/core/lib/src/api/common/components/text_input.dart, packages/core/lib/src/api/common/components/label.dart, packages/core/lib/src/api/common/components/select_menu.dart, packages/core/lib/src/domains/services/interactions/interaction_contract.dart, packages/core/lib/src/domains/components/modal/contexts/guild_modal_context.dart, packages/core/lib/src/domains/components/modal/contexts/private_modal_context.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, packages/core/lib/src/domains/events/contracts/private_events.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/domains/events/buckets/private_bucket.dart, packages/core/lib/src/domains/events/event_listener.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/modal_interaction_create_packet.dart, packages/core/example/feedback/ */}
+
+# Modals
+
+Une modale est un formulaire qui s'ouvre par-dessus Discord. Le bot l'ouvre en réponse à une interaction : un clic sur un bouton, une commande. Quand le membre valide, Discord envoie les réponses avec le `customId` de la modale.
+
+## Construire et ouvrir une modale
+
+`ModalBuilder` prend le `customId` de la modale. `setTitle` fixe le titre, `addText` ajoute un texte non modifiable et `addTextInput` un champ de saisie. `ctx.interaction.modal` ouvre la modale :
+
+<Snippet file="lib/docs/mon_bot/lib/reports/report_button.dart" label="lib/reports/report_button.dart" />
+
+`addTextInput` prend un `customId` et un `label`. Les autres paramètres sont facultatifs :
+
+- `style` : `TextInputStyle.short` (une ligne, par défaut) ou `TextInputStyle.paragraph` ;
+- `placeholder` et `value`, une valeur préremplie ;
+- `minLength`, `maxLength` et `isRequired` ;
+- `description`, affichée sous le label.
+
+Une modale répond à une interaction : ouvrez-la à la place de `reply`, pas après.
+
+## Menus dans une modale
+
+`addSelectMenu` ajoute un [menu de sélection](/fr/guides/composants/menus-selection) avec un `label` et une `description` facultative :
+
+<Snippet file="lib/docs/composants/modals.dart" region="menus" />
+
+## Recevoir les réponses
+
+En classe, étendez `GuildModalSubmitEvent<Map<String, dynamic>>` et redéfinissez `customId` :
+
+<Snippet file="lib/docs/mon_bot/lib/reports/report_modal.dart" label="lib/reports/report_modal.dart" />
+
+En fonction, utilisez `client.events.guild.modalSubmit` :
+
+<Snippet file="lib/docs/composants/modals.dart" region="submit_functional" />
+
+La map associe le `customId` de chaque champ à sa valeur :
+
+- un champ de saisie donne une `String`, vide si le champ n'est pas rempli ;
+- un menu donne une liste. Mineral résout les entités d'après le `customId` du menu : s'il contient `user_select`, `role_select`, `channel_select` ou `mentionable_select`, la liste contient des membres (ou des utilisateurs en message privé), des rôles, des salons ou un mélange. Sinon, la liste contient les valeurs brutes, des `String`.
+
+:::callout{variant="warning"}
+Déclarez la map en `Map<String, dynamic>`. Dans la version actuelle de Mineral, Mineral transmet toujours une `Map<String, dynamic>` : un handler déclaré avec `Map<String, String>` échoue à l'appel, l'erreur est écrite dans le logger et le handler ne s'exécute pas (voir [#528](https://github.com/mineral-dart/mineral/issues/528)). L'exemple `feedback` du dépôt Mineral utilise `Map<String, String>` et rencontre ce problème.
+:::
+
+Le handler reçoit un `GuildModalContext`, qui donne le membre dans `ctx.member`. Répondez avec `ctx.interaction.reply`.
+
+:::callout{variant="info"}
+Contrairement aux boutons et aux menus, un handler de modale sans `customId` reçoit toutes les modales soumises.
+:::
+
+## En message privé
+
+`client.events.private.modalSubmit` et la classe `PrivateModalSubmitEvent` fonctionnent de la même façon. Le contexte est un `PrivateModalContext`, qui donne l'utilisateur dans `ctx.user`.
+
+## Exemple
+
+[example/feedback](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/feedback) : une commande `/feedback` envoie un bouton, le bouton ouvre une modale, la modale enregistre la réponse dans le logger.
+
+Pour le détail de `ModalBuilder` et des contextes, voir la [documentation de l'API](https://pub.dev/documentation/mineral/latest/) sur pub.dev.

@@ -1,29 +1,31 @@
 ---
 import { getCollection } from 'astro:content'
-import { parsePath, buildHref, getLocales } from '../lib/docs'
+import { parsePath, buildHref, getLocales, getProjects, loadMetaFiles } from '../lib/docs'
 
 const allDocs = await getCollection('docs')
 const locales = getLocales(allDocs)
+const metaFiles = loadMetaFiles(import.meta.glob('../content/docs/**/_meta.json', { eager: true }))
+const firstProject = getProjects(allDocs, metaFiles)[0]?.name
 
 // Find the first entry per locale for the redirect map
 const localeRedirects: Record<string, string> = {}
 for (const locale of locales) {
   const first = allDocs
-    .filter((e) => parsePath(e.id).locale === locale)
+    .filter((e) => parsePath(e.id).locale === locale && parsePath(e.id).project === firstProject)
     .sort((a, b) => (a.data.order ?? Infinity) - (b.data.order ?? Infinity))[0]
   if (first) {
     localeRedirects[locale] = buildHref(first)
   }
 }
 
-const defaultRedirect = localeRedirects['en'] ?? Object.values(localeRedirects)[0] ?? '/'
+const defaultRedirect = localeRedirects['fr'] ?? Object.values(localeRedirects)[0] ?? '/'
 ---
 
 <!doctype html>
 <html>
   <head>
     <meta charset="UTF-8" />
-    <title>Redirecting...</title>
+    <title>Redirection...</title>
     <meta http-equiv="refresh" content={`0;url=${defaultRedirect}`} />
   </head>
   <body>
@@ -32,6 +34,6 @@ const defaultRedirect = localeRedirects['en'] ?? Object.values(localeRedirects)[
       const target = localeRedirects[lang] || defaultRedirect
       window.location.replace(target)
     </script>
-    <p>Redirecting to <a href={defaultRedirect}>documentation</a>...</p>
+    <p>Redirection vers la <a href={defaultRedirect}>documentation</a>...</p>
   </body>
 </html>

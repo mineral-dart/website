@@ -1,0 +1,24 @@
+---
+import CodeBlock from './code-block.astro'
+import { CompareIntro, CompareGrid } from './style-toggle'
+import { extractRegion } from '@explainer/mdx/region'
+import functionalSrc from '../../../../../tools/snippets/lib/message_functional.dart?raw'
+import classSrc from '../../../../../tools/snippets/lib/message_class.dart?raw'
+import jsSrc from '../../../../../tools/snippets/other/discordjs_message.js?raw'
+import nyxxSrc from '../../../../../tools/snippets/other/nyxx_message.dart?raw'
+
+const blockClass = 'h-full min-w-0 border-0 [&_pre]:text-[11.5px]'
+const mineralClass = `${extractRegion(classSrc, 'message_class')}\n\n${extractRegion(classSrc, 'message_class_register')}`
+---
+
+<section id="compare">
+  <div class="border-b border-border px-5 pt-[88px] pb-12 min-[901px]:px-12">
+    <CompareIntro client:load />
+  </div>
+  <CompareGrid client:load>
+    <CodeBlock slot="js" code={jsSrc.trimEnd()} lang="js" class={blockClass} compact />
+    <CodeBlock slot="mineral-functional" code={extractRegion(functionalSrc, 'message_functional')} lang="dart" class={blockClass} compact />
+    <CodeBlock slot="mineral-class" code={mineralClass} lang="dart" class={blockClass} compact />
+    <CodeBlock slot="nyxx" code={extractRegion(nyxxSrc, 'nyxx_message')} lang="dart" class={blockClass} compact />
+  </CompareGrid>
+</section>

@@ -12,12 +12,12 @@ interface Props {
 
 const { variant = 'info' as CalloutVariant, title, className } = Astro.props
 
-const variantStyles: Record<CalloutVariant, string> = {
-  info: 'bg-blue-50/50 dark:bg-blue-400/20 border-blue-200 dark:border-blue-400/20 !text-blue-400 dark:text-blue-200/75',
-  warning: 'bg-orange-50 dark:bg-yellow-400/20 border-orange-200 dark:border-yellow-400/30 !text-yellow-700 dark:text-yellow-300/50',
-  danger: 'bg-red-50 dark:bg-red-400/20 border-red-300 dark:border-red-400/20 !text-red-500 dark:text-red-300/75',
-  success: 'bg-green-50 dark:bg-green-400/20 border-green-300 dark:border-green-400/20 !text-green-600 dark:text-green-300/75',
-  note: 'bg-purple-50 dark:bg-purple-400/10 border-purple-300 dark:border-purple-400/20 !text-purple-500 !dark:text-purple-500/75',
+const variantColors: Record<CalloutVariant, string> = {
+  info: 'text-accent-text',
+  warning: 'text-warn',
+  danger: 'text-bad',
+  success: 'text-ok',
+  note: 'text-muted-foreground',
 }
 
 const variantIcons: Record<CalloutVariant, string> = {
@@ -25,26 +25,30 @@ const variantIcons: Record<CalloutVariant, string> = {
   warning: 'lucide:triangle-alert',
   danger: 'lucide:circle-alert',
   success: 'lucide:circle-check',
-  note: 'lucide:flame',
+  note: 'lucide:notebook-pen',
 }
+
+const variantLabels: Record<string, Record<CalloutVariant, string>> = {
+  fr: { info: 'Info', warning: 'Attention', danger: 'Danger', success: 'Succès', note: 'Note' },
+  en: { info: 'Info', warning: 'Warning', danger: 'Danger', success: 'Success', note: 'Note' },
+}
+
+const locale = Astro.url.pathname.split('/')[1]
+const labels = variantLabels[locale] ?? variantLabels.en
+const label = title ?? labels[variant as CalloutVariant]
 ---
 
-<div class={cn('callout my-4 rounded-lg border p-4', variantStyles[variant as CalloutVariant], className)}>
-  <div class="flex items-start gap-3">
-    <Icon client:load icon={variantIcons[variant as CalloutVariant]} className="mt-1 size-5 shrink-0" />
-    <div class="min-w-0">
-      {title && <p class="mb-1 font-semibold">{title}</p>}
-      <div class="text-sm [&_p]:mt-0">
-        <slot />
-      </div>
-    </div>
+<div class={cn('callout my-6 rounded-[5px] border border-border bg-soft px-4 py-3.5', className)}>
+  <p
+    class={cn(
+      'flex items-center gap-2 font-mono text-[11px] font-medium tracking-[.14em] uppercase',
+      variantColors[variant as CalloutVariant],
+    )}
+  >
+    <Icon client:load icon={variantIcons[variant as CalloutVariant]} className="size-3.5 shrink-0" />
+    {label}
+  </p>
+  <div class="mt-2 text-[15px] leading-[1.65] text-foreground [&_p]:text-[15px] [&_p]:leading-[1.65] [&>p:first-child]:mt-0">
+    <slot />
   </div>
 </div>
-
-<style is:global>
-  div.callout {
-    * {
-      color: inherit;
-    }
-  }
-</style>

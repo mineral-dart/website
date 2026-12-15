@@ -1,0 +1,33 @@
+---
+title: Outillage
+description: Les outils autour de votre bot - rechargement à chaud, environnement, logs, placeholders, cache et tests.
+icon: wrench
+order: 0
+---
+
+{/* source: packages/core/pubspec.yaml, packages/core/CHANGELOG.md, packages/core/lib/src/infrastructure/internals/environment/app_env.dart, packages/core/lib/src/infrastructure/services/logger/logger.dart, packages/core/lib/src/infrastructure/services/placeholder/placeholder.dart, packages/cache/pubspec.yaml, packages/test/pubspec.yaml */}
+
+# Outillage
+
+Ces pages décrivent ce qui entoure le code de votre bot : le lancer pendant le développement, le configurer, lire ses logs, le tester.
+
+::::card-group{cols=2}
+:::card{label="Rechargement à chaud" icon="lucide:refresh-cw" href="/fr/outillage/hmr"}
+Relancer le bot à chaque sauvegarde avec `hmr`.
+:::
+:::card{label="Environnement" icon="lucide:file-key" href="/fr/outillage/environnement"}
+Les fichiers `.env`, les variables lues par Mineral et vos propres variables.
+:::
+:::card{label="Logger" icon="lucide:scroll-text" href="/fr/outillage/logger"}
+Niveaux de log, `with Logger` et logger personnalisé.
+:::
+:::card{label="Placeholders" icon="lucide:braces" href="/fr/outillage/placeholders"}
+Remplacer des marqueurs dans les fichiers de commandes.
+:::
+:::card{label="Cache" icon="lucide:database" href="/fr/outillage/cache"}
+Garder les entités Discord en mémoire ou dans Redis avec `mineral_cache`.
+:::
+:::card{label="Tests" icon="lucide:flask-conical" href="/fr/outillage/tests"}
+Simuler des interactions sans Discord avec `mineral_test`.
+:::
+::::

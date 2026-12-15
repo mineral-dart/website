@@ -1,0 +1,78 @@
+---
+title: Modération
+description: Expulser, bannir et exclure temporairement un membre, suivre les bannissements, le journal d'audit et AutoMod.
+icon: gavel
+order: 8
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/api/guild/member.dart, packages/core/lib/src/api/guild/member_timeout.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/member_part.dart, packages/core/lib/src/api/guild/guild_settings.dart, packages/core/lib/src/api/guild/managers/rules_manager.dart, packages/core/lib/src/api/guild/moderation/auto_moderation_rule.dart, packages/core/lib/src/api/guild/moderation/rule_execution.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/rules_part.dart, packages/core/lib/src/api/guild/audit_log/audit_log.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/api/common/intent.dart, packages/core/lib/api.dart, https://docs.discord.com/developers/resources/guild, https://docs.discord.com/developers/resources/audit-log */}
+
+# Modération
+
+Les sanctions sont des méthodes de `Member`. Le bot a besoin de la permission correspondante, et son rôle doit être au-dessus de celui du membre visé.
+
+## Expulser
+
+`kick` retire le membre du serveur. Il peut revenir avec une invitation. Permission : `Permission.kickMembers`.
+
+<Snippet file="lib/docs/discord/moderation.dart" region="kick" />
+
+## Bannir
+
+`ban` bannit le membre. `deleteSince` supprime ses messages envoyés sur cette période. Permission : `Permission.banMembers`.
+
+<Snippet file="lib/docs/discord/moderation.dart" region="ban" />
+
+:::callout{variant="warning"}
+Dans la version actuelle de Mineral, `ban` accepte un paramètre `reason` mais ne le transmet pas à Discord : la raison n'apparaît pas dans le journal d'audit (voir [#537](https://github.com/mineral-dart/mineral/issues/537)).
+:::
+
+## Exclure temporairement
+
+`exclude` empêche le membre d'écrire, de parler en vocal et de réagir pendant `duration`. `unExclude` lève l'exclusion. Permission : `Permission.moderateMembers`.
+
+<Snippet file="lib/docs/discord/moderation.dart" region="timeout" />
+
+`member.timeout` donne la fin de l'exclusion au moment où le `Member` a été chargé : après `exclude`, relisez le membre avec `force: true` pour voir la nouvelle valeur. Sans `duration`, `exclude` fixe la fin de l'exclusion à l'instant présent : le membre n'est pas exclu.
+
+## Suivre les bannissements
+
+`GuildBanAddEvent` et `GuildBanRemoveEvent` reçoivent l'utilisateur et le serveur. Ils demandent l'intent `Intent.guildModeration`.
+
+<Snippet file="lib/docs/mon_bot/lib/moderation/ban_logger.dart" label="lib/moderation/ban_logger.dart" />
+
+## Journal d'audit
+
+`auditLog` est déclenché à chaque nouvelle entrée du journal d'audit. `audit.type` donne le type d'action, `audit.userId` l'auteur.
+
+<Snippet file="lib/docs/discord/moderation.dart" region="audit" />
+
+Discord n'envoie cet event qu'avec l'intent `Intent.guildModeration`, et si le bot a la permission `Permission.viewAuditChannel` (le bit `VIEW_AUDIT_LOG` de Discord).
+
+En classe, le type `AuditLog` ne peut pas être nommé : `package:mineral` ne l'exporte pas pour l'instant (voir [#544](https://github.com/mineral-dart/mineral/issues/544)). Omettez le type du paramètre : Dart le reprend de `GuildAuditLogEvent`, et `audit` reste typé.
+
+<Snippet file="lib/docs/mon_bot/lib/moderation/audit_logger.dart" label="lib/moderation/audit_logger.dart" />
+
+## AutoMod
+
+Les règles AutoMod du serveur sont dans `guild.settings.rulesManager`. `fetch` les liste, `get` en lit une :
+
+<Snippet file="lib/docs/discord/moderation.dart" region="rules" />
+
+Quand AutoMod applique une règle, `GuildRuleExecutionEvent` reçoit le détail : membre, serveur, règle, contenu et mot-clé détecté.
+
+<Snippet file="lib/docs/mon_bot/lib/moderation/auto_mod_alert.dart" label="lib/moderation/auto_mod_alert.dart" />
+
+L'exécution des règles demande l'intent `Intent.autoModerationExecution`. Les events de création, modification et suppression de règles (`ruleCreate`, `ruleUpdate`, `ruleDelete`) demandent `Intent.autoModerationConfiguration`.
+
+:::callout{variant="info"}
+Dans la version actuelle de Mineral, `rulesManager.create` ne vous laisse pas choisir le type de déclencheur ni le type d'event de la règle : `TriggerType` et `AutoModerationEventType` ne sont pas exportés par `package:mineral`, vous ne pouvez donc pas écrire leurs valeurs. Créez les règles dans les paramètres du serveur (voir [#544](https://github.com/mineral-dart/mineral/issues/544)).
+:::
+
+## Référence complète
+
+- [`Member`](https://pub.dev/documentation/mineral/latest/mineral/Member-class.html)
+- [`AutoModerationRule`](https://pub.dev/documentation/mineral/latest/mineral/AutoModerationRule-class.html)
+- [`RuleExecution`](https://pub.dev/documentation/mineral/latest/mineral/RuleExecution-class.html)

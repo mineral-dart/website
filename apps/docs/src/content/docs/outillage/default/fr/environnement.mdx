@@ -1,0 +1,86 @@
+---
+title: Environnement
+description: Les fichiers .env, les variables lues par Mineral au démarrage et la déclaration de vos propres variables.
+icon: file-key
+order: 2
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/infrastructure/internals/environment/app_env.dart, packages/core/lib/src/domains/client/client_builder.dart, packages/core/lib/src/domains/services/logger/log_level.dart, packages/core/lib/src/infrastructure/internals/wss/encoding_strategies/websocket_encoder.dart, packages/core/lib/api.dart, packages/core/pubspec.yaml (env_guard ^1.3.2); paquet env_guard 1.3.3 (lib/src/env.dart, lib/src/env_parser.dart) */}
+
+# Environnement
+
+Mineral lit sa configuration dans l'environnement : le token du bot, les intents, le niveau de log. `ClientBuilder.build()` charge ces variables et les valide. Si une variable manque ou a une valeur invalide, `build()` lève une erreur qui nomme la clé.
+
+## Le fichier .env
+
+Placez un fichier `.env` dans le dossier depuis lequel vous lancez le bot, en général la racine du projet. Une variable par ligne, au format `CLÉ=valeur`. Les lignes qui commencent par `#` sont des commentaires.
+
+<Snippet file="docs/outillage/env_complet.env" lang="ini" label=".env" />
+
+:::callout{variant="warning"}
+Le fichier contient le token de votre bot. Ajoutez `.env` et `.env.*` à votre `.gitignore`.
+:::
+
+## Les variables de Mineral
+
+| Variable | Obligatoire | Valeurs |
+| --- | --- | --- |
+| `TOKEN` | oui | Le token du bot, copié depuis le portail développeur de Discord. |
+| `DART_ENV` | non (`development` par défaut) | `development` ou `production`. Voir [Un fichier par environnement](#un-fichier-par-environnement). |
+| `LOG_LEVEL` | oui | `TRACE`, `INFO`, `WARN`, `ERROR`, `FATAL` ou `unknown`. Voir [Logger](/fr/outillage/logger). |
+| `INTENT` | oui | Les intents demandés à Discord, sous forme d'entier. |
+| `DISCORD_REST_API_VERSION` | oui | La version de l'API REST de Discord, par exemple `10`. |
+| `DISCORD_WS_VERSION` | oui | La version de la gateway de Discord, par exemple `10`. |
+| `DISCORD_WS_ENCODING` | non | `json` ou `etf`. Sans cette variable, Mineral utilise l'encodage passé à `setEncoder`, `json` par défaut. |
+
+`INTENT` est obligatoire, et sa valeur l'emporte sur `setIntent`. Il en va de même pour `TOKEN` et `setToken`, et pour les deux versions de Discord et leurs méthodes `setDiscord…Version`. Pour calculer la valeur d'`INTENT`, voir [Le client](/fr/guides/concepts/client#intents).
+
+## Un fichier par environnement
+
+Mineral cherche d'abord un fichier `.env.<DART_ENV>`, puis `.env`. Avec `DART_ENV=production`, il lit `.env.production` s'il existe, sinon `.env`.
+
+`DART_ENV` ne se lit pas dans le fichier. Mineral le prend dans les variables du processus, et vaut `development` s'il n'y est pas :
+
+<Snippet file="docs/deploiement/run_jit.sh" lang="sh" />
+
+`dart run --define=DART_ENV=production bin/mon_bot.dart` fonctionne aussi. Un exécutable compilé avec `dart compile exe`, en revanche, ignore `--define` (voir [#550](https://github.com/mineral-dart/mineral/issues/550)). Voir [Production](/fr/deploiement/production#lancer-le-bot).
+
+Une ligne `DART_ENV=production` écrite dans `.env` ne sélectionne donc pas `.env.production`. Elle ne change pas non plus la valeur de `DART_ENV` vue par le bot.
+
+## Variables du processus
+
+Les variables du processus sont lues en plus du fichier, et l'emportent sur lui. Un `TOKEN` défini dans le processus remplace celui de `.env`. Sans fichier `.env`, toutes les variables obligatoires doivent venir du processus. C'est le cas courant dans un conteneur.
+
+:::callout{variant="info"}
+Le paquet `env_guard` lit les fichiers `.env` pour Mineral, et son comportement dépend de la version résolue dans votre `pubspec.lock`. Cette page décrit `env_guard` 1.3.3. Avec la 1.3.2, une variable de Mineral définie dans le processus lève une erreur dès qu'un fichier `.env` existe, et `DART_ENV` doit figurer dans le fichier (voir [#549](https://github.com/mineral-dart/mineral/issues/549)).
+:::
+
+## Lire une variable de Mineral
+
+`env` et `AppEnv` sont exportés par `package:mineral/api.dart`. Après `build()`, `env.get` renvoie la valeur validée. `DART_ENV` est converti en `DartEnv` :
+
+<Snippet file="lib/docs/outillage/environnement.dart" region="app_env" />
+
+## Déclarer vos propres variables
+
+Mineral ne garde, dans le fichier, que les clés qu'il connaît. Une variable `GUILD_ID` écrite dans `.env` n'est pas lisible tant que vous ne l'avez pas déclarée. Ajoutez-la au même fichier :
+
+<Snippet file="docs/outillage/env_custom.env" beforeFile="docs/outillage/env_complet.env" lang="ini" label=".env" />
+
+Déclarez-la dans une classe qui implémente `DefineEnvironment`. Chaque clé reçoit un schéma : `env.string()`, `env.number()` ou `env.boolean()`. `optional()` rend la clé facultative. Pour une clé facultative, passez une valeur par défaut à `env.get` :
+
+<Snippet file="lib/docs/mon_bot/lib/bot_env.dart" label="lib/bot_env.dart" />
+
+`env.defineOf` lit le même fichier `.env.<DART_ENV>` ou `.env`, valide les clés de votre schéma et les rend lisibles avec `env.get` :
+
+<Snippet file="lib/docs/outillage/environnement.dart" region="define" before="minimal" beforeFile="lib/docs/concepts/client.dart" />
+
+Si une clé obligatoire manque, `env.defineOf` lève une erreur, comme `build()`.
+
+:::callout{variant="warning"}
+`ClientBuilder` a une méthode `validateEnvironment`, mais dans la version actuelle de Mineral elle n'a aucun effet : les schémas passés ne sont jamais validés. Utilisez `env.defineOf`.
+:::
+
+Les variables déclarées ainsi peuvent aussi être injectées dans les fichiers de commandes : voir [Placeholders](/fr/outillage/placeholders).

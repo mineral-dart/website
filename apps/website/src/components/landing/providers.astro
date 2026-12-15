@@ -1,0 +1,13 @@
+---
+import { ProvidersIntro, ProvidersDiagram, ProvidersBenefits } from './providers-diagram'
+---
+
+<section id="providers">
+  <div class="border-b border-border px-5 pt-[88px] pb-12 min-[901px]:px-12">
+    <ProvidersIntro client:load />
+  </div>
+  <div class="border-b border-border">
+    <ProvidersDiagram client:visible />
+    <ProvidersBenefits client:load />
+  </div>
+</section>

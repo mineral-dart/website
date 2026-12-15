@@ -3,9 +3,11 @@ import { Link } from './link'
 import { Code } from './pre/code'
 import { Paragraph } from './paragraph'
 import { UnorderedList, OrderedList } from './list'
+import { Table, TableHead, TableRow, TableHeaderCell, TableCell } from './table'
 
 export { H1, H2, H3, H4, H5, H6 }
 export { Link }
 export { Code }
 export { Paragraph }
 export { UnorderedList, OrderedList }
+export { Table, TableHead, TableRow, TableHeaderCell, TableCell }
