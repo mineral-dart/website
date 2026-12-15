@@ -1,0 +1,67 @@
+---
+title: Channels
+description: Find, create, edit and delete a server's channels with ChannelBuilder.
+icon: hash
+order: 5
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/api/guild/managers/channel_manager.dart, packages/core/lib/src/api/common/builder/channel_builder.dart, packages/core/lib/src/api/guild/channels/guild_channel.dart, packages/core/lib/src/api/guild/channels/guild_text_channel.dart, packages/core/lib/src/api/guild/channels/guild_voice_channel.dart, packages/core/lib/src/api/guild/channels/guild_category_channel.dart, packages/core/lib/src/api/guild/channels/guild_announcement_channel.dart, packages/core/lib/src/api/common/channel_methods.dart, packages/core/lib/src/api/private/channels/private_channel.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/channel_part.dart, packages/core/lib/src/infrastructure/internals/marshaller/serializers/channel_serializer.dart, packages/core/lib/src/infrastructure/internals/marshaller/factories/channels/ */}
+
+# Channels
+
+Each channel type has its own class: `GuildTextChannel`, `GuildVoiceChannel`, `GuildCategoryChannel`, `GuildAnnouncementChannel`, `GuildForumChannel`, `GuildStageChannel`. They all extend `GuildChannel`, which provides `name`, `position`, `categoryId` and `permissions`.
+
+## Find a channel
+
+`guild.channels.get` takes the expected type and the ID. `fetch` returns all of the server's channels:
+
+<Snippet file="lib/docs_en/discord/salons.dart" region="get" />
+
+In a command, `ctx.channel` is the channel it was run in. Its type is `Channel?`: check the exact type before calling a method specific to that type.
+
+<Snippet file="lib/docs_en/discord/salons.dart" region="context" />
+
+:::callout{variant="warning"}
+In Mineral 5.1.0, the `category` field of channels (`GuildTextChannel`, `GuildVoiceChannel`, `GuildAnnouncementChannel`, `GuildForumChannel`, `GuildStageChannel`) is never set: reading it throws a `LateInitializationError` (see [#538](https://github.com/mineral-dart/mineral/issues/538)). Use `categoryId`, then `guild.channels.get<GuildCategoryChannel>`.
+:::
+
+## Create a channel
+
+`ChannelBuilder` has one constructor per type: `text()`, `voice()`, `category()`, `announcement()`, `forum()`. Each one only exposes the settings valid for its type. Pass the builder to `guild.channels.create`, with the expected channel type:
+
+<Snippet file="lib/docs_en/discord/salons.dart" region="create" />
+
+`setParentId` puts the channel in a category. The bot needs the `Permission.manageChannels` permission.
+
+## Edit a channel
+
+Each channel class has `set…` methods for its settings: name, description, slow mode, NSFW, position… They accept a `reason` parameter for the audit log.
+
+<Snippet file="lib/docs_en/discord/salons.dart" region="update" />
+
+To change several settings in one request, pass a builder to `update`. `ChannelBuilder(null)` creates an untyped builder that only sends the fields you set:
+
+<Snippet file="lib/docs_en/discord/salons.dart" region="update_builder" />
+
+## Delete a channel
+
+<Snippet file="lib/docs_en/discord/salons.dart" region="delete" />
+
+## Direct messages
+
+A `PrivateChannel` represents a direct message conversation with the bot. It gives its recipients and its messages (`messages`), but no `send` method. Mineral 5.1.0 has no method on `User` or `Member` to open a private conversation (see [#545](https://github.com/mineral-dart/mineral/issues/545)). To reply to a received direct message, use `message.reply`: see [Server or private](/en/guides/events/server-or-private).
+
+## Events
+
+`channelCreate`, `channelUpdate`, `channelDelete` and `channelPinsUpdate` fire when a server channel changes. See the [event list](/en/guides/events/list).
+
+## Full reference
+
+- [`ChannelManager`](https://pub.dev/documentation/mineral/latest/mineral/ChannelManager-class.html)
+- [`ChannelBuilder`](https://pub.dev/documentation/mineral/latest/mineral/ChannelBuilder-class.html)
+- [`GuildChannel`](https://pub.dev/documentation/mineral/latest/mineral/GuildChannel-class.html)
+- [`GuildTextChannel`](https://pub.dev/documentation/mineral/latest/mineral/GuildTextChannel-class.html)
+- [`GuildVoiceChannel`](https://pub.dev/documentation/mineral/latest/mineral/GuildVoiceChannel-class.html)
+- [`GuildCategoryChannel`](https://pub.dev/documentation/mineral/latest/mineral/GuildCategoryChannel-class.html)

@@ -1,0 +1,71 @@
+---
+title: Members
+description: Find a server member, change their nickname, read their presence and react when they join.
+icon: users
+order: 3
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/api/guild/member.dart, packages/core/lib/src/api/guild/managers/member_manager.dart, packages/core/lib/src/api/guild/builders/member_builder.dart, packages/core/lib/src/api/private/user.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/member_part.dart, packages/core/lib/src/infrastructure/internals/wss/websocket_orchestrator.dart, packages/core/lib/src/api/common/intent.dart, packages/core/example/welcome/, https://docs.discord.com/developers/resources/guild */}
+
+# Members
+
+A `Member` is a user within a given server. It carries the data specific to that server: nickname, roles, join date, timeout. A `User` is the Discord account, with no tie to a server.
+
+## Find a member
+
+In a server command, `ctx.member` is the member who ran it. For another member, use `guild.members.get` with their ID:
+
+<Snippet file="lib/docs_en/discord/membres.dart" region="get" />
+
+From a `User`, `toMember` returns the matching member in a server:
+
+<Snippet file="lib/docs_en/discord/membres.dart" region="to_member" />
+
+:::callout{variant="warning"}
+In Mineral 5.1.0, `guild.members.fetch()` calls the API without a `limit` parameter. Discord then returns a single member (Discord's default limit) (see [#535](https://github.com/mineral-dart/mineral/issues/535)). Do not use it to list a server's members. This route also requires the privileged `Intent.guildMembers` intent.
+:::
+
+## Change the nickname
+
+`setNickname` takes the new nickname and a reason for the audit log (or `null`):
+
+<Snippet file="lib/docs_en/discord/membres.dart" region="nickname" />
+
+The bot needs the `Permission.managerUsernames` permission (Discord's `MANAGE_NICKNAMES` bit), and its role must be above the member's.
+
+:::callout{variant="warning"}
+In Mineral 5.1.0, `member.edit(MemberBuilder(...))` sends the member's current nickname, not the builder's. It also sends `mute` and `deaf`, which Discord rejects for a member who is not in a voice channel (see [#536](https://github.com/mineral-dart/mineral/issues/536)). Use `setNickname` for the nickname and the [voice](/en/discord/voice#act-on-a-member-in-voice) methods to mute or deafen. Do not use `setUsername`: Discord does not let a bot change a member's username.
+:::
+
+## Roles and sanctions
+
+- A member's roles are in `member.roles`: see [Roles](/en/discord/roles#member-roles).
+- `kick`, `ban` and `exclude` are covered in [Moderation](/en/discord/moderation).
+
+## Presence
+
+`resolvePresence` asks the gateway for the member's status and activities:
+
+<Snippet file="lib/docs_en/discord/membres.dart" region="presence" />
+
+Discord only sends presences to bots that have the privileged `Intent.guildPresences` intent.
+
+## Member joins
+
+The `memberAdd` event fires when a member joins the server:
+
+<Snippet file="lib/docs_en/discord/membres.dart" region="member_add" />
+
+A `Member` converted to a string gives its mention (`<@id>`). Member events (`memberAdd`, `memberUpdate`, `memberRemove`) require the privileged `Intent.guildMembers` intent: enable it in the [Discord Developer Portal](https://discord.com/developers/applications). See [Intents](/en/guides/events/listening#intents).
+
+## Examples
+
+- [example/welcome](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/welcome): `GuildMemberAddEvent` posts a welcome message.
+
+## Full reference
+
+- [`Member`](https://pub.dev/documentation/mineral/latest/mineral/Member-class.html)
+- [`MemberManager`](https://pub.dev/documentation/mineral/latest/mineral/MemberManager-class.html)
+- [`User`](https://pub.dev/documentation/mineral/latest/mineral/User-class.html)

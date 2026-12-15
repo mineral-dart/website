@@ -1,0 +1,78 @@
+---
+title: Working with Discord
+description: Get a server, a member or a channel from a command or an event, then act on it.
+icon: message-square
+order: 0
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/domains/commands/contexts/guild_command_context.dart, packages/core/lib/src/domains/commands/command_context.dart, packages/core/lib/src/api/guild/guild.dart, packages/core/lib/src/api/guild/managers/member_manager.dart, packages/core/lib/src/api/guild/managers/role_manager.dart, packages/core/lib/src/api/guild/managers/channel_manager.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/member_part.dart, packages/core/lib/src/infrastructure/internals/datastore/request_bucket.dart */}
+
+# Working with Discord
+
+Mineral represents each Discord entity with a Dart class: `Guild` for a server, `Member` for a member, `Role`, `GuildTextChannel`, `Message`… These objects carry their data and the methods that act on them. Each method calls the Discord REST API.
+
+## Get an entity
+
+In a server command, the context gives you the server, the member who ran the command, and the channel:
+
+<Snippet file="lib/docs_en/discord/acces.dart" region="context" />
+
+An event gives you the entities it concerns. `memberAdd` receives the member and their server:
+
+<Snippet file="lib/docs_en/discord/acces.dart" region="event" />
+
+From a server, the managers look up an entity by its ID:
+
+<Snippet file="lib/docs_en/discord/acces.dart" region="by_id" />
+
+`guild.channels.get` takes the expected channel type as a type parameter. If the channel has a different type, the call throws a `SerializationException`.
+
+## Cache and `force`
+
+If a cache is plugged into the client, the `get` methods read it first. `force: true` skips the cache and queries the Discord API:
+
+<Snippet file="lib/docs_en/discord/acces.dart" region="force" />
+
+Without a cache, every read goes through the REST API. See [The client](/en/guides/concepts/client#encoding-cache-and-logger).
+
+:::callout{variant="info"}
+If Discord responds with an error, for example an unknown ID, the call throws an exception. It does not return `null`.
+:::
+
+## The guides
+
+::::card-group{cols=2}
+:::card{label="Messages" icon="lucide:message-circle" href="/en/discord/messages"}
+Send, format, read and edit messages.
+:::
+:::card{label="Servers" icon="lucide:server" href="/en/discord/guilds"}
+Read and edit a server, its special channels and its scheduled events.
+:::
+:::card{label="Members" icon="lucide:users" href="/en/discord/members"}
+Find a member, change their nickname, read their presence.
+:::
+:::card{label="Roles" icon="lucide:shield" href="/en/discord/roles"}
+Create roles and assign them.
+:::
+:::card{label="Channels" icon="lucide:hash" href="/en/discord/channels"}
+Create, edit and delete channels.
+:::
+:::card{label="Threads" icon="lucide:messages-square" href="/en/discord/threads"}
+Open a thread from a message or from a channel.
+:::
+:::card{label="Polls" icon="lucide:vote" href="/en/discord/polls"}
+Post a poll and track votes.
+:::
+:::card{label="Moderation" icon="lucide:gavel" href="/en/discord/moderation"}
+Kick, ban, time out, track AutoMod.
+:::
+:::card{label="Voice" icon="lucide:volume-2" href="/en/discord/voice"}
+Voice states, voice channels and the soundboard.
+:::
+::::
+
+## Full reference
+
+Every class is described in the [API documentation](https://pub.dev/documentation/mineral/latest/mineral/) on pub.dev.
