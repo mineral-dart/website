@@ -1,7 +1,7 @@
-import { SiteHeader, setCookie, siteHeaderLabels, siteHeaderLinks } from '@explainer/ui'
 import type { NavItem, ProjectInfo } from '../lib/docs'
 import { MobileMenu } from './mobile-menu'
 import { ProjectTabs } from './project-tabs'
+import { SiteBar } from './site-bar'
 
 interface HeaderProps {
   projects: ProjectInfo[]
@@ -28,24 +28,13 @@ export function Header({
   appUrlOverrides,
   authEnabled = false,
 }: HeaderProps) {
-  const links = siteHeaderLinks(appUrlOverrides)
-
-  // Docs pages exist per locale: switch to the same page in the other locale when it exists.
-  const toggleLocale = (next: string) => {
-    const target = localeSwitchUrls[next]
-    if (!target) return
-    setCookie('locale', next)
-    window.location.href = target
-  }
-
   return (
     <div className="sticky top-0 z-50 w-full bg-background">
-      <SiteHeader
-        links={links}
-        labels={siteHeaderLabels(currentLocale)}
-        getStartedHref={getStartedHref ?? links.quickstart}
+      <SiteBar
         locale={currentLocale}
-        onLocaleToggle={toggleLocale}
+        localeSwitchUrls={localeSwitchUrls}
+        getStartedHref={getStartedHref}
+        appUrlOverrides={appUrlOverrides}
       />
       <ProjectTabs
         projects={projects}

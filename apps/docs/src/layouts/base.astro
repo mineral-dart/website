@@ -37,6 +37,7 @@ const thumbnailUrl = thumbnail ?? siteConfig.thumbnail
         var theme = match ? match[1] : 'system'
         var isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
         document.documentElement.classList.toggle('dark', isDark)
+        document.documentElement.dataset.theme = theme
       })()
     </script>
     <script is:inline>
@@ -45,10 +46,11 @@ const thumbnailUrl = thumbnail ?? siteConfig.thumbnail
         var theme = match ? match[1] : 'system'
         var isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
         document.documentElement.classList.toggle('dark', isDark)
+        document.documentElement.dataset.theme = theme
       })
     </script>
   </head>
-  <body class="min-h-screen antialiased flex flex-col">
+  <body class="flex min-h-screen flex-col bg-background font-sans text-foreground antialiased">
     <slot />
   </body>
 </html>

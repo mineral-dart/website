@@ -22,17 +22,12 @@ export {
   DropdownMenuSeparator,
   DropdownMenuLabel,
 } from './components/dropdown'
-export { ThemeToggle } from './components/theme-toggle'
-export { Navbar, type NavbarLink, type NavbarProps } from './components/navbar'
 export { MobileMenu, type MobileMenuProps } from './components/mobile-menu'
-export { LocaleSwitcher, type LocaleSwitcherProps } from './components/locale-switcher'
-export { MobileNavLinks } from './components/mobile-nav-links'
 export { getAppLinks, defaultAppLinks, type AppLink } from './lib/app-links'
 export { SponsorCards, type SponsorCardsProps } from './components/sponsor-cards'
 export { defaultSponsors, getSponsors, type Sponsor } from './lib/sponsors'
 export { ContributorCards, type ContributorCardsProps } from './components/contributor-cards'
 export { fetchContributors, sortContributors, defaultContributors, type Contributor, type ContributorSortStrategy } from './lib/contributors'
-export { Footer, type FooterProps } from './components/footer'
 export { ToggleGroup, ToggleGroupItem } from './components/toggle-group'
 export { Tabs, TabsList, TabsTrigger, TabsContent } from './components/tabs'
 export { ThemeMenu, type ThemeMenuLabels } from './components/theme-menu'
@@ -50,3 +45,4 @@ export {
   type SiteHeaderLabels,
   type SiteHeaderLinks,
 } from './lib/site-header'
+

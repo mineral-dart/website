@@ -10,6 +10,11 @@ interface SearchCommandProps {
 
 export function SearchCommand({ label, shortcut = true }: SearchCommandProps) {
   const [open, setOpen] = React.useState(false)
+  const [shortcutLabel, setShortcutLabel] = React.useState('⌘K')
+
+  React.useEffect(() => {
+    if (!/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) setShortcutLabel('Ctrl K')
+  }, [])
 
   React.useEffect(() => {
     if (!shortcut) return
@@ -33,7 +38,7 @@ export function SearchCommand({ label, shortcut = true }: SearchCommandProps) {
         <Icon icon="lucide:search" className="size-4 shrink-0" />
         <span className="flex-1 text-left">{label}</span>
         {shortcut && (
-          <kbd className="rounded-[3px] border border-border bg-background px-1.5 py-px font-mono text-[11px]">⌘K</kbd>
+          <kbd className="rounded-[3px] border border-border bg-background px-1.5 py-px font-mono text-[11px]">{shortcutLabel}</kbd>
         )}
       </button>
       <SearchDialog open={open} onClose={() => setOpen(false)} />

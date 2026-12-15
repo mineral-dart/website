@@ -12,9 +12,11 @@ export interface MobileMenuProps {
   breakpoint?: 'md' | 'lg'
   /** Replaces the default trigger button classes */
   triggerClassName?: string
+  openLabel?: string
+  closeLabel?: string
 }
 
-export function MobileMenu({ children, footer, title = 'Menu', breakpoint = 'md', triggerClassName }: MobileMenuProps) {
+export function MobileMenu({ children, footer, title = 'Menu', breakpoint = 'md', triggerClassName, openLabel = 'Open menu', closeLabel = 'Close menu' }: MobileMenuProps) {
   const [open, setOpen] = React.useState(false)
   const [visible, setVisible] = React.useState(false)
 
@@ -46,7 +48,7 @@ export function MobileMenu({ children, footer, title = 'Menu', breakpoint = 'md'
       <button
         onClick={handleOpen}
         className={cn(bpHidden, triggerClassName ?? 'flex items-center justify-center size-9 rounded-md hover:bg-accent transition-colors')}
-        aria-label="Open menu"
+        aria-label={openLabel}
       >
         <Icon icon="lucide:menu" className="size-5" />
       </button>
@@ -71,7 +73,7 @@ export function MobileMenu({ children, footer, title = 'Menu', breakpoint = 'md'
                 <button
                   onClick={handleClose}
                   className="flex items-center justify-center size-8 rounded-md hover:bg-accent transition-colors"
-                  aria-label="Close menu"
+                  aria-label={closeLabel}
                 >
                   <Icon icon="lucide:x" className="size-5" />
                 </button>

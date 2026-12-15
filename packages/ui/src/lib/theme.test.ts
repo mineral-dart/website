@@ -40,6 +40,14 @@ describe('applyTheme', () => {
     applyTheme('light')
     expect(document.documentElement.classList.contains('dark')).toBe(false)
   })
+
+  it('records the chosen theme on <html data-theme> for the header icon', () => {
+    mockMatchMedia(false)
+    applyTheme('dark')
+    expect(document.documentElement.dataset.theme).toBe('dark')
+    applyTheme('system')
+    expect(document.documentElement.dataset.theme).toBe('system')
+  })
 })
 
 describe('watchSystemTheme', () => {

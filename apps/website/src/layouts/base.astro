@@ -39,6 +39,7 @@ const thumbnailUrl = thumbnail ?? siteConfig.thumbnail
         var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
         var resolved = theme === 'system' ? (prefersDark ? 'dark' : 'light') : theme
         document.documentElement.classList.toggle('dark', resolved === 'dark')
+        document.documentElement.dataset.theme = theme
       })()
     </script>
     <script is:inline>
@@ -48,6 +49,7 @@ const thumbnailUrl = thumbnail ?? siteConfig.thumbnail
         var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
         var resolved = theme === 'system' ? (prefersDark ? 'dark' : 'light') : theme
         document.documentElement.classList.toggle('dark', resolved === 'dark')
+        document.documentElement.dataset.theme = theme
       })
     </script>
   </head>

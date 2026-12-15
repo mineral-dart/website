@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { GEM_PALETTE, generateStrata } from '../../lib/landing/strata'
+import { GEM_PALETTE } from '@explainer/ui/lib/gem'
+import { generateStrata } from '../../lib/landing/strata'
 
 const PIXEL = 8
 const SEED = 42

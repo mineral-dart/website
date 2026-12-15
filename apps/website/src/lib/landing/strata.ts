@@ -1,5 +1,3 @@
-export { GEM, GEM_PALETTE } from '@explainer/ui/lib/gem'
-
 export type StrataPixel = [x: number, y: number, color: string]
 
 export interface Crystal {

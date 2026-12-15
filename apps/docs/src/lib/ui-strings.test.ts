@@ -7,6 +7,7 @@ describe('docsStrings', () => {
     expect(t.onThisPage).toBe('Sur cette page')
     expect(t.previous).toBe('Précédent')
     expect(t.next).toBe('Suivant')
+    expect(t.openMenu).toBe('Ouvrir le menu')
   })
 
   it('returns the English chrome labels for en', () => {

@@ -5,8 +5,15 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenu
 
 const THEMES: Theme[] = ['light', 'dark', 'system']
 
+/** The inline head script sets <html data-theme>, so the right icon shows before hydration. */
+const TRIGGER_ICON: Record<Theme, string> = {
+  light: 'hidden size-4 in-data-[theme=light]:block',
+  dark: 'hidden size-4 in-data-[theme=dark]:block',
+  system: 'hidden size-4 in-data-[theme=system]:block',
+}
+
 /** Lucide sun / moon / monitor, inlined so the icon is server-rendered (no empty cell before hydration). */
-function ThemeIcon({ theme }: { theme: Theme }) {
+function ThemeIcon({ theme, className = 'size-4' }: { theme: Theme; className?: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -16,7 +23,7 @@ function ThemeIcon({ theme }: { theme: Theme }) {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-      className="size-4"
+      className={className}
     >
       {theme === 'light' && (
         <>
@@ -75,7 +82,9 @@ export function ThemeMenu({ labels }: { labels: ThemeMenuLabels }) {
           aria-label={labels.label}
           className="grid h-full place-items-center border-l border-border px-3.5 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
         >
-          <ThemeIcon theme={theme} />
+          {THEMES.map((value) => (
+            <ThemeIcon key={value} theme={value} className={TRIGGER_ICON[value]} />
+          ))}
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent

@@ -26,10 +26,12 @@ export function SiteHeader({ links, labels, getStartedHref, locale, onLocaleTogg
           <img src="/logo.svg" alt="" className="h-5 w-[18px]" />
           Mineral
         </a>
-        <a href={links.docs} className={cell}>{labels.docs}</a>
-        <a href={links.guide} className={cell}>{labels.guide}</a>
-        <a href={links.blog} className={cell}>{labels.blog}</a>
-        <a href={links.changelog} className={cell}>{labels.changelog}</a>
+        <nav aria-label={labels.navigation} className="contents">
+          <a href={links.docs} className={cell}>{labels.docs}</a>
+          <a href={links.guide} className={cell}>{labels.guide}</a>
+          <a href={links.blog} className={cell}>{labels.blog}</a>
+          <a href={links.changelog} className={cell}>{labels.changelog}</a>
+        </nav>
         <div className="flex-1" />
         <a href={links.github} className={cell}>{labels.github}</a>
         <button

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocale } from '../../lib/landing/use-locale'
 import { useTranslations } from '../../i18n/utils'
-import { PixelGem } from './pixel-gem'
+import { PixelGem } from '@explainer/ui'
 
 const INSTALL_COMMAND = 'dart pub add mineral'
 const COPIED_RESET_MS = 1600

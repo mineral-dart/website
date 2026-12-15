@@ -23,15 +23,14 @@ interface Props {
   url: string
   author?: { name: string; title: string; avatar: string; href?: string }
   locale?: string
-  locales?: string[]
   localeSwitchUrls?: Record<string, string>
 }
 
-const { title, description, date, tags, cover, thumbnail, readingTime, headings, url, author, locale = 'en', locales, localeSwitchUrls } = Astro.props
+const { title, description, date, tags, cover, thumbnail, readingTime, headings, url, author, locale = 'en', localeSwitchUrls } = Astro.props
 const t = useTranslations(locale)
 ---
 
-<Base title={title} description={description} thumbnail={thumbnail} locale={locale} locales={locales} localeSwitchUrls={localeSwitchUrls}>
+<Base title={title} description={description} thumbnail={thumbnail} locale={locale} localeSwitchUrls={localeSwitchUrls}>
   <div class="mb-8">
     <a href="/" class="text-sm font-medium text-primary hover:underline transition-colors">
       &larr; {t('post.back')}

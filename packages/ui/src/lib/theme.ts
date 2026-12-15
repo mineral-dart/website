@@ -10,6 +10,7 @@ export function resolveTheme(theme: Theme, prefersDark: boolean): 'light' | 'dar
 export function applyTheme(theme: Theme): void {
   const prefersDark = window.matchMedia(DARK_QUERY).matches
   document.documentElement.classList.toggle('dark', resolveTheme(theme, prefersDark) === 'dark')
+  document.documentElement.dataset.theme = theme
 }
 
 export function watchSystemTheme(onChange: () => void): () => void {

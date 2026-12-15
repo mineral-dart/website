@@ -18,6 +18,8 @@ export function MobileMenu({ locale, items, currentPath, authEnabled = false }: 
   return (
     <MobileMenuShell
       title={t.menu}
+      openLabel={t.openMenu}
+      closeLabel={t.closeMenu}
       breakpoint="md"
       triggerClassName="flex items-center self-stretch border-r border-border px-3.5 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
     >

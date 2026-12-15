@@ -10,7 +10,7 @@ export interface SiteHeaderLabels {
   github: string
   getStarted: string
   language: string
-  menu: string
+  navigation: string
   theme: { label: string; light: string; dark: string; system: string }
 }
 
@@ -33,7 +33,7 @@ const LABELS: Record<'en' | 'fr', SiteHeaderLabels> = {
     github: 'GitHub',
     getStarted: 'Get started',
     language: 'Language',
-    menu: 'Menu',
+    navigation: 'Main navigation',
     theme: { label: 'Theme', light: 'Light', dark: 'Dark', system: 'System' },
   },
   fr: {
@@ -44,7 +44,7 @@ const LABELS: Record<'en' | 'fr', SiteHeaderLabels> = {
     github: 'GitHub',
     getStarted: 'Démarrer',
     language: 'Langue',
-    menu: 'Menu',
+    navigation: 'Navigation principale',
     theme: { label: 'Thème', light: 'Clair', dark: 'Sombre', system: 'Système' },
   },
 }

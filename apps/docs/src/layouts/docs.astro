@@ -27,7 +27,6 @@ interface Props {
   currentProject: string
   currentVersion: string
   currentLocale: string
-  locales: string[]
   projectSwitchUrls: Record<string, string>
   versionSwitchUrls: Record<string, string>
   localeSwitchUrls: Record<string, string>
@@ -50,7 +49,6 @@ const {
   currentProject,
   currentVersion,
   currentLocale,
-  locales,
   projectSwitchUrls,
   versionSwitchUrls,
   localeSwitchUrls,
@@ -107,6 +105,7 @@ const appUrlOverrides = {
         var theme = match ? match[1] : 'system'
         var isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
         document.documentElement.classList.toggle('dark', isDark)
+        document.documentElement.dataset.theme = theme
       })()
     </script>
     <script is:inline>
@@ -118,6 +117,7 @@ const appUrlOverrides = {
         var theme = match ? match[1] : 'system'
         var isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
         document.documentElement.classList.toggle('dark', isDark)
+        document.documentElement.dataset.theme = theme
       })
     </script>
     <style define:vars={{ headerHeight: '90px' }}>
