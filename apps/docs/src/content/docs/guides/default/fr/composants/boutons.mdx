@@ -1,0 +1,80 @@
+---
+title: Boutons
+description: Ajoutez des boutons à un message avec MessageBuilder et réagissez au clic par leur customId.
+icon: mouse-pointer-click
+order: 1
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/api/common/components/button.dart, packages/core/lib/src/api/common/components/builder/message_builder.dart, packages/core/lib/src/api/common/components/section.dart, packages/core/lib/src/api/common/partial_emoji.dart, packages/core/lib/src/domains/components/buttons/button_context_base.dart, packages/core/lib/src/domains/components/buttons/contexts/guild_button_context.dart, packages/core/lib/src/domains/components/buttons/contexts/private_button_context.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/domains/events/buckets/private_bucket.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/button_interaction_create_packet.dart, packages/core/lib/src/domains/services/interactions/interaction_contract.dart, packages/core/example/poll/, packages/core/example/feedback/ */}
+
+# Boutons
+
+Un bouton s'ajoute à un message. Quand un membre clique dessus, Discord envoie une interaction qui porte le `customId` du bouton. Mineral déclenche alors l'event `GuildButtonClickEvent` sur un serveur, ou `PrivateButtonClickEvent` en message privé.
+
+## Ajouter des boutons
+
+`addButtons` place une liste de boutons sur une même rangée. `addButton` ajoute un bouton seul, sur sa propre rangée.
+
+<Snippet file="lib/docs/composants/boutons.dart" region="send" />
+
+Une rangée contient au plus cinq boutons : au-delà, `addButtons` lève une `ArgumentError`. Pour plus de boutons, appelez `addButtons` plusieurs fois.
+
+## Styles
+
+`Button` propose un constructeur par style :
+
+- `Button.primary`, `Button.secondary`, `Button.success`, `Button.danger` prennent un `customId`, puis `label`, `emoji` et `disabled` en paramètres nommés.
+- `Button.link` prend une URL à la place du `customId`. Discord ouvre le lien : aucun event n'est déclenché.
+- `Button.premium` prend l'identifiant d'un SKU à la place du `customId`.
+
+<Snippet file="lib/docs/composants/boutons.dart" region="styles" />
+
+:::callout{variant="warning"}
+Dans Mineral 5.1.0, Mineral cherche le bouton cliqué dans les rangées de premier niveau du message, celles créées par `addButton` et `addButtons`. Un bouton placé dans un `addContainer` ou en accessoire d'un `addSection` n'est pas retrouvé : son clic ne déclenche aucun handler.
+:::
+
+## Réagir au clic
+
+En classe, étendez `GuildButtonClickEvent` et redéfinissez `customId` :
+
+<Snippet file="lib/docs/composants/boutons.dart" region="class" />
+
+Enregistrez la classe sur le client, directement ou depuis un [provider](/fr/guides/concepts/providers) :
+
+<Snippet file="lib/docs/composants/boutons.dart" region="register" />
+
+En fonction, passez le `customId` à `client.events.guild.buttonClick` :
+
+<Snippet file="lib/docs/composants/boutons.dart" region="functional" />
+
+:::callout{variant="warning"}
+Mineral compare le `customId` du handler à celui du bouton cliqué. Un handler de bouton sans `customId` n'est jamais appelé. La comparaison est exacte : `poll_vote:yes` et `poll_vote:no` demandent deux handlers. Voir [Routage par customId](/fr/guides/composants/routage).
+:::
+
+## Le contexte du clic
+
+Le handler reçoit un `GuildButtonContext`. Il donne `customId`, `channelId` et `messageId`, et deux méthodes :
+
+- `resolveChannel()` renvoie le salon du message ;
+- `resolveMessage()` renvoie le message qui porte le bouton.
+
+<Snippet file="lib/docs/composants/boutons.dart" region="message" />
+
+`ctx.interaction` répond à l'interaction : `reply` envoie un message, `ephemeral: true` le rend visible du seul auteur du clic. Pour ouvrir un formulaire, utilisez `ctx.interaction.modal` : voir [Modals](/fr/guides/composants/modals).
+
+`GuildButtonContext` ne donne pas le membre qui a cliqué. En message privé, `PrivateButtonContext` ajoute `authorId` et `resolveAuthor()`.
+
+## Boutons en message privé
+
+:::callout{variant="warning"}
+Dans Mineral 5.1.0, `client.events.private.buttonClick` n'accepte pas de `customId` : ce handler ne reçoit aucun clic. Utilisez la classe `PrivateButtonClickEvent`, ou `client.events.make` avec un `customId`. Les deux écritures sont décrites dans [Serveur ou privé](/fr/guides/events/serveur-ou-prive).
+:::
+
+## Exemples
+
+- [example/poll](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/poll) : trois boutons de vote, un handler par `customId`. Les votes sont comptés dans un état global lu avec le mixin `State`. Dans Mineral 5.1.0, ce mixin échoue : voir l'avertissement de la page [États globaux](/fr/guides/concepts/global-states).
+- [example/feedback](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/feedback) : un bouton ouvre une modale.
+
+Pour le détail de `Button` et des contextes, voir la [documentation de l'API](https://pub.dev/documentation/mineral/latest/) sur pub.dev.
