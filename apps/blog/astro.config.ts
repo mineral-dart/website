@@ -30,6 +30,9 @@ const env = loadRootEnv()
 export default defineConfig({
   site: process.env.PUBLIC_BLOG_URL || env.PUBLIC_BLOG_URL,
   devToolbar: { enabled: false },
+  // Fetch a page as soon as its link is hovered or focused, so the client-side
+  // navigation does not wait for the download after the click.
+  prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   integrations: [
     react(),
     mdx({
