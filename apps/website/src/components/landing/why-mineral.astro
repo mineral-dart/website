@@ -1,0 +1,28 @@
+---
+import { getAppLinks } from '@explainer/ui'
+import { extractRegion } from '@explainer/mdx/region'
+import CodeBlock from './code-block.astro'
+import { WhyMineral } from './why-mineral'
+import testingSrc from '../../../../../tools/snippets/lib/why/testing.dart?raw'
+import cacheSrc from '../../../../../tools/snippets/lib/why/cache.dart?raw'
+import resolveSrc from '../../../../../tools/snippets/lib/why/resolve.dart?raw'
+import dockerfileSrc from '../../../../../tools/snippets/docs_en/deploiement/docker/Dockerfile?raw'
+
+interface Props {
+  appUrlOverrides?: Partial<Record<string, string>>
+}
+
+const { appUrlOverrides } = Astro.props
+const links = getAppLinks('website', appUrlOverrides)
+const docsUrl = links.find((link) => link.id === 'docs')?.href ?? '/'
+const blockClass = 'min-w-0 flex-1 border-0 [&>div]:h-full [&_pre]:h-full'
+---
+
+<section id="why-mineral">
+  <WhyMineral docsUrl={docsUrl} client:load>
+    <CodeBlock slot="test-code" code={extractRegion(testingSrc, 'test')} lang="dart" class={blockClass} compact />
+    <CodeBlock slot="cache-code" code={extractRegion(cacheSrc, 'cache')} lang="dart" class={blockClass} compact />
+    <CodeBlock slot="data-code" code={extractRegion(resolveSrc, 'resolve')} lang="dart" class={blockClass} compact />
+    <CodeBlock slot="deploy-code" code={extractRegion(dockerfileSrc, 'runtime')} lang="dockerfile" class={blockClass} compact />
+  </WhyMineral>
+</section>

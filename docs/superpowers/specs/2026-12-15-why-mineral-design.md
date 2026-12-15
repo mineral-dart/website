@@ -13,3 +13,8 @@ Approach (user picked direction 3, scoped to avoid duplicating Features, Slash c
 Place: where Compare is, after Getting started. Look: landing grid vocabulary (border rules, mono labels, CodeBlock). FR + EN copy. Remove Compare code, i18n keys and the Discord.js/Nyxx snippets if unused elsewhere.
 
 Every claim checked against ../core and the docs pages; no invented numbers (the 12 MB comes from the measured image in docs/deploiement).
+
+Deviations at implementation:
+- Cell 3 links to Guides/Events/Server or private instead of the Discord overview: that page documents resolveMember() and resolveServer(), the overview does not.
+- Cell 4 does not mention clean shutdown: Mineral does not listen to process signals, the user calls client.dispose() on SIGTERM (docs deploiement/production).
+- The Discord.js and Nyxx snippets stay: the docs page decouvrir/pourquoi-mineral still uses them.
