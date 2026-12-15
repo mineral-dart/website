@@ -28,7 +28,7 @@ Le fichier contient le token de votre bot. Ajoutez `.env` et `.env.*` à votre `
 | Variable | Obligatoire | Valeurs |
 | --- | --- | --- |
 | `TOKEN` | oui | Le token du bot, copié depuis le portail développeur de Discord. |
-| `DART_ENV` | oui | `development` ou `production`. Voir [Un fichier par environnement](#un-fichier-par-environnement). |
+| `DART_ENV` | non (`development` par défaut) | `development` ou `production`. Voir [Un fichier par environnement](#un-fichier-par-environnement). |
 | `LOG_LEVEL` | oui | `TRACE`, `INFO`, `WARN`, `ERROR`, `FATAL` ou `unknown`. Voir [Logger](/fr/outillage/logger). |
 | `INTENT` | oui | Les intents demandés à Discord, sous forme d'entier. |
 | `DISCORD_REST_API_VERSION` | oui | La version de l'API REST de Discord, par exemple `10`. |
@@ -45,6 +45,8 @@ Mineral cherche d'abord un fichier `.env.<DART_ENV>`, puis `.env`. Avec `DART_EN
 
 <Snippet file="docs/deploiement/run_jit.sh" lang="sh" />
 
+`dart run --define=DART_ENV=production bin/mon_bot.dart` fonctionne aussi. Un exécutable compilé avec `dart compile exe`, en revanche, ignore `--define` : voir [Production](/fr/deploiement/production#lancer-le-bot).
+
 Une ligne `DART_ENV=production` écrite dans `.env` ne sélectionne donc pas `.env.production`. Elle ne change pas non plus la valeur de `DART_ENV` vue par le bot.
 
 ## Variables du processus
@@ -52,7 +54,7 @@ Une ligne `DART_ENV=production` écrite dans `.env` ne sélectionne donc pas `.e
 Les variables du processus sont lues en plus du fichier, et l'emportent sur lui. Un `TOKEN` défini dans le processus remplace celui de `.env`. Sans fichier `.env`, toutes les variables obligatoires doivent venir du processus. C'est le cas courant dans un conteneur.
 
 :::callout{variant="info"}
-Cette page décrit le paquet `env_guard` 1.3.3, qui lit les fichiers `.env` pour Mineral. C'est la version qu'installe un nouveau projet. Avec `env_guard` 1.3.2, une variable présente à la fois dans le fichier et dans le processus lève une erreur au démarrage, et `DART_ENV` doit figurer dans le fichier. Vérifiez la version dans votre `pubspec.lock`.
+Le paquet `env_guard` lit les fichiers `.env` pour Mineral, et son comportement dépend de la version résolue dans votre `pubspec.lock`. Cette page décrit `env_guard` 1.3.3. Avec la 1.3.2, une variable de Mineral définie dans le processus lève une erreur dès qu'un fichier `.env` existe, et `DART_ENV` doit figurer dans le fichier.
 :::
 
 ## Lire une variable de Mineral

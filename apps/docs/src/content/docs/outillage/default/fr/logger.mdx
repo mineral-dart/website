@@ -28,7 +28,7 @@ Mineral écrit ses logs dans la sortie standard. Chaque ligne donne l'heure, la 
 
 Les valeurs s'écrivent en majuscules, sauf `unknown`. Une autre valeur fait échouer `build()`.
 
-Avec `DART_ENV=production`, les lignes sont écrites sans couleurs. Sinon, les couleurs sont activées quand le terminal les gère, ou quand la variable `FORCE_COLOR` est définie, comme sous [`hmr`](/fr/outillage/hmr).
+Avec `DART_ENV=production`, les lignes sont écrites sans couleurs. Sinon, les couleurs sont activées quand le terminal les gère, ou quand la variable `FORCE_COLOR` est définie avec une valeur non vide autre que `0`, comme sous [`hmr`](/fr/outillage/hmr).
 
 ## Écrire dans les logs
 
