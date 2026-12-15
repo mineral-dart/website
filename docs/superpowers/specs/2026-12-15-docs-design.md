@@ -71,3 +71,17 @@ Status: draft, awaiting approval
 - **Gallery links**: welcome → Events; poll → Composants (boutons) + Global states; feedback → Composants (modals); autocomplete → Commandes (autocomplete); scheduled events → Events; soundboard → Travailler avec Discord; global states → Concepts. Each card also links the example's source on GitHub (`mineral-dart/mineral/tree/main/packages/core/example/<name>`).
 - **Topics not found in core**: before writing a page, the writer confirms the feature exists in `../core` (file path noted in the page's source comment). A topic that does not exist is dropped from the structure and listed in the final report; nothing is marked "planned".
 - **French-only behaviour**: the plan includes a check that, with only `fr` content, the docs root redirects to French and the locale switcher does not offer English; if it does, fix it in `apps/docs`.
+
+## Horizontal navigation (user decision, 2026-12-15)
+
+The docs use Explainer projects as horizontal tabs (like ferriskey.rs): one project folder per tab, each with its own sidebar.
+
+| Tab (project folder) | Title / icon in `_meta.json` | Sidebar groups |
+|---|---|---|
+| `decouvrir` | Découvrir / compass | the Introduction pages (no sub-groups) |
+| `guides` | Guides / book-open | Concepts, Commandes, Events, Composants |
+| `discord` | Discord / message-square | Messages, guildes, membres, rôles, salons, threads, sondages, modération, voix |
+| `outillage` | Outillage / wrench | HMR, environnement, logger, placeholders, cache, tests |
+| `deploiement` | Déploiement / rocket | Production |
+
+Paths become `apps/docs/src/content/docs/<tab>/default/fr/…`. The tab bar must show each project's `_meta.json` `title` and `icon` (today it shows the folder name). Tab order follows an `order` field in each project's `_meta.json`.
