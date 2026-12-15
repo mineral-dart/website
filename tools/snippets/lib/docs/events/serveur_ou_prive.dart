@@ -66,3 +66,13 @@ final class PrivateConfirmButton extends PrivateButtonClickEvent {
   }
 }
 // #endregion
+
+void registerPrivateButtonMake(Client client) {
+  // #region private_button_make
+  client.events.make(Event.privateButtonClick, (
+    PrivateButtonClickArgs args,
+  ) async {
+    await args.ctx.interaction.reply(builder: MessageBuilder.text('Confirmé.'));
+  }, customId: 'confirm');
+  // #endregion
+}

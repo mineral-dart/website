@@ -45,6 +45,10 @@ La différence entre `guild` et `private` est détaillée dans [Serveur ou priv�
 
 Quelques events n'ont pas de méthode dans `client.events` : vous les écoutez avec leur classe. La [liste des events](/fr/guides/events/liste) les signale.
 
+Sans classe, `client.events.make` accepte n'importe quel event. Il prend la valeur de l'enum `Event` (exporté par `package:mineral/events.dart`) et un handler qui reçoit un seul argument : le record `<Nom>Args` défini à côté du contrat, ici `TypingArgs` pour `TypingEvent`.
+
+<Snippet file="lib/docs/events/ecouter.dart" region="make" />
+
 ## Plusieurs handlers pour un event
 
 Vous pouvez enregistrer plusieurs handlers pour le même event, en classe comme en fonction. Mineral les appelle tous.

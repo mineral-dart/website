@@ -72,4 +72,8 @@ Dans Mineral 5.1.0, `client.events.private.buttonClick` n'accepte pas de `custom
 
 <Snippet file="lib/docs/events/serveur_ou_prive.dart" region="private_button" />
 
+Sans classe, passez par `client.events.make`, qui accepte un `customId`. Le handler reçoit le record `PrivateButtonClickArgs` :
+
+<Snippet file="lib/docs/events/serveur_ou_prive.dart" region="private_button_make" />
+
 La [liste des events](/fr/guides/events/liste) donne tous les events de chaque groupe.

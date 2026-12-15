@@ -71,3 +71,13 @@ void registerCustomId(Client client) {
   }, customId: 'open_ticket');
   // #endregion
 }
+
+void registerMake(Client client) {
+  // #region make
+  client.events.make(Event.typing, (TypingArgs args) {
+    client.logger.info(
+      '${args.typing.userId} écrit dans ${args.typing.channelId}',
+    );
+  });
+  // #endregion
+}

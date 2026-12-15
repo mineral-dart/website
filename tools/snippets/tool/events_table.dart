@@ -39,10 +39,23 @@ List<Contract> _readContracts(String file) {
     dotAll: true,
   );
 
-  return [
+  final contracts = [
     for (final match in pattern.allMatches(source))
       Contract(match[1]!, match[2]!, _normalize(match[3]!)),
   ];
+
+  final declared = RegExp(
+    r'^abstract class ',
+    multiLine: true,
+  ).allMatches(source).length;
+  if (declared != contracts.length) {
+    stderr.writeln(
+      '$file: $declared abstract classes declared, '
+      '${contracts.length} parsed as event contracts',
+    );
+  }
+
+  return contracts;
 }
 
 Map<String, BucketMethod> _readBucket(String file) {
@@ -65,7 +78,7 @@ Map<String, BucketMethod> _readBucket(String file) {
       name,
       event,
       _normalize(signature[1]!),
-      chunk.contains('customId'),
+      RegExp(r'String\? customId\b').hasMatch(chunk),
     );
   }
 
