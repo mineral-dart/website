@@ -40,7 +40,7 @@ export function MobileNavLinks({ links, appLinks, activePath, onNavigate }: Mobi
         <>
           <div className="my-2 border-t" />
           <span className="px-3 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wider">
-            Explainer
+            Mineral
           </span>
           {appLinks.map((link) => (
             <a

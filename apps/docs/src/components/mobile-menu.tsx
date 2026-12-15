@@ -36,12 +36,14 @@ export function MobileMenu({
       breakpoint="lg"
       footer={
         <>
-          <LocaleSwitcher
-            locales={locales}
-            currentLocale={currentLocale}
-            switchUrls={localeSwitchUrls}
-            dropUp
-          />
+          {locales.length > 1 && (
+            <LocaleSwitcher
+              locales={locales}
+              currentLocale={currentLocale}
+              switchUrls={localeSwitchUrls}
+              dropUp
+            />
+          )}
           <VersionSwitcher
             versions={versions}
             currentVersion={currentVersion}
@@ -56,7 +58,7 @@ export function MobileMenu({
       {appLinks && appLinks.length > 0 && (
         <div className="mt-4 pt-4 border-t">
           <span className="px-3 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wider">
-            Explainer
+            Mineral
           </span>
           <nav className="flex flex-col gap-1 mt-1">
             {appLinks.map((link) => (

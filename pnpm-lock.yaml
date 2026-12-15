@@ -148,6 +148,9 @@ importers:
       '@explainer/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@explainer/mdx':
+        specifier: workspace:*
+        version: link:../../packages/mdx
       '@explainer/thumbnail':
         specifier: workspace:*
         version: link:../../packages/thumbnail
@@ -270,6 +273,9 @@ importers:
       typescript:
         specifier: ^5.8.0
         version: 5.9.3
+      vitest:
+        specifier: ^3.0.0
+        version: 3.2.6(@types/debug@4.1.12)(@types/node@25.5.0)(jiti@2.6.1)(jsdom@31.3.0)(lightningcss@1.31.1)(yaml@2.9.1)
 
   packages/thumbnail:
     dependencies:

@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "scripts": {
+    "test": "vitest run"
+  },
   "exports": {
     ".": "./src/index.ts",
     "./components/callout.astro": "./src/components/callout/callout.astro",
@@ -20,6 +23,7 @@
     "./overrides/pre.astro": "./src/overrides/pre/pre.astro",
     "./overrides/blockquote.astro": "./src/overrides/blockquote/blockquote.astro",
     "./shiki": "./src/shiki.ts",
+    "./region": "./src/region.ts",
     "./remark-auto-import": "./src/remark-auto-import.ts",
     "./remark-directive-handler": "./src/remark-directive-handler.ts",
     "./remark-code-blocks": "./src/remark-code-blocks.ts",
@@ -46,6 +50,7 @@
     "@types/react-dom": "^19.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "typescript": "^5.8.0"
+    "typescript": "^5.8.0",
+    "vitest": "^3.0.0"
   }
 }

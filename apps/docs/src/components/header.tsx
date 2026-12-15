@@ -23,7 +23,7 @@ interface HeaderProps {
 }
 
 export function Header({
-  title = 'Explainer',
+  title = 'Mineral',
   projects,
   currentProject,
   currentVersion,
@@ -81,13 +81,15 @@ export function Header({
             <div className="hidden md:block">
               <SearchCommand />
             </div>
-            <div className="hidden lg:block">
-              <LocaleSwitcher
-                locales={locales}
-                currentLocale={currentLocale}
-                switchUrls={localeSwitchUrls}
-              />
-            </div>
+            {locales.length > 1 && (
+              <div className="hidden lg:block">
+                <LocaleSwitcher
+                  locales={locales}
+                  currentLocale={currentLocale}
+                  switchUrls={localeSwitchUrls}
+                />
+              </div>
+            )}
             {authEnabled && (
               <div className="hidden lg:block">
                 <AuthButton />

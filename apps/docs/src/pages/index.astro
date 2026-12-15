@@ -16,14 +16,14 @@ for (const locale of locales) {
   }
 }
 
-const defaultRedirect = localeRedirects['en'] ?? Object.values(localeRedirects)[0] ?? '/'
+const defaultRedirect = localeRedirects['fr'] ?? Object.values(localeRedirects)[0] ?? '/'
 ---
 
 <!doctype html>
 <html>
   <head>
     <meta charset="UTF-8" />
-    <title>Redirecting...</title>
+    <title>Redirection...</title>
     <meta http-equiv="refresh" content={`0;url=${defaultRedirect}`} />
   </head>
   <body>
@@ -32,6 +32,6 @@ const defaultRedirect = localeRedirects['en'] ?? Object.values(localeRedirects)[
       const target = localeRedirects[lang] || defaultRedirect
       window.location.replace(target)
     </script>
-    <p>Redirecting to <a href={defaultRedirect}>documentation</a>...</p>
+    <p>Redirection vers la <a href={defaultRedirect}>documentation</a>...</p>
   </body>
 </html>

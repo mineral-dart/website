@@ -1,0 +1,43 @@
+---
+import { Code } from 'astro:components'
+import { extractRegion } from '@explainer/mdx/region'
+
+interface Props {
+  file: string
+  region?: string
+  lang?: 'dart' | 'yaml' | 'json' | 'sh' | 'ini'
+  title?: string
+}
+
+const { file, region, lang = 'dart', title } = Astro.props
+
+const sources = import.meta.glob(
+  ['../../../../tools/snippets/**/*', '!**/.dart_tool/**', '!**/pubspec.lock'],
+  { query: '?raw', import: 'default', eager: true },
+) as Record<string, string>
+
+const source = sources[`../../../../tools/snippets/${file}`]
+if (source === undefined) throw new Error(`Snippet not found: ${file}`)
+
+const code = extractRegion(source, region)
+---
+
+<div class="not-prose my-6 overflow-hidden rounded-md border border-border bg-card">
+  {
+    title && (
+      <div class="border-b border-border bg-card px-3 py-1.5 font-mono text-xs text-muted-foreground">
+        {title}
+      </div>
+    )
+  }
+  <div
+    class="overflow-x-auto text-[13px] leading-relaxed [&_pre]:m-0 [&_pre]:min-w-fit [&_pre]:bg-(--shiki-light-bg)! [&_pre]:p-4 [&_pre]:font-mono dark:[&_pre]:bg-(--shiki-dark-bg)! [&_span]:text-(--shiki-light) dark:[&_span]:text-(--shiki-dark)"
+  >
+    <Code
+      code={code}
+      lang={lang}
+      themes={{ light: 'github-light', dark: 'catppuccin-frappe' }}
+      defaultColor={false}
+    />
+  </div>
+</div>

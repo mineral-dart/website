@@ -32,7 +32,7 @@ function transformerMetaLabel(): ShikiTransformer {
 export const shikiConfig: ShikiConfig = {
   themes: {
     light: 'github-light',
-    dark: 'github-dark',
+    dark: 'catppuccin-frappe',
   },
   wrap: true,
   transformers: [
