@@ -1,7 +1,6 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/events.dart';
 
-
 void registerFunctional(Client client) {
   // #region functional
   client.events.guild.messageCreate((message) async {

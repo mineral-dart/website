@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:mineral/api.dart';
 import 'package:mineral/services.dart' hide Logger;
 
-
 void functional(Client client) {
   // #region functional
   client.commands.define((command) {

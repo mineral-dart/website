@@ -1,6 +1,5 @@
 import 'package:mineral/api.dart';
 
-
 Future<void> sendPoll(GuildTextChannel channel) async {
   // #region send
   final poll = PollBuilder()

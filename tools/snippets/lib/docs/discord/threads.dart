@@ -1,6 +1,5 @@
 import 'package:mineral/api.dart';
 
-
 Future<void> fromMessage(GuildMessage message) async {
   // #region from_message
   if (message is Message) {

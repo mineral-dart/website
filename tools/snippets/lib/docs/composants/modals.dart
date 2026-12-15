@@ -1,6 +1,5 @@
 import 'package:mineral/api.dart';
 
-
 ModalBuilder modalWithMenus() {
   // #region menus
   final modal = ModalBuilder('submit_ticket')

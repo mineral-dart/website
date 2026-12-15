@@ -1,6 +1,5 @@
 import 'package:mineral/api.dart';
 
-
 Future<void> sendTextMenu(GuildCommandContext ctx) async {
   // #region text_menu
   final menu = SelectMenu.text(

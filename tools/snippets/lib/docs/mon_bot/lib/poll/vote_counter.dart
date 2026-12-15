@@ -1,4 +1,3 @@
-
 import 'vote_counter_contract.dart';
 
 final class VoteCounter implements VoteCounterContract {

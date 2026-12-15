@@ -1,6 +1,4 @@
-
 import 'package:mineral/api.dart';
-
 
 // #region other_options
 List<Choice> completeCity(AutocompleteContext ctx) {

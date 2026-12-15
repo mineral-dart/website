@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:mineral/api.dart';
 
-
 void subCommands(Client client) {
   // #region sub_commands
   client.commands.declare((command) {

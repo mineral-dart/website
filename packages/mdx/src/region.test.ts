@@ -75,4 +75,8 @@ describe('extractRegion', () => {
     const source = 'void f() {\n  // #region r\n  a();\n\n  // #endregion\n}'
     expect(extractRegion(source, 'r')).toBe('a();')
   })
+
+  it('drops leading blank lines of a whole file', () => {
+    expect(extractRegion('\n\nimport x;\n\nvoid f() {}\n')).toBe('import x;\n\nvoid f() {}')
+  })
 })

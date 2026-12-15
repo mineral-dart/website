@@ -1,4 +1,3 @@
-
 import 'package:mineral/api.dart';
 
 import 'poll_command.dart';

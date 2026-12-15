@@ -1,6 +1,5 @@
 import 'package:mineral/api.dart';
 
-
 Future<void> sanctions(Member member) async {
   // #region kick
   await member.kick(reason: 'Spam');

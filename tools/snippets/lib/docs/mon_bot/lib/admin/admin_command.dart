@@ -1,4 +1,3 @@
-
 import 'package:mineral/api.dart';
 
 final class StatusSubCommand implements SubCommandDeclaration {

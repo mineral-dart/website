@@ -17,6 +17,7 @@ export function extractRegion(source: string, name?: string): string {
       .split('\n')
       .filter((line) => !/^\s*(\/\/|#) #(region(\s.*)?|endregion)\s*$/.test(line))
       .join('\n')
+      .replace(/^(\s*\n)+/, '')
   }
 
   const lines = source.split('\n')
