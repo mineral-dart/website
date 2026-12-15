@@ -2,7 +2,7 @@ import type { AstroIntegration } from 'astro'
 import matter from 'gray-matter'
 import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { generateThumbnail } from './generator'
+import { generateThumbnail, type ThumbnailOptions } from './generator'
 import { renderThumbnail, renderThumbnailToFile } from './renderer'
 
 export interface ThumbnailConfig {
@@ -96,9 +96,11 @@ export function thumbnailIntegration(config: ThumbnailConfig): AstroIntegration 
                 name: '@explainer/thumbnail-dev',
                 configureServer(server) {
                   server.middlewares.use(async (req, res, next) => {
-                    if (!req.url?.endsWith('/thumbnail.png')) {
+                    const match = req.url?.match(/\/thumbnail(-light)?\.png$/)
+                    if (!req.url || !match) {
                       return next()
                     }
+                    const theme = match[1] ? 'light' : 'dark'
 
                     // No cache: a thumbnail is regenerated on every request, so an
                     // edited title or a changed generator shows up right away.
@@ -114,6 +116,7 @@ export function thumbnailIntegration(config: ThumbnailConfig): AstroIntegration 
                         title,
                         description,
                         primaryColor: config.primaryColor,
+                        theme,
                       })
 
                       const png = await renderThumbnail(svg)
@@ -142,14 +145,12 @@ export function thumbnailIntegration(config: ThumbnailConfig): AstroIntegration 
         if (config.content.type === 'static') {
           for (const page of config.content.pages) {
             try {
-              const svg = await generateThumbnail({
+              const pagePath = page.path === '/' ? '' : page.path.replace(/^\//, '')
+              await writeThumbnails(join(outputDir, pagePath), {
                 title: page.title,
                 description: page.description,
                 primaryColor: config.primaryColor,
               })
-              const pagePath = page.path === '/' ? '' : page.path.replace(/^\//, '')
-              const outputPath = join(outputDir, pagePath, 'thumbnail.png')
-              await renderThumbnailToFile(svg, outputPath)
               logger.info(`Thumbnail generated for ${page.path}`)
             } catch (error) {
               logger.warn(`Failed to generate thumbnail for ${page.path}: ${error}`)
@@ -170,15 +171,12 @@ export function thumbnailIntegration(config: ThumbnailConfig): AstroIntegration 
               config.appName,
             )
 
-            const svg = await generateThumbnail({
+            await writeThumbnails(join(outputDir, pathname), {
               headline,
               title,
               description,
               primaryColor: config.primaryColor,
             })
-
-            const outputPath = join(outputDir, pathname, 'thumbnail.png')
-            await renderThumbnailToFile(svg, outputPath)
             logger.info(`Thumbnail generated for ${pathname}`)
           } catch (error) {
             logger.warn(`Failed to generate thumbnail for ${pathname}: ${error}`)
@@ -188,6 +186,13 @@ export function thumbnailIntegration(config: ThumbnailConfig): AstroIntegration 
         await Promise.all(tasks.map((task) => task()))
       },
     },
+  }
+}
+
+/** Writes `thumbnail.png` (dark, used for Open Graph) and `thumbnail-light.png` in `dir`. */
+async function writeThumbnails(dir: string, options: Omit<ThumbnailOptions, 'theme'>): Promise<void> {
+  for (const [theme, file] of [['dark', 'thumbnail.png'], ['light', 'thumbnail-light.png']] as const) {
+    await renderThumbnailToFile(await generateThumbnail({ ...options, theme }), join(dir, file))
   }
 }
 
@@ -205,7 +210,7 @@ function resolvePageMeta(
   index: Map<string, ContentEntry>,
 ): PageMeta {
   if (config.content.type === 'static') {
-    const pagePath = url.replace(/\/thumbnail\.png$/, '') || '/'
+    const pagePath = url.replace(/\/thumbnail(-light)?\.png$/, '') || '/'
     const page = config.content.pages.find((p) => p.path === pagePath)
     return {
       title: page?.title ?? config.appName,
@@ -213,7 +218,7 @@ function resolvePageMeta(
     }
   }
 
-  const pathname = url.replace(/\/thumbnail\.png$/, '').replace(/^\//, '')
+  const pathname = url.replace(/\/thumbnail(-light)?\.png$/, '').replace(/^\//, '')
   return resolveFromIndex(pathname, index, config.appName)
 }
 

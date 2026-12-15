@@ -7,7 +7,8 @@ interface Props {
   description?: string
   date: Date
   tags: string[]
-  cover: string
+  /** Custom cover; without it the generated thumbnails are used, light or dark with the theme. */
+  cover?: string
   href: string
   locale: string
   readingTime: number
@@ -15,13 +16,21 @@ interface Props {
 
 const { title, description, date, tags, cover, href, locale, readingTime } = Astro.props
 const t = useTranslations(locale)
+const imageClass = 'aspect-[1200/630] w-full border-b border-border bg-muted object-cover'
 ---
 
 <a
   href={href}
   class="group flex h-full min-w-0 flex-col transition-colors hover:bg-soft focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
 >
-  <img src={cover} alt="" loading="lazy" class="aspect-[1200/630] w-full border-b border-border bg-muted object-cover" />
+  {cover ? (
+    <img src={cover} alt="" loading="lazy" class={imageClass} />
+  ) : (
+    <>
+      <img src={`${href}/thumbnail-light.png`} alt="" loading="lazy" class:list={[imageClass, 'dark:hidden']} />
+      <img src={`${href}/thumbnail.png`} alt="" loading="lazy" class:list={[imageClass, 'hidden dark:block']} />
+    </>
+  )}
   <div class="flex flex-1 flex-col gap-2.5 px-[26px] py-6 max-[900px]:px-5">
     <p class="font-mono text-[11px] tracking-[.14em] text-muted-foreground uppercase">
       <time datetime={date.toISOString()}>{formatDate(date, locale)}</time> · {readingTime} {t('post.minRead')}

@@ -14,13 +14,35 @@ const groteskMedium = asset('space-grotesk-latin-500-normal.woff')
 const monoMedium = asset('jetbrains-mono-latin-500-normal.woff')
 const logo = dataUri(asset('logo.svg').toString('utf8'))
 
-// Dark theme tokens of packages/ui/src/styles/globals.css.
-const color = {
-  background: '#0c0f11',
-  foreground: '#ecf0f2',
-  muted: '#8b979e',
-  border: '#232a2e',
-  rock: ['#14191c', '#192024', '#1f282d', '#263137'],
+export type ThumbnailTheme = 'dark' | 'light'
+
+interface Palette {
+  background: string
+  foreground: string
+  muted: string
+  border: string
+  accent: string
+  rock: string[]
+}
+
+// Theme tokens of packages/ui/src/styles/globals.css (--color-*, accent = --color-accent-text).
+const PALETTES: Record<ThumbnailTheme, Palette> = {
+  dark: {
+    background: '#0c0f11',
+    foreground: '#ecf0f2',
+    muted: '#8b979e',
+    border: '#232a2e',
+    accent: '#5ed8f0',
+    rock: ['#14191c', '#192024', '#1f282d', '#263137'],
+  },
+  light: {
+    background: '#fbfcfc',
+    foreground: '#111518',
+    muted: '#667178',
+    border: '#e3e8ea',
+    accent: '#0474a7',
+    rock: ['#eef1f2', '#e2e7e9', '#d3dadd', '#c2cbcf'],
+  },
 }
 
 // Same size as the Open Graph images of ferriskey.rs, autharie.fr, ferristrace.dev.
@@ -63,11 +85,14 @@ export interface ThumbnailOptions {
   title: string
   description?: string
   primaryColor?: string
+  /** Default `dark`, which is also the Open Graph image. */
+  theme?: ThumbnailTheme
 }
 
 export async function generateThumbnail(options: ThumbnailOptions): Promise<string> {
   const { headline, title, description } = options
-  const accent = resolveColor(options.primaryColor)
+  const color = PALETTES[options.theme ?? 'dark']
+  const accent = options.primaryColor ? resolveColor(options.primaryColor) : color.accent
   const mono = {
     fontFamily: 'JetBrains Mono',
     fontWeight: 500,
@@ -111,7 +136,7 @@ export async function generateThumbnail(options: ThumbnailOptions): Promise<stri
       <div style={{ position: 'absolute', right: FRAME, top: 0, width: 1, height: HEIGHT, backgroundColor: color.border }} />
 
       <img
-        src={strataSvg(title)}
+        src={strataSvg(title, color)}
         width={WIDTH}
         height={STRATA_ROWS * PIXEL}
         style={{ position: 'absolute', left: 0, bottom: 0 }}
@@ -190,18 +215,18 @@ function seedOf(text: string): number {
   return hash + 1
 }
 
-function pixelColor(key: string): string | undefined {
+function pixelColor(key: string, color: Palette): string | undefined {
   if (key.startsWith('rock')) return color.rock[Number(key.slice(4)) - 1]
   return GEM_PALETTE[key]
 }
 
 /** The landing's strata (rock bands, crystals, veins) as one SVG of merged pixel runs. */
-function strataSvg(title: string): string {
+function strataSvg(title: string, color: Palette): string {
   const columns = WIDTH / PIXEL
   const { pixels } = generateStrata(columns, STRATA_ROWS, seedOf(title))
   const grid = new Map<string, string>()
   for (const [x, y, key] of pixels) {
-    const fill = pixelColor(key)
+    const fill = pixelColor(key, color)
     if (fill) grid.set(`${x},${y}`, fill)
   }
 
