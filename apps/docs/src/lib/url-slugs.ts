@@ -76,7 +76,8 @@ export function localizedHref(project: string, version: string, locale: string, 
   const pageSegments = segments.at(-1) === 'index' ? segments.slice(0, -1) : segments
   const [section, ...rest] = localizeSegments(locale, [project, ...pageSegments])
   const versionSegment = version === 'default' ? '' : `/${version}`
-  return `/${locale}/${section}${versionSegment}/${rest.join('/')}`
+  // Trailing slash: the host serves page/index.html and redirects /page to /page/.
+  return `/${locale}/${section}${versionSegment}/${rest.map((segment) => `${segment}/`).join('')}`
 }
 
 /** URL path (no leading slash) of a content file path like `outillage/default/en/hmr`. */

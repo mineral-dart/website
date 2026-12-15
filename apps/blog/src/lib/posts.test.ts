@@ -15,7 +15,7 @@ describe('buildLocaleSwitchUrls', () => {
   it('falls back to the listing when the translation is a draft', () => {
     const fr = post('fr/a', '2025-01-01')
     const posts = [fr, post('en/a', '2025-01-01', 'draft')]
-    expect(buildLocaleSwitchUrls(posts, fr, ['en', 'fr'])).toEqual({ en: '/', fr: '/fr/a' })
+    expect(buildLocaleSwitchUrls(posts, fr, ['en', 'fr'])).toEqual({ en: '/', fr: '/fr/a/' })
   })
 })
 
@@ -41,7 +41,7 @@ describe('getAdjacentPosts', () => {
 describe('postLocaleSwitchUrls', () => {
   it('gives every UI locale a target, the listing when the post has no translation', () => {
     const fr = post('fr/a', '2025-01-01')
-    expect(postLocaleSwitchUrls([fr], fr)).toEqual({ en: '/', fr: '/fr/a' })
+    expect(postLocaleSwitchUrls([fr], fr)).toEqual({ en: '/', fr: '/fr/a/' })
   })
 })
 
@@ -63,7 +63,7 @@ describe('buildLocaleSwitchUrls with twins', () => {
   it('lands on the post with the same file name in the other locale', () => {
     const fr = post('fr/data-structure-migration', '2024-01-01')
     const en = post('en/data-structure-migration', '2024-01-01')
-    expect(postLocaleSwitchUrls([fr, en], fr)).toEqual({ en: '/en/data-structure-migration', fr: '/fr/data-structure-migration' })
-    expect(postLocaleSwitchUrls([fr, en], en)).toEqual({ en: '/en/data-structure-migration', fr: '/fr/data-structure-migration' })
+    expect(postLocaleSwitchUrls([fr, en], fr)).toEqual({ en: '/en/data-structure-migration/', fr: '/fr/data-structure-migration/' })
+    expect(postLocaleSwitchUrls([fr, en], en)).toEqual({ en: '/en/data-structure-migration/', fr: '/fr/data-structure-migration/' })
   })
 })

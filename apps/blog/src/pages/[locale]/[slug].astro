@@ -40,7 +40,7 @@ const toLink = (p?: Post) => (p ? { title: p.data.title, href: getPostHref(p) } 
   date={post.data.date}
   tags={post.data.tags}
   cover={post.data.cover}
-  thumbnail={`${getPostHref(post)}/thumbnail.png`}
+  thumbnail={`${getPostHref(post)}thumbnail.png`}
   readingTime={readingTime}
   headings={headings}
   url={articleUrl}

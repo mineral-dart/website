@@ -58,7 +58,7 @@ describe('buildNavTree', () => {
     const tree = buildNavTree(entries, {}, 'decouvrir', 'default', 'fr')
     expect(tree.map((item) => [item.title, item.href])).toEqual([
       ['Accueil', '/fr/decouvrir/'],
-      ['Suite', '/fr/decouvrir/suite'],
+      ['Suite', '/fr/decouvrir/suite/'],
     ])
   })
 })
@@ -68,7 +68,7 @@ describe('findPageHref', () => {
   const entries = [page('decouvrir/default/fr/demarrage-rapide'), page('decouvrir/default/fr/exemples')]
 
   it('returns the href of the page with that id', () => {
-    expect(findPageHref(entries, 'decouvrir/default/fr/demarrage-rapide')).toBe('/fr/decouvrir/demarrage-rapide')
+    expect(findPageHref(entries, 'decouvrir/default/fr/demarrage-rapide')).toBe('/fr/decouvrir/demarrage-rapide/')
   })
 
   it('returns null when the page does not exist', () => {
@@ -111,9 +111,9 @@ describe('English URLs', () => {
   const page = (id: string) => ({ id, data: { title: id } }) as never
 
   it('translates the section and page segments for English pages', () => {
-    expect(buildHref(page('decouvrir/default/en/demarrage-rapide'))).toBe('/en/discover/quickstart')
-    expect(buildHref(page('guides/default/en/commandes/sous-commandes'))).toBe('/en/guides/commands/subcommands')
-    expect(buildHref(page('outillage/default/en/hmr'))).toBe('/en/tooling/hot-reload')
+    expect(buildHref(page('decouvrir/default/en/demarrage-rapide'))).toBe('/en/discover/quickstart/')
+    expect(buildHref(page('guides/default/en/commandes/sous-commandes'))).toBe('/en/guides/commands/subcommands/')
+    expect(buildHref(page('outillage/default/en/hmr'))).toBe('/en/tooling/hot-reload/')
   })
 
   it('maps section index pages to the section root', () => {
@@ -123,12 +123,12 @@ describe('English URLs', () => {
   })
 
   it('keeps French URLs unchanged', () => {
-    expect(buildHref(page('outillage/default/fr/hmr'))).toBe('/fr/outillage/hmr')
-    expect(buildHref(page('guides/default/fr/commandes/sous-commandes'))).toBe('/fr/guides/commandes/sous-commandes')
+    expect(buildHref(page('outillage/default/fr/hmr'))).toBe('/fr/outillage/hmr/')
+    expect(buildHref(page('guides/default/fr/commandes/sous-commandes'))).toBe('/fr/guides/commandes/sous-commandes/')
   })
 
   it('falls back to the file segment when the table has no entry', () => {
-    expect(buildHrefFromParts('outillage', 'default', 'en', ['inconnu'])).toBe('/en/tooling/inconnu')
+    expect(buildHrefFromParts('outillage', 'default', 'en', ['inconnu'])).toBe('/en/tooling/inconnu/')
   })
 
   it('keeps a permalink as is', () => {
@@ -141,8 +141,8 @@ describe('English URLs', () => {
       { id: 'decouvrir/default/en/demarrage-rapide', data: { title: 'Quickstart', order: 2 } },
     ] as never[]
     const tree = buildNavTree(entries, {}, 'decouvrir', 'default', 'en')
-    expect(tree.map((item) => item.href)).toEqual(['/en/discover/', '/en/discover/quickstart'])
-    expect(getPagination('/en/discover/', entries as never).next?.href).toBe('/en/discover/quickstart')
+    expect(tree.map((item) => item.href)).toEqual(['/en/discover/', '/en/discover/quickstart/'])
+    expect(getPagination('/en/discover/', entries as never).next?.href).toBe('/en/discover/quickstart/')
   })
 })
 
@@ -159,12 +159,12 @@ describe('buildSwitchHref between French and English', () => {
   it('lands on the English twin from a French page', () => {
     expect(
       buildSwitchHref(entries, { project: 'guides', version: 'default', locale: 'fr', segments }, { locale: 'en' }),
-    ).toBe('/en/guides/commands/subcommands')
+    ).toBe('/en/guides/commands/subcommands/')
   })
 
   it('lands on the French twin from an English page', () => {
     expect(
       buildSwitchHref(entries, { project: 'guides', version: 'default', locale: 'en', segments }, { locale: 'fr' }),
-    ).toBe('/fr/guides/commandes/sous-commandes')
+    ).toBe('/fr/guides/commandes/sous-commandes/')
   })
 })

@@ -55,8 +55,8 @@ export function siteHeaderLabels(locale: string): SiteHeaderLabels {
 }
 
 const QUICKSTART_PATHS: Record<'en' | 'fr', string> = {
-  en: '/en/discover/quickstart',
-  fr: '/fr/decouvrir/demarrage-rapide',
+  en: '/en/discover/quickstart/',
+  fr: '/fr/decouvrir/demarrage-rapide/',
 }
 
 const GUIDES_PATHS: Record<'en' | 'fr', string> = {

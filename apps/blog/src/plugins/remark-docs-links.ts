@@ -1,4 +1,5 @@
 import type { Root } from 'mdast'
+import { withTrailingSlash } from '@explainer/ui'
 
 // French and English section slugs (apps/docs/src/lib/url-slugs.ts).
 const docsPathPattern = /^\/(en|fr)\/(decouvrir|guides|discord|outillage|deploiement|discover|tooling|deployment)(\/|#|$)/
@@ -25,7 +26,7 @@ export function remarkDocsLinks(options?: { docsUrl?: string }) {
     visitNodes(tree, (node: any) => {
       // Rewrite markdown links: [text](/fr/outillage/hmr)
       if (node.type === 'link' && typeof node.url === 'string' && docsPathPattern.test(node.url)) {
-        node.url = docsUrl + node.url
+        node.url = docsUrl + withTrailingSlash(node.url)
       }
 
       // Rewrite directive href attributes: :::card{href="/fr/guides/..."}
@@ -34,7 +35,7 @@ export function remarkDocsLinks(options?: { docsUrl?: string }) {
         node.attributes?.href &&
         docsPathPattern.test(node.attributes.href)
       ) {
-        node.attributes.href = docsUrl + node.attributes.href
+        node.attributes.href = docsUrl + withTrailingSlash(node.attributes.href)
       }
     })
   }

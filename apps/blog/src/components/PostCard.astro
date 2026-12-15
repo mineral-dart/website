@@ -27,8 +27,8 @@ const imageClass = 'aspect-[1200/630] w-full border-b border-border bg-muted obj
     <img src={cover} alt="" loading="lazy" class={imageClass} />
   ) : (
     <>
-      <img src={`${href}/thumbnail-light.png`} alt="" loading="lazy" class:list={[imageClass, 'dark:hidden']} />
-      <img src={`${href}/thumbnail.png`} alt="" loading="lazy" class:list={[imageClass, 'hidden dark:block']} />
+      <img src={`${href}thumbnail-light.png`} alt="" loading="lazy" class:list={[imageClass, 'dark:hidden']} />
+      <img src={`${href}thumbnail.png`} alt="" loading="lazy" class:list={[imageClass, 'hidden dark:block']} />
     </>
   )}
   <div class="flex flex-1 flex-col gap-2.5 px-[26px] py-6 max-[900px]:px-5">
