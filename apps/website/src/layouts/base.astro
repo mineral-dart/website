@@ -33,24 +33,27 @@ const thumbnailUrl = thumbnail ?? siteConfig.thumbnail
     <title>{formatTitle(siteConfig, title)}</title>
     <ClientRouter />
     <script is:inline>
+      // Theme from the cookie (light, dark or system). Applied to the incoming
+      // page before the view-transition swap too: the swap copies the new
+      // <html> attributes, which carry no theme, and the page flashed light.
       (function () {
-        var match = document.cookie.match(/(?:^|; )theme=([^;]*)/)
-        var theme = match ? match[1] : 'system'
-        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-        var resolved = theme === 'system' ? (prefersDark ? 'dark' : 'light') : theme
-        document.documentElement.classList.toggle('dark', resolved === 'dark')
-        document.documentElement.dataset.theme = theme
+        function apply(root) {
+          var match = document.cookie.match(/(?:^|; )theme=([^;]*)/)
+          var theme = match ? match[1] : 'system'
+          var isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          root.classList.toggle('dark', isDark)
+          root.dataset.theme = theme
+        }
+        apply(document.documentElement)
+        if (window.__mineralThemeSwap) return
+        window.__mineralThemeSwap = true
+        document.addEventListener('astro:before-swap', function (event) {
+          apply(event.newDocument.documentElement)
+        })
+        document.addEventListener('astro:after-swap', function () {
+          apply(document.documentElement)
+        })
       })()
-    </script>
-    <script is:inline>
-      document.addEventListener('astro:after-swap', function () {
-        var match = document.cookie.match(/(?:^|; )theme=([^;]*)/)
-        var theme = match ? match[1] : 'system'
-        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-        var resolved = theme === 'system' ? (prefersDark ? 'dark' : 'light') : theme
-        document.documentElement.classList.toggle('dark', resolved === 'dark')
-        document.documentElement.dataset.theme = theme
-      })
     </script>
   </head>
   <body class="flex min-h-screen flex-col bg-background font-sans text-foreground antialiased">
