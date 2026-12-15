@@ -17,7 +17,7 @@ Une définition sépare la description d'une commande de son code. Le nom, la de
 
 <Snippet file="docs/commandes/greet.json" lang="json" title="commands/greet.json" />
 
-- **`commands`** contient une entrée par commande. La clé (`greet`) sert à retrouver la commande dans le code.
+- **`commands`** décrit une seule commande principale. Sa clé (`greet`) sert à retrouver la commande dans le code. Les autres clés de `commands` sont ses [sous-commandes](/fr/guides/commandes/sous-commandes#depuis-un-fichier), écrites avec un point (`greet.formal`). Pour plusieurs commandes, utilisez un fichier par commande.
 - **`name`** et **`description`** prennent une valeur par défaut sous `_default`, et une traduction par code de langue (`fr`, `es-ES`…). `_default` est obligatoire : sans lui, le chargement lève une `InvalidCommandException`.
 - **`options`** liste les options. Chacune a un `type`, un `name`, une `description`, et `required` (par défaut `false`).
 
@@ -41,7 +41,13 @@ Les options `choice.*` listent leurs `choices`, chacun avec un `name` et une `va
 <Snippet file="docs/commandes/options_types.json" lang="json" />
 
 :::callout{variant="warning"}
-Dans Mineral 5.1.0, le type `boolean` n'est pas reconnu dans un fichier : le chargement lève une `InvalidCommandException`. Les options d'un fichier ne lisent que leur valeur `_default` : leurs traductions sont ignorées. Pour une option booléenne ou traduite, déclarez la commande [dans le code](/fr/guides/commandes/slash-commands).
+Limites de Mineral 5.1.0 :
+
+- Un fichier ne contient qu'une commande principale. Toutes les clés sans point de `commands` écrivent dans la même commande : une deuxième clé remplace le nom et la description de la première, et ses options s'ajoutent aux siennes.
+- Le type `boolean` n'est pas reconnu : le chargement lève une `InvalidCommandException`.
+- Les options ne lisent que leur valeur `_default` : leurs traductions sont ignorées.
+
+Pour une option booléenne ou traduite, déclarez la commande [dans le code](/fr/guides/commandes/slash-commands).
 :::
 
 ## Charger le fichier
@@ -72,11 +78,15 @@ Pour une sous-commande, `configure` et `setHandler` prennent la clé de la sous-
 
 <Snippet file="lib/docs/commandes/definitions.dart" region="placeholder" />
 
-`EnvPlaceholder` remplace `{{ env.BOT_NAME }}` par la variable d'environnement `BOT_NAME`. Il n'expose que les clés listées dans `keys`, et jamais `TOKEN` :
+`EnvPlaceholder` remplace `{{ env.BOT_NAME }}` par la variable d'environnement `BOT_NAME` :
+
+<Snippet file="docs/commandes/ping_env.json" lang="json" title="commands/ping.json" />
+
+Les espaces à l'intérieur des accolades sont obligatoires : `EnvPlaceholder` reconnaît `{{ env.BOT_NAME }}` et `{env.BOT_NAME}`, mais pas `{{env.BOT_NAME}}`. Il n'expose que les clés listées dans `keys`, et jamais `TOKEN` :
 
 <Snippet file="lib/docs/commandes/definitions.dart" region="env_placeholder" />
 
-`EnvPlaceholder` lit les variables du processus et celles déclarées avec `env.defineOf`. Voir [Environnement](/fr/outillage/environnement).
+`EnvPlaceholder` lit les variables du processus et celles déclarées avec `env.defineOf`. Voir [Environnement](/fr/outillage/environnement) et [Placeholders](/fr/outillage/placeholders).
 
 ## Et le YAML ?
 

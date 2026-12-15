@@ -17,8 +17,8 @@ Une sous-commande range plusieurs actions sous un même nom : `/admin status`, `
 
 <Snippet file="lib/docs/commandes/sous_commandes.dart" region="sub_commands" />
 
-- **`addSubCommand`** ajoute une sous-commande. Elle reçoit un `SubCommandBuilder`, qui a les mêmes méthodes qu'une commande : `setName`, `setDescription`, `addOption` et `setHandle`.
-- **`createGroup`** ajoute un groupe. Il reçoit un `CommandGroupBuilder` : un nom, une description, et ses sous-commandes avec `addSubCommand`.
+- **`addSubCommand`** ajoute une sous-commande. Sa fonction reçoit un `SubCommandBuilder`, qui a les mêmes méthodes qu'une commande : `setName`, `setDescription`, `addOption` et `setHandle`.
+- **`createGroup`** ajoute un groupe. Sa fonction reçoit un `CommandGroupBuilder` : un nom, une description, et ses sous-commandes avec `addSubCommand`.
 
 La commande principale n'a pas de handler : chaque sous-commande a le sien, et reçoit ses propres options. Une sous-commande sans handler fait échouer l'enregistrement de la commande.
 

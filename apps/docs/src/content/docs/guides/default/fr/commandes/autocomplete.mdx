@@ -19,7 +19,7 @@ Passez `autocomplete: true` et une fonction `onAutocomplete` à `Option.string`,
 
 <Snippet file="lib/docs/commandes/autocomplete.dart" region="search" />
 
-À chaque frappe, Discord envoie une interaction d'autocomplétion. Mineral appelle la fonction `onAutocomplete` de l'option en cours de saisie, puis renvoie à Discord la liste de `Choice` obtenue. Seuls les 25 premiers choix sont envoyés, la limite de Discord.
+À chaque frappe, Discord envoie une interaction d'autocomplétion. Mineral appelle la fonction `onAutocomplete` de l'option en cours de saisie, puis renvoie à Discord la liste de `Choice` obtenue. Seuls les 25 premiers choix sont envoyés : c'est la limite fixée par Discord.
 
 Quand le membre valide la commande, le handler reçoit la valeur choisie comme pour une option ordinaire.
 
@@ -38,7 +38,7 @@ La fonction reçoit un `AutocompleteContext` :
 <Snippet file="lib/docs/commandes/autocomplete.dart" region="other_options" />
 
 :::callout{variant="info"}
-Mineral range les fonctions d'autocomplétion par commande principale puis par nom d'option. Si deux sous-commandes d'une même commande ont une option autocomplétée du même nom, la dernière déclarée remplace l'autre : donnez-leur des noms distincts.
+Mineral range les fonctions d'autocomplétion par commande principale puis par nom d'option. Il les lit dans un ordre fixe : les options de la commande principale, puis celles des sous-commandes, puis celles des sous-commandes de groupes. Si deux options autocomplétées d'une même commande portent le même nom, seule la fonction lue en dernier est gardée, quel que soit l'ordre de déclaration : donnez-leur des noms distincts.
 :::
 
 L'exemple complet est dans le dépôt : [example/autocomplete](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/autocomplete).

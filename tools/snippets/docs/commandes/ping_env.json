@@ -1,0 +1,8 @@
+{
+  "commands": {
+    "ping": {
+      "name": { "_default": "ping" },
+      "description": { "_default": "Check that {{ env.BOT_NAME }} is online" }
+    }
+  }
+}
