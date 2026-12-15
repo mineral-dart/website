@@ -53,6 +53,10 @@ export async function generateThumbnail(options: ThumbnailOptions): Promise<stri
     textTransform: 'uppercase' as const,
   }
   const eyebrow = [headline, 'Dart', 'Discord'].filter(Boolean).join(' · ')
+  // Keep the text above the crystals: long titles get a smaller size, and a
+  // title long enough to need three lines drops the description.
+  const titleSize = title.length <= 36 ? 66 : title.length <= 56 ? 56 : 48
+  const showDescription = Boolean(description) && title.length <= 56
 
   const gemWidth = GEM[0].length * GEM_PIXEL
   const gemHeight = GEM.length * GEM_PIXEL
@@ -101,23 +105,23 @@ export async function generateThumbnail(options: ThumbnailOptions): Promise<stri
         style={{
           position: 'absolute',
           left: PADDING,
-          top: 56,
-          width: 700,
+          top: 50,
+          width: 760,
           display: 'flex',
           flexDirection: 'column',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <img src={logo} width={30} height={32} />
-          <span style={{ fontSize: 28, fontWeight: 500, letterSpacing: '-0.02em' }}>Mineral</span>
+          <img src={logo} width={34} height={37} />
+          <span style={{ fontSize: 32, fontWeight: 500, letterSpacing: '-0.02em' }}>Mineral</span>
         </div>
 
-        <span style={{ ...mono, marginTop: 60, fontSize: 17, color: accent }}>{eyebrow}</span>
+        <span style={{ ...mono, marginTop: 44, fontSize: 20, color: accent }}>{eyebrow}</span>
         <div
           style={{
             display: 'block',
             marginTop: 18,
-            fontSize: 52,
+            fontSize: titleSize,
             fontWeight: 500,
             lineHeight: 1.05,
             letterSpacing: '-0.035em',
@@ -127,12 +131,12 @@ export async function generateThumbnail(options: ThumbnailOptions): Promise<stri
         >
           {title}
         </div>
-        {description && (
+        {showDescription && (
           <div
             style={{
               display: 'block',
-              marginTop: 18,
-              fontSize: 22,
+              marginTop: 20,
+              fontSize: 28,
               lineHeight: 1.4,
               color: color.muted,
               lineClamp: 2,
