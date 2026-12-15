@@ -1,4 +1,4 @@
-export const defaultLang = 'en' as const
+export const defaultLang = 'fr' as const
 
 export const ui = {
   en: {
@@ -10,18 +10,14 @@ export const ui = {
     'index.noResults': 'No articles match your search.',
 
     // RSS
-    'rss.title': 'Explainer Blog',
-    'rss.description': 'Latest articles from the Explainer blog',
+    'rss.title': 'Mineral blog',
+    'rss.description': 'Latest articles about Mineral, the Dart framework for Discord bots.',
 
-    // Footer
-    'footer.text': 'Built with Explainer v2',
 
     // Post layout
     'post.back': 'Back to writing',
     'post.published': 'Published',
 
-    // Hero section
-    'hero.minRead': 'min read',
 
     // Navbar
     'nav.rss': 'RSS',
@@ -53,18 +49,14 @@ export const ui = {
     'index.noResults': 'Aucun article ne correspond à votre recherche.',
 
     // RSS
-    'rss.title': 'Blog Explainer',
-    'rss.description': 'Les derniers articles du blog Explainer',
+    'rss.title': 'Blog Mineral',
+    'rss.description': 'Les derniers articles sur Mineral, le framework Dart pour créer des bots Discord.',
 
-    // Footer
-    'footer.text': 'Construit avec Explainer v2',
 
     // Post layout
     'post.back': "Retour aux articles",
     'post.published': 'Publié le',
 
-    // Hero section
-    'hero.minRead': 'min de lecture',
 
     // Navbar
     'nav.rss': 'RSS',

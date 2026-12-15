@@ -29,6 +29,7 @@ const env = loadRootEnv()
 
 export default defineConfig({
   site: process.env.PUBLIC_BLOG_URL || env.PUBLIC_BLOG_URL,
+  devToolbar: { enabled: false },
   integrations: [
     react(),
     mdx({
@@ -48,6 +49,31 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
     envDir: '../../',
+    // Same fix as apps/docs: the islands import linked workspace packages as
+    // source, which Vite's dep scanner doesn't crawl. Pre-bundle their deps so
+    // a first page load does not re-optimize them, 504 the old chunks and
+    // leave the islands unhydrated ("Invalid hook call", stale header).
+    optimizeDeps: {
+      include: [
+        'react',
+        'react-dom',
+        'react-dom/client',
+        'react/jsx-runtime',
+        'react/jsx-dev-runtime',
+        '@iconify/react',
+        '@explainer/ui > clsx',
+        '@explainer/ui > tailwind-merge',
+        '@explainer/ui > class-variance-authority',
+        '@explainer/ui > @radix-ui/react-slot',
+        '@explainer/ui > @radix-ui/react-tabs',
+        '@explainer/ui > @radix-ui/react-toggle-group',
+        '@explainer/ui > @radix-ui/react-dropdown-menu',
+      ],
+    },
+    // Pin the HMR websocket to the blog dev port (Vite defaults to 5173).
+    server: {
+      hmr: { clientPort: 4322 },
+    },
   },
   markdown: {
     shikiConfig,
