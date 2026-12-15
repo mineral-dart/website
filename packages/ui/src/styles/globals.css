@@ -156,17 +156,11 @@ hr {
   font-weight: 500;
 }
 
-html:not(.dark)  .astro-code,
-html:not(.dark)  .astro-code span:not(.highlighted, .highlighted-word, .diff) * {
-  background-color: oklch(0.985 0 0) !important;
-}
-
 html.dark  .astro-code,
 html.dark  .astro-code * {
   color: var(--shiki-dark) !important;
 }
 
-html.dark  .astro-code,
-html.dark  > .astro-code {
-  background-color: oklch(0.274 0.006 286.033) !important;
+html.dark  .astro-code {
+  background-color: var(--shiki-dark-bg, oklch(0.274 0.006 286.033)) !important;
 }
