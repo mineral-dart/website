@@ -1,6 +1,6 @@
 ---
 import { RestLine } from './rest-line'
-const gem = 'opacity-95 animate-float motion-reduce:animate-none'
+const gem = 'opacity-95 will-change-transform animate-float motion-reduce:animate-none'
 ---
 
 <section
@@ -8,8 +8,8 @@ const gem = 'opacity-95 animate-float motion-reduce:animate-none'
 >
   <div class="flex items-end gap-7" aria-hidden="true">
     <img src="/crystals/c3.webp" alt="" class:list={['w-16', gem]} />
-    <img src="/crystals/c1.webp" alt="" class:list={['w-[84px] [animation-delay:-3s]', gem]} />
-    <img src="/crystals/c2.webp" alt="" class:list={['w-16 [animation-delay:-6s]', gem]} />
+    <img src="/crystals/c1.webp" alt="" class:list={['w-[84px] [animation-delay:-2s]', gem]} />
+    <img src="/crystals/c2.webp" alt="" class:list={['w-16 [animation-delay:-4s]', gem]} />
   </div>
   <RestLine client:load />
 </section>
