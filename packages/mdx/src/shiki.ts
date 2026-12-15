@@ -34,6 +34,7 @@ export const shikiConfig: ShikiConfig = {
     light: 'github-light',
     dark: 'catppuccin-frappe',
   },
+  defaultColor: false,
   wrap: true,
   transformers: [
     transformerNotationDiff(),

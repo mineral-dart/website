@@ -1,49 +1,29 @@
 ---
-import { cn } from '@explainer/ui';
+import { cn } from '@explainer/ui'
 
 type Props = {
-  title?: string;
-  class?: string;
-};
-const { title, class: className } = Astro.props;
+  title?: string
+  class?: string
+}
+const { title, class: className } = Astro.props
 ---
 
-<div class={cn("step relative flex gap-6 pb-8 last:pb-0", className)}>
-  <div
-    class="step-line absolute left-4 top-0 h-full w-px bg-border -translate-x-1/2"
-    aria-hidden="true"
-  >
-  </div>
-  <div
-    class="step-number relative z-10 flex items-center justify-center size-8 bg-secondary rounded-full border border-border text-sm font-semibold text-foreground shrink-0"
-  >
-  </div>
-  <div class="flex-1 min-w-0">
-    {
-      title && (
-        <h3 class="text-lg font-semibold !mt-0 pt-0 mb-3 leading-none text-foreground">
-          {title}
-        </h3>
-      )
-    }
-    <div class="step-content text-muted-foreground [&>p:first-child]:!pt-0">
+<div
+  class={cn(
+    'step group/step relative grid grid-cols-[30px_minmax(0,1fr)] gap-x-5 pb-9 [counter-increment:step] last:pb-0',
+    className,
+  )}
+>
+  <span
+    class="step-line absolute top-[30px] bottom-0 left-[15px] w-px -translate-x-1/2 bg-border group-last/step:hidden"
+    aria-hidden="true"></span>
+  <span
+    class="step-number relative grid size-[30px] place-items-center rounded-full border-[1.5px] border-primary bg-background font-mono text-[13px] leading-none font-semibold text-accent-text after:content-[counter(step)]"
+    aria-hidden="true"></span>
+  <div class="min-w-0">
+    {title && <h3 class="text-lg leading-[30px] font-semibold tracking-[-.01em] text-foreground">{title}</h3>}
+    <div class="step-content mt-2 [&>*:first-child]:mt-0 [&_.code-block]:mt-4 [&_.code-block]:mb-0">
       <slot />
     </div>
   </div>
 </div>
-
-<style is:global>
-  .step-group {
-    counter-reset: step;
-  }
-</style>
-
-<style>
-  .step {
-    counter-increment: step;
-  }
-
-  .step-number::after {
-    content: counter(step);
-  }
-</style>

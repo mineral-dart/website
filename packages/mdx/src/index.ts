@@ -3,5 +3,6 @@ export { Link } from './overrides'
 export { Code } from './overrides'
 export { Paragraph } from './overrides'
 export { UnorderedList, OrderedList } from './overrides'
+export { Table, TableHead, TableRow, TableHeaderCell, TableCell } from './overrides'
 
 export { shikiConfig } from './shiki'

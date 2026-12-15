@@ -1,17 +1,14 @@
 import { useState, useEffect } from 'react'
-import type { NavbarLink } from '@explainer/ui'
-import { LocaleSwitcher, MobileMenu, MobileNavLinks, Navbar, getAppLinks } from '@explainer/ui'
-import { useTranslations } from '../i18n/utils'
+import { SiteHeader, setCookie, siteHeaderLabels, siteHeaderLinks } from '@explainer/ui'
 
 interface BlogNavbarProps {
   activePath: string
   appUrlOverrides?: Partial<Record<string, string>>
   locale: string
-  locales: string[]
   localeSwitchUrls: Record<string, string>
 }
 
-export function BlogNavbar({ activePath, appUrlOverrides, locale: initialLocale, locales, localeSwitchUrls }: BlogNavbarProps) {
+export function BlogNavbar({ activePath, appUrlOverrides, locale: initialLocale, localeSwitchUrls }: BlogNavbarProps) {
   const isListing = activePath === '/' || activePath === ''
   const [locale, setLocale] = useState(initialLocale)
 
@@ -31,49 +28,30 @@ export function BlogNavbar({ activePath, appUrlOverrides, locale: initialLocale,
     window.addEventListener('locale:change', handleLocaleChange)
     return () => window.removeEventListener('locale:change', handleLocaleChange)
   }, [initialLocale])
-  const appLinks = getAppLinks('blog', appUrlOverrides)
-  const t = useTranslations(locale)
+  const links = siteHeaderLinks(appUrlOverrides)
 
-  const blogLinks: NavbarLink[] = [
-    { label: t('nav.allArticles'), href: '/', icon: 'lucide:newspaper' },
-    { label: t('nav.rss'), href: `/${locale}/rss.xml`, icon: 'lucide:rss' },
-  ]
-
-  const handleListingLocaleChange = isListing
-    ? (newLocale: string) => {
-        setLocale(newLocale)
-        document.querySelectorAll<HTMLElement>('[data-locale]').forEach((el) => {
-          el.style.display = el.dataset.locale === newLocale ? '' : 'none'
-        })
-        window.dispatchEvent(new CustomEvent('locale:change', { detail: { locale: newLocale } }))
-        document.dispatchEvent(new Event('tags:filter'))
-      }
-    : undefined
+  const toggleLocale = (next: string) => {
+    setCookie('locale', next)
+    if (isListing) {
+      setLocale(next)
+      document.querySelectorAll<HTMLElement>('[data-locale]').forEach((el) => {
+        el.style.display = el.dataset.locale === next ? '' : 'none'
+      })
+      window.dispatchEvent(new CustomEvent('locale:change', { detail: { locale: next } }))
+      document.dispatchEvent(new Event('tags:filter'))
+      return
+    }
+    const target = localeSwitchUrls[next]
+    if (target) window.location.href = target
+  }
 
   return (
-    <Navbar
-      currentApp="blog"
-      appUrlOverrides={appUrlOverrides}
-      brandHref={appUrlOverrides?.website ?? '/'}
-      links={blogLinks}
-      activePath={activePath}
-      leftSlot={
-        <MobileMenu>
-          <MobileNavLinks
-            links={blogLinks}
-            appLinks={appLinks}
-            activePath={activePath}
-          />
-        </MobileMenu>
-      }
-      rightSlot={
-        <LocaleSwitcher
-          locales={locales}
-          currentLocale={locale}
-          switchUrls={isListing ? {} : localeSwitchUrls}
-          onLocaleChange={handleListingLocaleChange}
-        />
-      }
+    <SiteHeader
+      links={links}
+      labels={siteHeaderLabels(locale)}
+      getStartedHref={links.quickstart}
+      locale={locale}
+      onLocaleToggle={toggleLocale}
     />
   )
 }

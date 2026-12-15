@@ -1,26 +1,45 @@
 import { useEffect, useState } from 'react'
-import { Icon } from '@iconify/react'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-  applyTheme,
-  getCookie,
-  setCookie,
-  watchSystemTheme,
-  type Theme,
-} from '@explainer/ui'
-import { useLocale } from '../../lib/landing/use-locale'
-import { useTranslations } from '../../i18n/utils'
+import { getCookie, setCookie } from '../lib/cookies'
+import { applyTheme, watchSystemTheme, type Theme } from '../lib/theme'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from './dropdown'
 
 const THEMES: Theme[] = ['light', 'dark', 'system']
 
-const ICONS: Record<Theme, string> = {
-  light: 'lucide:sun',
-  dark: 'lucide:moon',
-  system: 'lucide:monitor',
+/** Lucide sun / moon / monitor, inlined so the icon is server-rendered (no empty cell before hydration). */
+function ThemeIcon({ theme }: { theme: Theme }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="size-4"
+    >
+      {theme === 'light' && (
+        <>
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </>
+      )}
+      {theme === 'dark' && <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />}
+      {theme === 'system' && (
+        <>
+          <rect width="20" height="14" x="2" y="3" rx="2" />
+          <path d="M8 21h8M12 17v4" />
+        </>
+      )}
+    </svg>
+  )
+}
+
+export interface ThemeMenuLabels {
+  label: string
+  light: string
+  dark: string
+  system: string
 }
 
 function readTheme(): Theme {
@@ -28,8 +47,8 @@ function readTheme(): Theme {
   return THEMES.includes(stored as Theme) ? (stored as Theme) : 'system'
 }
 
-export function ThemeMenu() {
-  const t = useTranslations(useLocale())
+/** Light / Dark / System menu shown as a bordered header cell. */
+export function ThemeMenu({ labels }: { labels: ThemeMenuLabels }) {
   const [theme, setTheme] = useState<Theme>('system')
 
   useEffect(() => {
@@ -53,10 +72,10 @@ export function ThemeMenu() {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          aria-label={t('theme.label')}
+          aria-label={labels.label}
           className="grid h-full place-items-center border-l border-border px-3.5 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
         >
-          <Icon icon={ICONS[theme]} className="size-4" />
+          <ThemeIcon theme={theme} />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent
@@ -71,8 +90,8 @@ export function ThemeMenu() {
               value={value}
               className="gap-2.5 rounded-[5px] px-2.5 py-2 text-[13.5px] font-medium focus:bg-soft focus:text-foreground data-[state=checked]:bg-soft data-[state=checked]:text-accent-text"
             >
-              <Icon icon={ICONS[value]} className="size-4" />
-              {t(`theme.${value}`)}
+              <ThemeIcon theme={value} />
+              {labels[value]}
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>

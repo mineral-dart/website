@@ -64,6 +64,12 @@ export function buildHref(entry: CollectionEntry<'docs'>): string {
   return buildHrefFromParts(project, version, locale, segments)
 }
 
+/** Href of the page whose content id is `id` (e.g. `decouvrir/default/fr/demarrage-rapide`), or null. */
+export function findPageHref(entries: CollectionEntry<'docs'>[], id: string): string | null {
+  const entry = entries.find((e) => e.id.replace(/\.mdx$/, '') === id)
+  return entry ? buildHref(entry) : null
+}
+
 export function buildHrefFromParts(
   project: string,
   version: string,

@@ -35,3 +35,18 @@ export { fetchContributors, sortContributors, defaultContributors, type Contribu
 export { Footer, type FooterProps } from './components/footer'
 export { ToggleGroup, ToggleGroupItem } from './components/toggle-group'
 export { Tabs, TabsList, TabsTrigger, TabsContent } from './components/tabs'
+export { ThemeMenu, type ThemeMenuLabels } from './components/theme-menu'
+export { PixelGem } from './components/pixel-gem'
+export { SiteFooter, type SiteFooterProps, type SiteFooterLink } from './components/site-footer'
+export { codeBlockClasses } from './lib/code-block'
+export { LINKS } from './lib/links'
+export { SiteHeader, type SiteHeaderProps } from './components/site-header'
+export {
+  siteHeaderLabels,
+  siteHeaderLinks,
+  siteFooterLabels,
+  type SiteFooterLabels,
+  type SiteApp,
+  type SiteHeaderLabels,
+  type SiteHeaderLinks,
+} from './lib/site-header'

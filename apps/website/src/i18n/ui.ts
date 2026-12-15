@@ -2,19 +2,6 @@ export const defaultLang = 'en' as const
 
 export const ui = {
   en: {
-    // Landing: navbar and theme
-    'nav.docs': 'Docs',
-    'nav.guide': 'Guide',
-    'nav.blog': 'Blog',
-    'nav.changelog': 'Changelog',
-    'nav.github': 'GitHub',
-    'nav.cta': 'Get started',
-    'nav.language': 'Language',
-    'theme.label': 'Theme',
-    'theme.light': 'Light',
-    'theme.dark': 'Dark',
-    'theme.system': 'System',
-
     // Landing: hero and pillars
     'hero.eyebrow': 'OPEN SOURCE',
     'hero.release': 'Mineral 5.1 is out · read the changelog',
@@ -182,19 +169,6 @@ export const ui = {
     'final.tagline': 'Cut in Dart',
   },
   fr: {
-    // Landing: navbar and theme
-    'nav.docs': 'Docs',
-    'nav.guide': 'Guide',
-    'nav.blog': 'Blog',
-    'nav.changelog': 'Changelog',
-    'nav.github': 'GitHub',
-    'nav.cta': 'Démarrer',
-    'nav.language': 'Langue',
-    'theme.label': 'Thème',
-    'theme.light': 'Clair',
-    'theme.dark': 'Sombre',
-    'theme.system': 'Système',
-
     // Landing: hero and pillars
     'hero.eyebrow': 'OPEN SOURCE',
     'hero.release': 'Mineral 5.1 est sorti · voir le changelog',

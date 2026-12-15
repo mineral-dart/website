@@ -12,7 +12,7 @@ export function SponsorCards({ sponsors, title = 'Sponsors', className }: Sponso
 
   return (
     <div className={cn('border-t border-dashed border-border pt-4 mt-4', className)}>
-      <p className="text-sm font-medium mb-3">{title}</p>
+      <p className="mb-3 font-mono text-[11px] tracking-[.14em] text-muted-foreground uppercase">{title}</p>
       <div className="space-y-2">
         {sponsors.map((sponsor) => (
           <a

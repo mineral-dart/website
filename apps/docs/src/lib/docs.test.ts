@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildNavTree, getProjects, type MetaFile } from './docs'
+import { buildNavTree, findPageHref, getProjects, type MetaFile } from './docs'
 
 const entry = (id: string) => ({ id }) as never
 
@@ -50,5 +50,18 @@ describe('buildNavTree', () => {
       ['Accueil', '/fr/decouvrir/'],
       ['Suite', '/fr/decouvrir/suite'],
     ])
+  })
+})
+
+describe('findPageHref', () => {
+  const page = (id: string) => ({ id, data: { title: id } }) as never
+  const entries = [page('decouvrir/default/fr/demarrage-rapide'), page('decouvrir/default/fr/exemples')]
+
+  it('returns the href of the page with that id', () => {
+    expect(findPageHref(entries, 'decouvrir/default/fr/demarrage-rapide')).toBe('/fr/decouvrir/demarrage-rapide')
+  })
+
+  it('returns null when the page does not exist', () => {
+    expect(findPageHref(entries, 'decouvrir/default/en/demarrage-rapide')).toBeNull()
   })
 })

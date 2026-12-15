@@ -9,10 +9,13 @@ export interface TocHeading {
 
 interface TocProps {
   headings: TocHeading[]
+  title: string
+  contributorsTitle: string
+  sponsorsTitle: string
   contributors?: Contributor[]
 }
 
-export function TableOfContents({ headings, contributors = [] }: TocProps) {
+export function TableOfContents({ headings, title, contributorsTitle, sponsorsTitle, contributors = [] }: TocProps) {
   const filtered = headings.filter((h) => h.depth >= 2 && h.depth <= 3)
   const [activeId, setActiveId] = React.useState<string>('')
 
@@ -65,19 +68,19 @@ export function TableOfContents({ headings, contributors = [] }: TocProps) {
   })
 
   return (
-    <nav className="w-56 shrink-0 hidden xl:block h-[calc(100vh-var(--header-height,4rem))] overflow-y-auto sticky top-(--header-height,4rem) py-6 pl-4">
-      <p className="text-sm font-medium mb-3">On this page</p>
-      <ul className="border-l border-border space-y-0.5">
+    <nav className="sticky top-(--header-height,4rem) hidden h-[calc(100vh-var(--header-height,4rem))] w-52 shrink-0 overflow-y-auto border-l border-border py-8 xl:block">
+      <p className="mb-3 px-4 font-mono text-[11px] tracking-[.14em] text-muted-foreground uppercase">{title}</p>
+      <ul>
         {numbered.map((heading) => (
           <li key={heading.slug}>
             <a
               href={`#${heading.slug}`}
               className={cn(
-                'block -ml-px border-l-2 py-1 text-sm transition-colors focus-visible:outline-none focus-visible:text-foreground',
-                heading.depth === 3 ? 'pl-6' : 'pl-3',
+                'block py-1 pr-3 text-[13px] leading-snug transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary',
+                heading.depth === 3 ? 'pl-7' : 'pl-4',
                 activeId === heading.slug
-                  ? 'border-primary text-primary font-medium'
-                  : 'border-transparent text-muted-foreground hover:text-foreground',
+                  ? 'text-foreground shadow-[inset_2px_0_0_var(--color-primary)]'
+                  : 'text-muted-foreground hover:text-foreground',
               )}
             >
               {heading.label}
@@ -85,8 +88,8 @@ export function TableOfContents({ headings, contributors = [] }: TocProps) {
           </li>
         ))}
       </ul>
-      <SponsorCards sponsors={defaultSponsors} />
-      <ContributorCards contributors={contributors} />
+      <SponsorCards sponsors={defaultSponsors} title={sponsorsTitle} className="mt-6 border-solid px-4 pt-5" />
+      <ContributorCards contributors={contributors} title={contributorsTitle} className="mt-6 border-solid px-4 pt-5" />
     </nav>
   )
 }

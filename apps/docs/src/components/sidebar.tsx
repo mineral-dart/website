@@ -75,8 +75,8 @@ function SidebarItem({ item, currentPath, depth = 0 }: { item: NavItem; currentP
   // Group: bold label, no collapse, children always visible, depth resets
   if (item.type === 'group') {
     return (
-      <li className="mt-6 first:mt-0">
-        <div className="px-3 pb-1.5 text-xs font-medium uppercase text-foreground/80">
+      <li className="mt-7 first:mt-0">
+        <div className="px-4 pb-2 font-mono text-[11px] tracking-[.14em] text-muted-foreground uppercase">
           {item.title}
         </div>
         <ul>
@@ -95,12 +95,13 @@ function SidebarItem({ item, currentPath, depth = 0 }: { item: NavItem; currentP
         <a
           href={item.href}
           className={cn(
-            'flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:text-foreground',
+            'flex items-center gap-2.5 px-4 py-[7px] text-sm transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary',
             isActive
-              ? 'bg-primary/10 text-primary font-medium'
+              ? 'bg-soft font-medium text-foreground shadow-[inset_2px_0_0_var(--color-primary)]'
               : 'text-muted-foreground hover:text-foreground',
           )}
-          style={depth > 0 ? { paddingLeft: `${1.2 + depth}rem` } : undefined}
+          aria-current={isActive ? 'page' : undefined}
+          style={depth > 0 ? { paddingLeft: `${1 + depth}rem` } : undefined}
         >
           {item.icon && <Icon icon={`lucide:${item.icon}`} className="size-4 shrink-0" />}
           {item.title}
@@ -115,10 +116,10 @@ function SidebarItem({ item, currentPath, depth = 0 }: { item: NavItem; currentP
       <button
         onClick={() => setOpen(!open)}
         className={cn(
-          'flex w-full items-center gap-2 px-3 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:text-primary',
+          'flex w-full items-center gap-2.5 px-4 py-[7px] text-sm transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary',
           'text-muted-foreground hover:text-foreground',
         )}
-        style={depth > 0 ? { paddingLeft: `${0.75 + depth * 0.75}rem` } : undefined}
+        style={depth > 0 ? { paddingLeft: `${1 + depth * 0.75}rem` } : undefined}
       >
         {item.icon && <Icon icon={`lucide:${item.icon}`} className="size-4 shrink-0" />}
         {item.title}

@@ -1,5 +1,6 @@
 ---
 import { Code } from 'astro:components'
+import { codeBlockClasses } from '@explainer/ui'
 import { extractRegion } from '@explainer/mdx/region'
 
 interface Props {
@@ -22,17 +23,9 @@ if (source === undefined) throw new Error(`Snippet not found: ${file}`)
 const code = extractRegion(source, region)
 ---
 
-<div class="code-block not-prose my-6 overflow-hidden rounded-md border border-border bg-card">
-  {
-    title && (
-      <div class="code-block-header border-b border-border bg-card px-3 py-1.5 font-mono text-xs text-muted-foreground">
-        {title}
-      </div>
-    )
-  }
-  <div
-    class="overflow-x-auto text-[13px] leading-relaxed [&_pre]:m-0 [&_pre]:min-w-fit [&_pre]:bg-(--shiki-light-bg)! [&_pre]:p-4 [&_pre]:font-mono dark:[&_pre]:bg-(--shiki-dark-bg)! [&_span]:text-(--shiki-light) dark:[&_span]:text-(--shiki-dark)"
-  >
+<div class:list={['code-block my-6 rounded-[5px]', codeBlockClasses.frame]}>
+  {title && <div class:list={['code-block-header', codeBlockClasses.header]}>{title}</div>}
+  <div class:list={[codeBlockClasses.body, '[&_pre]:p-4']}>
     <Code
       code={code}
       lang={lang}

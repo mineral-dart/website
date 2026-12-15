@@ -1,14 +1,16 @@
 ---
 import '../styles/globals.css'
-import { ClientRouter, ViewTransitions } from 'astro:transitions'
+import { ClientRouter } from 'astro:transitions'
 import { Header } from '../components/header'
 import { Sidebar } from '../components/sidebar'
+import { SidebarTools } from '../components/sidebar-tools'
 import { TableOfContents, type TocHeading } from '../components/toc'
 import { fetchContributors, sortContributors } from '@explainer/ui'
 import { formatTitle } from '@explainer/config'
 import { Pagination } from '../components/pagination'
 import { Footer } from '../components/footer'
 import { siteConfig } from '../config'
+import { docsStrings } from '../lib/ui-strings'
 import type { NavItem, ProjectInfo, BreadcrumbItem } from '../lib/docs'
 import { AuthGate } from '@explainer/auth/react'
 import NotFoundContent from '../components/not-found-content.astro'
@@ -30,6 +32,7 @@ interface Props {
   versionSwitchUrls: Record<string, string>
   localeSwitchUrls: Record<string, string>
   breadcrumb: BreadcrumbItem[]
+  getStartedHref: string | null
   thumbnail?: string
   requiresAuth?: boolean
   requiredRoles?: string[]
@@ -52,6 +55,7 @@ const {
   versionSwitchUrls,
   localeSwitchUrls,
   breadcrumb,
+  getStartedHref,
   thumbnail,
   requiresAuth = false,
   requiredRoles = [],
@@ -65,7 +69,11 @@ const contributors = sortContributors(
   'contributions'
 )
 
-const showTabs = projects.length > 1
+const t = docsStrings(currentLocale)
+// Inline code: React overrides receive MDX children as a slot, so it is styled from the article.
+const articleClass =
+  'text-base leading-[1.7] text-foreground [&_:not(pre)>code]:rounded-[3px] [&_:not(pre)>code]:border [&_:not(pre)>code]:border-border [&_:not(pre)>code]:bg-soft [&_:not(pre)>code]:px-[0.35em] [&_:not(pre)>code]:py-[0.1em] [&_:not(pre)>code]:font-mono [&_:not(pre)>code]:text-[0.875em]'
+const currentProjectInfo = projects.find((p) => p.name === currentProject)
 const thumbnailUrl = '/assets' + (thumbnail ?? `${Astro.url.pathname.replace(/\/$/, '')}/thumbnail.png`)
 
 const appUrlOverrides = {
@@ -112,24 +120,22 @@ const appUrlOverrides = {
         document.documentElement.classList.toggle('dark', isDark)
       })
     </script>
-    <style define:vars={{ headerHeight: showTabs ? '6rem' : '3.5rem' }}>
+    <style define:vars={{ headerHeight: '90px' }}>
       :root {
         --header-height: var(--headerHeight);
       }
     </style>
   </head>
-  <body class="min-h-screen antialiased">
+  <body class="flex min-h-screen flex-col bg-background font-sans text-foreground antialiased">
     <Header
       projects={projects}
       currentProject={currentProject}
-      currentVersion={currentVersion}
       currentLocale={currentLocale}
-      locales={locales}
       projectSwitchUrls={projectSwitchUrls}
-      versionSwitchUrls={versionSwitchUrls}
       localeSwitchUrls={localeSwitchUrls}
       navItems={navItems}
       currentPath={currentPath}
+      getStartedHref={getStartedHref}
       appUrlOverrides={appUrlOverrides}
       authEnabled={authEnabled}
       client:load
@@ -137,18 +143,29 @@ const appUrlOverrides = {
       transition:animate="none"
     />
     <div id="docs-nav-data" data-items={JSON.stringify(navItems)} hidden />
-    <div class="flex max-w-350 mx-auto">
-      <div class="hidden lg:block w-64 shrink-0 border-r h-[calc(100vh-var(--header-height))] overflow-y-auto sticky top-(--header-height) py-6 pl-3 pr-3" transition:persist transition:animate="none">
-        <Sidebar items={navItems} currentPath={currentPath} authEnabled={authEnabled} client:load />
+    <div class="mx-auto flex w-full max-w-[1160px] flex-1 border-x border-border">
+      <div class="sticky top-(--header-height) hidden h-[calc(100vh-var(--header-height))] w-60 shrink-0 overflow-y-auto border-r border-border py-8 md:block" transition:persist transition:animate="none">
+        <SidebarTools
+          searchLabel={t.search}
+          versions={currentProjectInfo?.versions ?? []}
+          currentVersion={currentVersion}
+          hasVersioning={currentProjectInfo?.hasVersioning ?? false}
+          versionSwitchUrls={versionSwitchUrls}
+          authEnabled={authEnabled}
+          client:load
+        />
+        <div class="mt-6">
+          <Sidebar items={navItems} currentPath={currentPath} authEnabled={authEnabled} client:load />
+        </div>
       </div>
-      <main class="flex-1 min-w-0 px-4 sm:px-8 py-6" transition:animate="none">
+      <main class="min-w-0 flex-1 px-5 pt-10 pb-16 sm:px-10" transition:animate="none">
         {breadcrumb.length > 1 && (
-          <nav class="flex items-center gap-1.5 text-sm text-primary mb-4">
+          <nav class="mb-4 flex items-center gap-1.5 font-mono text-[11px] tracking-[.14em] text-accent-text uppercase">
             {breadcrumb.slice(0, -1).map((item, i) => (
               <>
                 {i > 0 && <span class="text-muted-foreground">/</span>}
                 {item.href ? (
-                  <a href={item.href} class="hover:underline">{item.title}</a>
+                  <a href={item.href} class="underline-offset-4 hover:underline">{item.title}</a>
                 ) : (
                   <span>{item.title}</span>
                 )}
@@ -164,7 +181,7 @@ const appUrlOverrides = {
               forbiddenId="forbidden-content"
               client:only="react"
             />
-            <article id="protected-doc" hidden class="prose prose-neutral dark:prose-invert max-w-none">
+            <article id="protected-doc" hidden class={articleClass}>
               <slot />
             </article>
             <div id="forbidden-content" hidden class="flex flex-col items-center justify-center px-6 text-center py-20">
@@ -172,16 +189,23 @@ const appUrlOverrides = {
             </div>
           </>
         ) : (
-          <article class="prose prose-neutral dark:prose-invert max-w-none" data-pagefind-body>
+          <article class={articleClass} data-pagefind-body>
             <slot />
           </article>
         )}
-        <Pagination prev={prev} next={next} client:load />
-        <Footer config={siteConfig} locale={currentLocale} appUrlOverrides={appUrlOverrides} client:load />
+        <Pagination prev={prev} next={next} labels={{ previous: t.previous, next: t.next }} />
       </main>
       <div transition:animate="none">
-        <TableOfContents headings={headings} contributors={contributors} client:load />
+        <TableOfContents
+          headings={headings}
+          title={t.onThisPage}
+          contributorsTitle={t.contributors}
+          sponsorsTitle={t.sponsors}
+          contributors={contributors}
+          client:load
+        />
       </div>
     </div>
+    <Footer locale={currentLocale} />
   </body>
 </html>

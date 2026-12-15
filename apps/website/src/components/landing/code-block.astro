@@ -1,5 +1,6 @@
 ---
 import { Code } from 'astro:components'
+import { codeBlockClasses } from '@explainer/ui'
 
 interface Props {
   code: string
@@ -13,20 +14,9 @@ interface Props {
 const { code, lang, filename, class: className, compact = false } = Astro.props
 ---
 
-<div class:list={['overflow-hidden border border-border bg-card', className]}>
-  {
-    filename && (
-      <div class="border-b border-border bg-card px-3 py-1.5 font-mono text-xs text-muted-foreground">
-        {filename}
-      </div>
-    )
-  }
-  <div
-    class:list={[
-      'overflow-x-auto text-[13px] leading-relaxed [&_pre]:m-0 [&_pre]:min-w-fit [&_pre]:bg-(--shiki-light-bg)! [&_pre]:font-mono dark:[&_pre]:bg-(--shiki-dark-bg)! [&_span]:text-(--shiki-light) dark:[&_span]:text-(--shiki-dark)',
-      compact ? '[&_pre]:p-[14px_16px]' : '[&_pre]:p-4',
-    ]}
-  >
+<div class:list={[codeBlockClasses.frame, className]}>
+  {filename && <div class={codeBlockClasses.header}>{filename}</div>}
+  <div class:list={[codeBlockClasses.body, compact ? '[&_pre]:p-[14px_16px]' : '[&_pre]:p-4']}>
     <Code
       code={code}
       lang={lang}

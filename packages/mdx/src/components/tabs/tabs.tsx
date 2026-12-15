@@ -1,5 +1,6 @@
 import * as React from 'react'
 import { cn } from '@explainer/ui'
+import { tabBox, tabList, tabPanel, tabTrigger } from './tab-styles'
 
 interface TabsProps {
   items: string[]
@@ -33,27 +34,22 @@ export function Tabs({ items, children, className }: TabsProps) {
   }, [activeTab])
 
   return (
-    <div className={cn('my-4', className)}>
-      <div className="flex border-b" role="tablist">
+    <div className={cn(tabBox, className)}>
+      <div className={tabList} role="tablist">
         {items.map((item, index) => (
           <button
             key={item}
             role="tab"
             type="button"
             aria-selected={activeTab === index}
-            className={cn(
-              'px-4 py-2 text-sm font-medium transition-colors border-b-2 -mb-px cursor-pointer',
-              activeTab === index
-                ? 'border-primary text-primary'
-                : 'border-transparent text-muted-foreground hover:text-foreground',
-            )}
+            className={tabTrigger(activeTab === index)}
             onClick={() => setActiveTab(index)}
           >
             {item}
           </button>
         ))}
       </div>
-      <div ref={containerRef} className="pt-4 [&_.code-block-header]:hidden [&_.code-block]:my-0 [&_.code-block]:rounded-none [&_.code-block]:border-0 [&_pre]:my-0 [&_pre]:rounded-none [&_pre]:border-0">
+      <div ref={containerRef} className={tabPanel}>
         {children}
       </div>
     </div>

@@ -11,23 +11,23 @@ function getAnchor(text: React.ReactNode): string {
 function createHeading(level: 1 | 2 | 3 | 4 | 5 | 6) {
   const Tag = `h${level}` as const
   const styles: Record<number, string> = {
-    1: 'text-4xl font-bold tracking-tight mt-8 mb-4',
-    2: 'text-3xl font-semibold tracking-tight mt-8 mb-3 pb-2',
-    3: 'text-2xl font-semibold tracking-tight mt-6 mb-3',
-    4: 'text-xl font-semibold tracking-tight mt-6 mb-2',
-    5: 'text-lg font-semibold mt-4 mb-2',
-    6: 'text-base font-semibold mt-4 mb-2',
+    1: 'mb-6 text-[clamp(32px,4vw,44px)] font-medium leading-[1.05] tracking-[-.035em]',
+    2: 'mt-14 mb-4 text-2xl font-medium tracking-[-.02em]',
+    3: 'mt-9 mb-3 text-lg font-semibold tracking-[-.01em]',
+    4: 'mt-7 mb-2 text-base font-semibold',
+    5: 'mt-6 mb-2 text-[15px] font-semibold',
+    6: 'mt-6 mb-2 text-sm font-semibold',
   }
 
-  const Heading = ({ className, children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => {
-    const anchor = getAnchor(children)
+  const Heading = ({ className, children, id, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => {
+    const anchor = id ?? getAnchor(children)
     return (
-      <Tag id={anchor} className={cn(styles[level], 'scroll-mt-20 group', className)} {...props}>
+      <Tag id={anchor} className={cn(styles[level], 'group scroll-mt-28 text-foreground', className)} {...props}>
         {children}
         {anchor && (
           <a
             href={`#${anchor}`}
-            className="ml-2 opacity-0 group-hover:opacity-100 text-muted-foreground transition-opacity"
+            className="ml-2 font-mono text-[.7em] text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
             aria-label={`Link to ${typeof children === 'string' ? children : 'section'}`}
           >
             #

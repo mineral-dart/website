@@ -76,7 +76,7 @@ export function Code({ className, children, ...props }: React.HTMLAttributes<HTM
     return (
       <code
         className={cn(
-          'relative rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm font-semibold',
+          'rounded-[3px] border border-border bg-soft px-[0.35em] py-[0.1em] font-mono text-[0.875em] font-medium',
           className,
         )}
         {...props}
