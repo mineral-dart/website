@@ -11,7 +11,7 @@ export interface AuthorCardProps {
   className?: string
 }
 
-export function AuthorCard({ author, label = 'Écrit par', className }: AuthorCardProps) {
+export function AuthorCard({ author, label = 'Written by', className }: AuthorCardProps) {
   const content = (
     <div className="flex items-center gap-3">
       <img

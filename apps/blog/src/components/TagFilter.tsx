@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useTranslations } from '../i18n/utils';
 
+type Tag = { name: string; count: number }
+
 interface TagFilterProps {
-  tags: { name: string; count: number }[]
+  /** Tags of the published posts, per post locale. */
+  tagsByLocale: Record<string, Tag[]>
   initialTags?: string[]
+  /** Server-rendered locale; the listing switches to the visitor's locale on the client. */
   locale?: string
 }
 
@@ -32,8 +36,11 @@ function writeURL(selectedTags: string[], query: string) {
   window.history.replaceState(null, '', url)
 }
 
-export function TagFilter({ tags, initialTags = [], locale = 'fr' }: TagFilterProps) {
+export function TagFilter({ tagsByLocale, initialTags = [], locale: initialLocale = 'fr' }: TagFilterProps) {
+  const [locale, setLocale] = useState(initialLocale)
   const t = useTranslations(locale)
+  // Same fallback as the listing: a locale with no post shows the default locale's posts.
+  const tags = tagsByLocale[locale] ?? tagsByLocale[initialLocale] ?? []
   const [selectedTags, setSelectedTags] = useState<string[]>(initialTags)
   const [query, setQuery] = useState<string>('')
 
@@ -54,7 +61,13 @@ export function TagFilter({ tags, initialTags = [], locale = 'fr' }: TagFilterPr
   const [localeTick, setLocaleTick] = useState(0)
 
   useEffect(() => {
-    const onLocale = () => setLocaleTick((n) => n + 1)
+    const detected = (window as any).__detectedLocale as string | undefined
+    if (detected) setLocale(detected)
+    const onLocale = (e: Event) => {
+      const next = (e as CustomEvent<{ locale?: string }>).detail?.locale
+      if (next) setLocale(next)
+      setLocaleTick((n) => n + 1)
+    }
     window.addEventListener('locale:change', onLocale)
     return () => window.removeEventListener('locale:change', onLocale)
   }, [])

@@ -31,6 +31,15 @@ export function getAllTags(posts: Post[]): { name: string; count: number }[] {
     .sort((a, b) => b.count - a.count)
 }
 
+/** Tags of the published posts, grouped by post locale, so the listing filter offers only the visitor's tags. */
+export function getTagsByLocale(posts: Post[]): Record<string, { name: string; count: number }[]> {
+  const byLocale: Record<string, { name: string; count: number }[]> = {}
+  for (const locale of getLocales(posts)) {
+    byLocale[locale] = getAllTags(getPostsByLocale(posts, locale))
+  }
+  return byLocale
+}
+
 export function getPostLocale(post: Post): string {
   return post.id.split('/')[0]
 }

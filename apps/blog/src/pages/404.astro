@@ -1,18 +1,40 @@
 ---
 import Base from '../layouts/base.astro'
-import { defaultLang } from '../i18n/ui'
+import { defaultLang, ui } from '../i18n/ui'
+import { useTranslations } from '../i18n/utils'
+
+const t = useTranslations(defaultLang)
 ---
 
-<Base title="404 — Page introuvable" locale={defaultLang}>
+<Base title={`404 — ${t('notFound.title')}`} locale={defaultLang}>
   <section class="flex flex-1 flex-col items-center justify-center px-6 py-24 text-center">
     <p class="mb-4 font-mono text-[11px] tracking-[.14em] text-accent-text uppercase">404</p>
-    <h1 class="mb-4 text-[clamp(32px,4vw,44px)] leading-[1.05] font-medium tracking-[-.035em]">Page introuvable</h1>
-    <p class="mb-8 max-w-md text-base leading-[1.7] text-muted-foreground">Cet article n'existe pas ou a été déplacé.</p>
+    <h1 class="mb-4 text-[clamp(32px,4vw,44px)] leading-[1.05] font-medium tracking-[-.035em]" data-i18n="notFound.title">{t('notFound.title')}</h1>
+    <p class="mb-8 max-w-md text-base leading-[1.7] text-muted-foreground" data-i18n="notFound.body">{t('notFound.body')}</p>
     <a
       href="/"
       class="inline-flex items-center bg-primary px-5 py-2.5 text-[13px] font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      data-i18n="notFound.back"
     >
-      Retour au blog
+      {t('notFound.back')}
     </a>
   </section>
 </Base>
+
+<script define:vars={{ translations: ui, fallbackLocale: defaultLang }}>
+  // Static page: show it in the visitor's language (cookie, then browser), like the listing.
+  function translate404() {
+    var match = document.cookie.match(/(?:^|; )locale=([^;]*)/)
+    var cookieLocale = match ? match[1] : null
+    var browserLang = (navigator.language || '').split('-')[0]
+    var locale = cookieLocale && translations[cookieLocale] ? cookieLocale : translations[browserLang] ? browserLang : fallbackLocale
+    var t = translations[locale]
+    document.documentElement.lang = locale
+    document.title = document.title.replace(translations[fallbackLocale]['notFound.title'], t['notFound.title'])
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var key = el.dataset.i18n
+      if (t[key] !== undefined) el.textContent = t[key]
+    })
+  }
+  translate404()
+</script>
