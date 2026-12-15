@@ -8,14 +8,15 @@ interface Props {
   title: string
   description?: string
   thumbnail?: string
+  lang?: string
 }
 
-const { title, description, thumbnail } = Astro.props
+const { title, description, thumbnail, lang = 'fr' } = Astro.props
 const thumbnailUrl = thumbnail ?? siteConfig.thumbnail
 ---
 
 <!doctype html>
-<html lang="fr">
+<html lang={lang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
