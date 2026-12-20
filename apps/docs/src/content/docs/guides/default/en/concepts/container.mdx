@@ -57,10 +57,6 @@ Three mixins read the container for you. Add them to any class with `with`:
 
 <Snippet file="lib/docs_en/mon_bot/lib/stats/stats_command.dart" label="lib/stats/stats_command.dart" />
 
-:::callout{variant="warning"}
-In Mineral 5.1.0, the `State` mixin fails with a `ServiceNotFoundException`: `GlobalStateManager` is not registered in the container. This is a known Mineral bug (see [#518](https://github.com/mineral-dart/mineral/issues/518)).
-:::
-
 :::callout{variant="info"}
 `package:mineral/services.dart` also exports a `Logger` class, the default logger. If you import `services.dart` and `container.dart` in the same file, the name `Logger` becomes ambiguous and the analyzer reports an error. Hide one of them with `hide Logger` on the relevant import.
 :::

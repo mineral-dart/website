@@ -35,3 +35,76 @@ void registerFunctional(Client client) {
   }, customId: 'submit_ticket');
   // #endregion
 }
+
+ModalBuilder modalWithChoices() {
+  // #region choices
+  final modal = ModalBuilder('submit_ticket')
+    ..setTitle('Open a ticket')
+    ..addRadioGroup(
+      customId: 'priority',
+      label: 'Priority',
+      options: [
+        RadioGroupOption(label: 'Normal', value: 'normal', isDefault: true),
+        RadioGroupOption(label: 'Urgent', value: 'urgent'),
+      ],
+    )
+    ..addCheckboxGroup(
+      customId: 'areas',
+      label: 'Affected areas',
+      options: [
+        CheckboxGroupOption(label: 'Channels', value: 'channels'),
+        CheckboxGroupOption(label: 'Roles', value: 'roles'),
+        CheckboxGroupOption(label: 'Bots', value: 'bots'),
+      ],
+      minValues: 1,
+      maxValues: 2,
+    )
+    ..addCheckbox(
+      customId: 'notify',
+      label: 'Notify me of replies',
+      isDefault: true,
+    )
+    ..addFileUpload(
+      customId: 'proofs',
+      label: 'Screenshots',
+      description: 'Optional',
+      minValues: 0,
+      maxValues: 3,
+      isRequired: false,
+      fileTypes: ['image'],
+    );
+  // #endregion
+  return modal;
+}
+
+ModalBuilder modalWithOptionalSelect() {
+  // #region optional_select
+  final modal = ModalBuilder('submit_ticket')
+    ..setTitle('Open a ticket')
+    ..addSelectMenu(
+      label: 'Affected member',
+      menu: SelectMenu.user('target_user_select'),
+      isRequired: false,
+    );
+  // #endregion
+  return modal;
+}
+
+void registerValues(Client client) {
+  // #region submit_values
+  client.events.guild.modalSubmit<Map<String, dynamic>>((ctx, data) async {
+    final priority = data['priority'] as String?;
+    final areas = data['areas'] as List<String>;
+    final notify = data['notify'] as bool;
+    final proofs = data['proofs'] as List<Attachment>;
+
+    await ctx.interaction.reply(
+      builder: MessageBuilder.text(
+        'Priority: $priority, areas: ${areas.join(', ')}, '
+        'notification: $notify, ${proofs.length} file(s).',
+      ),
+      ephemeral: true,
+    );
+  }, customId: 'submit_ticket');
+  // #endregion
+}

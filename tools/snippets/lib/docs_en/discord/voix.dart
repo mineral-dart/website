@@ -67,3 +67,42 @@ Future<void> manageSounds(Guild guild, String base64Mp3) async {
   );
   // #endregion
 }
+
+Future<void> voiceStatus(GuildVoiceChannel channel) async {
+  // #region status
+  await channel.setStatus('Game night', reason: 'Starting the night');
+
+  // Clears the status.
+  await channel.setStatus(null);
+  // #endregion
+}
+
+void voiceStatusEvents(Client client) {
+  // #region status_events
+  client.events.guild.voiceChannelStatusUpdate((guild, channel, status) async {
+    client.logger.info('${channel.name}: ${status ?? 'status cleared'}');
+  });
+
+  client.events.guild.voiceChannelStartTimeUpdate((
+    guild,
+    channel,
+    startTime,
+  ) async {
+    client.logger.info('${channel.name}: session started at $startTime');
+  });
+  // #endregion
+}
+
+void requestChannelInfo(Client client, Guild guild) {
+  // #region channel_info
+  client.events.guild.channelInfo((guild, channels) async {
+    for (final info in channels) {
+      client.logger.info(
+        '${info.channelId}: ${info.status}, since ${info.voiceStartTime}',
+      );
+    }
+  });
+
+  guild.requestChannelInfo();
+  // #endregion
+}

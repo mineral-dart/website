@@ -1,13 +1,13 @@
 ---
 title: Threads
-description: Open a public thread from a message or from a channel, reply in it and react when one is created.
+description: Open a public or private thread from a message or a channel, reply in it, list a server's threads and react when one is created.
 icon: messages-square
 order: 6
 ---
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/api/common/message.dart, packages/core/lib/src/api/guild/managers/threads_manager.dart, packages/core/lib/src/api/guild/threads/thread_channel.dart, packages/core/lib/src/api/guild/threads/thread_result.dart, packages/core/lib/src/api/guild/channels/public_thread_channel.dart, packages/core/lib/src/api/common/builder/channel_builder.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/thread_part.dart, packages/core/lib/src/infrastructure/services/http/response.dart, packages/core/lib/src/infrastructure/internals/marshaller/serializers/channel_serializer.dart, packages/core/lib/api.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, https://docs.discord.com/developers/resources/channel, https://docs.discord.com/developers/resources/guild, https://docs.discord.com/developers/topics/threads */}
+{/* source: packages/core/lib/src/api/guild/managers/threads_manager.dart, packages/core/lib/src/api/guild/channels/public_thread_channel.dart, packages/core/lib/src/api/guild/channels/private_thread_channel.dart, packages/core/lib/src/api/guild/threads/thread_result.dart, packages/core/lib/src/api/common/builder/channel_builder.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/api/common/message.dart, packages/core/lib/src/api/guild/managers/threads_manager.dart, packages/core/lib/src/api/guild/threads/thread_channel.dart, packages/core/lib/src/api/guild/threads/thread_result.dart, packages/core/lib/src/api/guild/channels/public_thread_channel.dart, packages/core/lib/src/api/common/builder/channel_builder.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/thread_part.dart, packages/core/lib/src/infrastructure/services/http/response.dart, packages/core/lib/src/infrastructure/internals/marshaller/serializers/channel_serializer.dart, packages/core/lib/api.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, https://docs.discord.com/developers/resources/channel, https://docs.discord.com/developers/resources/guild, https://docs.discord.com/developers/topics/threads */}
 
 # Threads
 
@@ -27,13 +27,17 @@ A thread is a conversation attached to a channel. Mineral creates threads with a
 
 The bot needs the `Permission.createPublicThreads` permission.
 
-:::callout{variant="warning"}
-In Mineral 5.1.0, private threads (`ChannelType.guildPrivateThread`) and announcement threads are not recognized: Mineral reads them as unknown channels. Creating a private thread with `createWithoutMessage` does create the thread on Discord, but the call then throws an exception (see [#542](https://github.com/mineral-dart/mineral/issues/542)).
+:::callout{variant="info"}
+Private threads (`ChannelType.guildPrivateThread`) and announcement threads (`ChannelType.announcementThread`) are recognized since Mineral 5.2.0. Before, Mineral read them as unknown channels, and creating a private thread threw an exception after the thread was created on Discord.
 :::
+
+For a private thread, pass `ChannelType.guildPrivateThread` to the builder and ask for a `PrivateThreadChannel`. The bot needs the `Permission.createPrivateThreads` permission. `setAutoArchiveDuration` sets the time before the thread archives itself.
+
+<Snippet file="lib/docs_en/discord/threads.dart" region="private" />
 
 ## Write in a thread
 
-The creation methods return a `ThreadChannel`, which only gives `id`, `type` and `createdAt`. The actual class, `PublicThreadChannel`, is not exported by `package:mineral` for now (see [#544](https://github.com/mineral-dart/mineral/issues/544)): your code cannot name it. It extends `GuildChannel`, which is exported. Cast the thread to `GuildChannel`, then send with `methods.send`:
+`createWithoutMessage` is generic: give the type of thread you expect, `PublicThreadChannel` or `PrivateThreadChannel`. Both have a `send` method.
 
 <Snippet file="lib/docs_en/discord/threads.dart" region="send" />
 
@@ -51,15 +55,17 @@ A command run in a thread can also reply with `ctx.interaction.reply`.
 
 `threadUpdate`, `threadDelete` and the thread member events are in the [event list](/en/guides/events/list).
 
-## Current Mineral limitations
+## List threads
 
-:::callout{variant="warning"}
-These methods fail in Mineral 5.1.0:
+`guild.threads.fetchActives` returns the server's active threads. The `ThreadResult` splits them into `publicChannels` and `privateChannels`. `channel.threads.fetchPublicArchived` and `fetchPrivateArchived` read a channel's archived threads.
 
-- `guild.threads.fetchActives()` expects a list, whereas Discord returns an object (`threads`, `members`). The call throws an exception (see [#539](https://github.com/mineral-dart/mineral/issues/539)).
-- `channel.threads.fetchPublicArchived()` and `fetchPrivateArchived()` call `/channels/{id}/archived/...` instead of `/channels/{id}/threads/archived/...`. Discord responds with an error (see [#540](https://github.com/mineral-dart/mineral/issues/540)).
-- `setDefaultAutoArchiveDuration` on a thread builder has no effect at creation: Mineral sends `default_auto_archive_duration`, whereas Discord expects `auto_archive_duration` for a thread (see [#541](https://github.com/mineral-dart/mineral/issues/541)).
-:::
+<Snippet file="lib/docs_en/discord/threads.dart" region="list" />
+
+When the bot gains access to a channel, Discord sends it the list of that channel's active threads. The `threadListSync` event receives it:
+
+<Snippet file="lib/docs_en/discord/threads.dart" region="list_sync" />
+
+A thread is created with an auto-archive duration: `setAutoArchiveDuration` on the thread builder is sent to Discord since Mineral 5.2.0. Before, it had no effect at creation.
 
 ## Full reference
 

@@ -1,13 +1,13 @@
 ---
 title: Members
-description: Find a server member, change their nickname, read their presence and react when they join.
+description: Find a server member, change their nickname, read their permissions and presence, customize the bot's profile and react when they join.
 icon: users
 order: 3
 ---
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/api/guild/member.dart, packages/core/lib/src/api/guild/managers/member_manager.dart, packages/core/lib/src/api/guild/builders/member_builder.dart, packages/core/lib/src/api/private/user.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/member_part.dart, packages/core/lib/src/infrastructure/internals/wss/websocket_orchestrator.dart, packages/core/lib/src/api/common/intent.dart, packages/core/example/welcome/, https://docs.discord.com/developers/resources/guild */}
+{/* source: packages/core/lib/src/api/guild/member.dart, packages/core/lib/src/api/guild/member_assets.dart, packages/core/lib/src/api/common/image_asset.dart, packages/core/lib/src/api/common/primary_guild.dart, packages/core/lib/src/api/common/permissions.dart, packages/core/lib/src/api/guild/managers/member_manager.dart, packages/core/lib/src/api/guild/builders/member_builder.dart, packages/core/lib/src/api/private/user.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/member_part.dart, packages/core/lib/src/infrastructure/internals/wss/websocket_orchestrator.dart, packages/core/lib/src/api/common/intent.dart, packages/core/example/welcome/, https://docs.discord.com/developers/resources/guild */}
 
 # Members
 
@@ -23,8 +23,8 @@ From a `User`, `toMember` returns the matching member in a server:
 
 <Snippet file="lib/docs_en/discord/membres.dart" region="to_member" />
 
-:::callout{variant="warning"}
-In Mineral 5.1.0, `guild.members.fetch()` calls the API without a `limit` parameter. Discord then returns a single member (Discord's default limit) (see [#535](https://github.com/mineral-dart/mineral/issues/535)). Do not use it to list a server's members. This route also requires the privileged `Intent.guildMembers` intent.
+:::callout{variant="info"}
+`guild.members.fetch()` lists all of the server's members, in pages of 1,000. This route requires the privileged `Intent.guildMembers` intent. Before Mineral 5.2.0 it returned a single member.
 :::
 
 ## Change the nickname
@@ -35,9 +35,21 @@ In Mineral 5.1.0, `guild.members.fetch()` calls the API without a `limit` parame
 
 The bot needs the `Permission.managerUsernames` permission (Discord's `MANAGE_NICKNAMES` bit), and its role must be above the member's.
 
-:::callout{variant="warning"}
-In Mineral 5.1.0, `member.edit(MemberBuilder(...))` sends the member's current nickname, not the builder's. It also sends `mute` and `deaf`, which Discord rejects for a member who is not in a voice channel (see [#536](https://github.com/mineral-dart/mineral/issues/536)). Use `setNickname` for the nickname and the [voice](/en/discord/voice#act-on-a-member-in-voice) methods to mute or deafen. Do not use `setUsername`: Discord does not let a bot change a member's username.
+:::callout{variant="info"}
+`member.edit(MemberBuilder(...))` sends the builder's nickname since Mineral 5.2.0. Before, it sent the member's current nickname. To mute or deafen, prefer the [voice](/en/discord/voice#act-on-a-member-in-voice) methods. Do not use `setUsername`: Discord does not let a bot change a member's username.
 :::
+
+## Change the bot's profile
+
+`guild.members.updateCurrent` changes the bot's profile in this server: nickname (`nickname`), avatar (`avatar`), banner (`banner`) and bio (`bio`). Read images with `Image.file`. Only the fields you pass are sent, and the method returns the updated `Member`.
+
+<Snippet file="lib/docs_en/discord/membres.dart" region="update_current" />
+
+## A member's permissions
+
+`member.permissions` gives the member's stored permissions. `fetchPermissions` asks Discord for the ones it computes for the member in the server, and `fetchPermissionsIn` for the member's permissions in a channel. Both return a `Permissions`: `has` tests one permission, `list` gives them all.
+
+<Snippet file="lib/docs_en/discord/membres.dart" region="permissions" />
 
 ## Roles and sanctions
 
@@ -51,6 +63,16 @@ In Mineral 5.1.0, `member.edit(MemberBuilder(...))` sends the member's current n
 <Snippet file="lib/docs_en/discord/membres.dart" region="presence" />
 
 Discord only sends presences to bots that have the privileged `Intent.guildPresences` intent.
+
+## Avatar and server tag
+
+`member.assets` gives the member's avatar, banner and decoration, as `ImageAsset` values. `makeUrl` builds the CDN URL: `extension` picks the format, `size` the size (16 to 4,096) and `animated: true` asks for the animated version. `ImageExtension.avif` is available, alongside `png`, `jpeg`, `webp` and `gif`. `url` gives the default PNG address.
+
+<Snippet file="lib/docs_en/discord/membres.dart" region="assets" />
+
+A `User` also carries its server tag in `primaryGuild`: the server whose tag it displays (`guildId`), the tag text (`tag`) and its badge (`badge`). `isEnabled` tells whether the user displays it, and `primaryGuild` is `null` when Discord sends none.
+
+<Snippet file="lib/docs_en/discord/membres.dart" region="guild_tag" />
 
 ## Member joins
 

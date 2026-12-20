@@ -19,7 +19,7 @@ Une définition sépare la description d'une commande de son code. Le nom, la de
 
 - **`commands`** décrit une seule commande principale. Sa clé (`greet`) sert à retrouver la commande dans le code. Les autres clés de `commands` sont ses [sous-commandes](/fr/guides/commandes/sous-commandes#depuis-un-fichier), écrites avec un point (`greet.formal`). Pour plusieurs commandes, utilisez un fichier par commande.
 - **`name`** et **`description`** prennent une valeur par défaut sous `_default`, et une traduction par code de langue (`fr`, `es-ES`…). `_default` est obligatoire : sans lui, le chargement lève une `InvalidCommandException`.
-- **`options`** liste les options. Chacune a un `type`, un `name`, une `description`, et `required` (par défaut `false`).
+- **`options`** liste les options. Chacune a un `type`, un `name`, une `description`, et `required` (par défaut `false`). Le `name` et la `description` d'une option se traduisent comme ceux de la commande : un `_default` et une valeur par code de langue.
 
 Les types d'options acceptés :
 
@@ -28,6 +28,7 @@ Les types d'options acceptés :
 | `string` | `Option.string` |
 | `integer` | `Option.integer` |
 | `double` | `Option.double` |
+| `boolean` | `Option.boolean` |
 | `user` | `Option.user` |
 | `channel` | `Option.channel` |
 | `role` | `Option.role` |
@@ -41,13 +42,7 @@ Les options `choice.*` listent leurs `choices`, chacun avec un `name` et une `va
 <Snippet file="docs/commandes/options_types.json" lang="json" />
 
 :::callout{variant="warning"}
-Limites actuelles de Mineral :
-
-- Un fichier ne contient qu'une commande principale. Toutes les clés sans point de `commands` écrivent dans la même commande : une deuxième clé remplace le nom et la description de la première, et ses options s'ajoutent aux siennes (voir [#521](https://github.com/mineral-dart/mineral/issues/521)).
-- Le type `boolean` n'est pas reconnu : le chargement lève une `InvalidCommandException` (voir [#524](https://github.com/mineral-dart/mineral/issues/524)).
-- Les options ne lisent que leur valeur `_default` : leurs traductions sont ignorées (voir [#523](https://github.com/mineral-dart/mineral/issues/523)).
-
-Pour une option booléenne ou traduite, déclarez la commande [dans le code](/fr/guides/commandes/slash-commands).
+Limite actuelle de Mineral : un fichier ne contient qu'une commande principale. Toutes les clés sans point de `commands` écrivent dans la même commande : une deuxième clé remplace le nom et la description de la première, et ses options s'ajoutent aux siennes (voir [#521](https://github.com/mineral-dart/mineral/issues/521)).
 :::
 
 ## Charger le fichier
@@ -90,6 +85,6 @@ Les espaces à l'intérieur des accolades sont obligatoires : `EnvPlaceholder` r
 
 ## Et le YAML ?
 
-`using` accepte aussi les fichiers `.yaml` et `.yml`, avec la même structure. Dans Mineral 5.1.0, leur chargement échoue avec une `NoSuchMethodError` : voir l'[issue #517](https://github.com/mineral-dart/mineral/issues/517). Utilisez JSON en attendant le correctif.
+`using` accepte aussi les fichiers `.yaml` et `.yml`, avec la même structure que le JSON.
 
 Pour la liste complète des membres, voir [CommandDefinitionBuilder](https://pub.dev/documentation/mineral/latest/mineral/CommandDefinitionBuilder-class.html) sur pub.dev.

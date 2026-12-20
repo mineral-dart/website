@@ -7,7 +7,7 @@ order: 1
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/api/common/components/button.dart, packages/core/lib/src/api/common/components/builder/message_builder.dart, packages/core/lib/src/api/common/components/section.dart, packages/core/lib/src/api/common/partial_emoji.dart, packages/core/lib/src/domains/components/buttons/button_context_base.dart, packages/core/lib/src/domains/components/buttons/contexts/guild_button_context.dart, packages/core/lib/src/domains/components/buttons/contexts/private_button_context.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/domains/events/buckets/private_bucket.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/button_interaction_create_packet.dart, packages/core/lib/src/domains/services/interactions/interaction_contract.dart, packages/core/example/poll/, packages/core/example/feedback/ */}
+{/* source: packages/core/lib/src/api/common/components/button.dart, packages/core/lib/src/api/common/components/builder/message_builder.dart, packages/core/lib/src/api/common/components/section.dart, packages/core/lib/src/api/common/partial_emoji.dart, packages/core/lib/src/domains/components/buttons/button_context_base.dart, packages/core/lib/src/domains/components/buttons/contexts/guild_button_context.dart, packages/core/lib/src/domains/components/buttons/contexts/private_button_context.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/domains/events/buckets/private_bucket.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/button_interaction_create_packet.dart, packages/core/lib/src/domains/services/interactions/interaction_contract.dart, packages/core/example/poll/, packages/core/example/feedback/, packages/core/lib/src/infrastructure/internals/datastore/parts/interaction_part.dart */}
 
 # Buttons
 
@@ -31,9 +31,7 @@ A row holds at most five buttons: beyond that, `addButtons` throws an `ArgumentE
 
 <Snippet file="lib/docs_en/composants/boutons.dart" region="styles" />
 
-:::callout{variant="warning"}
-Mineral 5.1.0 looks for the clicked button in the message's top-level rows, the ones created by `addButton` and `addButtons`. A button placed in an `addContainer`, or as the accessory of an `addSection`, is not found: clicking it triggers no handler (see [#529](https://github.com/mineral-dart/mineral/issues/529)).
-:::
+Buttons placed in an `addContainer`, or as the accessory of an `addSection`, are routed like the ones in rows created by `addButton` and `addButtons`.
 
 ## Handle the click
 
@@ -64,21 +62,17 @@ The handler receives a `GuildButtonContext`. It provides `customId`, `channelId`
 
 `ctx.interaction` responds to the interaction: `reply` sends a message, and `ephemeral: true` makes it visible only to the member who clicked. To open a form, use `ctx.interaction.modal`: see [Modals](/en/guides/components/modals).
 
-:::callout{variant="warning"}
-In Mineral 5.1.0, `ctx.interaction.wait()` and `ctx.interaction.noReply()` do not work: their request does not acknowledge the interaction with Discord. Respond with `reply` (see [#531](https://github.com/mineral-dart/mineral/issues/531)).
-:::
+Two methods acknowledge the interaction without sending a message right away: `ctx.interaction.wait()` shows "the bot is thinking" (visible only to whoever clicked), and you then respond with `followUp`; `ctx.interaction.noReply()` acknowledges silently, leaving the message unchanged.
 
 `GuildButtonContext` does not give you the member who clicked. In a direct message, `PrivateButtonContext` adds `authorId` and `resolveAuthor()`.
 
 ## Buttons in direct messages
 
-:::callout{variant="warning"}
-In Mineral 5.1.0, `client.events.private.buttonClick` does not accept a `customId`: this handler never receives a click (see [#526](https://github.com/mineral-dart/mineral/issues/526)). Use the `PrivateButtonClickEvent` class, or `client.events.make` with a `customId`. Both forms are described in [Server or private](/en/guides/events/server-or-private).
-:::
+`client.events.private.buttonClick` accepts a `customId`, like `client.events.guild.buttonClick`. The class form (`PrivateButtonClickEvent`) and the `client.events.make` form are described in [Server or private](/en/guides/events/server-or-private).
 
 ## Examples
 
-- [example/poll](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/poll): two vote buttons and a results button, one handler per `customId`. Votes are counted in a global state read with the `State` mixin. In Mineral 5.1.0, this mixin fails (see [#518](https://github.com/mineral-dart/mineral/issues/518)): see the warning on the [Global states](/en/guides/concepts/global-states) page. Its vote handlers also call `ctx.interaction.wait()`, which does not work in Mineral 5.1.0 (see [#531](https://github.com/mineral-dart/mineral/issues/531)): see above.
+- [example/poll](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/poll): two vote buttons and a results button, one handler per `customId`. Votes are counted in a [global state](/en/guides/concepts/global-states) read with the `State` mixin.
 - [example/feedback](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/feedback): a button opens a modal.
 
 For details on `Button` and the contexts, see the [API documentation](https://pub.dev/documentation/mineral/latest/) on pub.dev.

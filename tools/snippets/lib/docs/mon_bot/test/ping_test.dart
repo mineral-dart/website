@@ -12,7 +12,7 @@ void main() {
   test('répond pong', () async {
     bot.events.register(PingListener());
 
-    await bot.simulateCommand('ping', invokedBy: UserBuilder().build());
+    await bot.simulateCommand('ping', invokedBy: TestUserBuilder().build());
 
     expect(
       bot.actions.interactionReplies,

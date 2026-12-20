@@ -54,3 +54,44 @@ Future<void> syncRoles(Member member) async {
   await member.roles.clear(reason: 'Reset');
   // #endregion
 }
+
+Future<void> gradientRole(Guild guild) async {
+  // #region gradient
+  final role = await guild.roles.create(
+    name: 'Supporter',
+    permissions: [],
+    color: Color.blue_500,
+    colors: RoleColors(primary: Color.blue_500, secondary: Color.green_500),
+  );
+
+  print('${role.colors.isGradient} ${role.colors.isHolographic}');
+
+  await role.update(colors: RoleColors(primary: Color.red_500));
+  // #endregion
+}
+
+Future<void> updatePermissions(Role role) async {
+  // #region permissions
+  await role.update(
+    permissions: [Permission.kickMembers, Permission.manageMessages],
+    reason: 'New moderation permissions',
+  );
+
+  final computed = await role.fetchPermissions();
+  print(computed.has(Permission.kickMembers));
+
+  final inChannel = await role.fetchPermissionsIn('1091121140090535958');
+  print(inChannel.list);
+  // #endregion
+}
+
+Future<void> memberCounts(Guild guild) async {
+  // #region member_counts
+  final counts = await guild.roles.fetchMemberCounts();
+  final roles = await guild.roles.fetch();
+
+  for (final role in roles.values) {
+    print('${role.name}: ${counts[role.id] ?? 0} members');
+  }
+  // #endregion
+}

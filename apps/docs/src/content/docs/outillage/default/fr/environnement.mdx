@@ -35,7 +35,7 @@ Le fichier contient le token de votre bot. Ajoutez `.env` et `.env.*` à votre `
 | `DISCORD_WS_VERSION` | oui | La version de la gateway de Discord, par exemple `10`. |
 | `DISCORD_WS_ENCODING` | non | `json` ou `etf`. Sans cette variable, Mineral utilise l'encodage passé à `setEncoder`, `json` par défaut. |
 
-`INTENT` est obligatoire, et sa valeur l'emporte sur `setIntent`. Il en va de même pour `TOKEN` et `setToken`, et pour les deux versions de Discord et leurs méthodes `setDiscord…Version`. Pour calculer la valeur d'`INTENT`, voir [Le client](/fr/guides/concepts/client#intents).
+`TOKEN`, `INTENT` et les deux versions de Discord sont obligatoires, sauf si vous appelez la méthode correspondante de `ClientBuilder` (`setToken`, `setIntent`, `setDiscordRestHttpVersion`, `setDiscordWssVersion`) : la valeur de la méthode l'emporte alors sur le `.env`, et la clé devient facultative. Pour calculer la valeur d'`INTENT`, voir [Le client](/fr/guides/concepts/client#intents).
 
 ## Un fichier par environnement
 
@@ -79,8 +79,8 @@ Déclarez-la dans une classe qui implémente `DefineEnvironment`. Chaque clé re
 
 Si une clé obligatoire manque, `env.defineOf` lève une erreur, comme `build()`.
 
-:::callout{variant="warning"}
-`ClientBuilder` a une méthode `validateEnvironment`, mais dans Mineral 5.1.0 elle n'a aucun effet : les schémas passés ne sont jamais validés. Utilisez `env.defineOf`.
-:::
+Pour valider ces clés au démarrage plutôt qu'à la première lecture, passez la classe à `validateEnvironmentOf`. `build()` lève alors une erreur si une clé obligatoire manque :
+
+<Snippet file="lib/docs/outillage/environnement.dart" region="validate" before="minimal" beforeFile="lib/docs/concepts/client.dart" />
 
 Les variables déclarées ainsi peuvent aussi être injectées dans les fichiers de commandes : voir [Placeholders](/fr/outillage/placeholders).

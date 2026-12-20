@@ -24,18 +24,13 @@ Future<void> withoutMessage(GuildTextChannel channel) async {
 
 Future<void> sendInThread(GuildTextChannel channel) async {
   // #region send
-  final thread = await channel.threads.createWithoutMessage(
-    ChannelBuilder.thread(ChannelType.guildPublicThread)
-      ..setName('Idées pour la v2'),
-  );
+  final thread = await channel.threads
+      .createWithoutMessage<PublicThreadChannel>(
+        ChannelBuilder.thread(ChannelType.guildPublicThread)
+          ..setName('Idées pour la v2'),
+      );
 
-  if (thread is GuildChannel) {
-    final guildThread = thread as GuildChannel;
-    await guildThread.methods.send(
-      guildId: guildThread.guildId,
-      builder: MessageBuilder.text('Proposez vos idées ici.'),
-    );
-  }
+  await thread.send(MessageBuilder.text('Proposez vos idées ici.'));
   // #endregion
 }
 
@@ -50,3 +45,34 @@ void answerInThreads(Client client) {
 }
 // #endregion
 
+Future<void> privateThread(GuildTextChannel channel) async {
+  // #region private
+  final thread = await channel.threads
+      .createWithoutMessage<PrivateThreadChannel>(
+        ChannelBuilder.thread(ChannelType.guildPrivateThread)
+          ..setName('Équipe')
+          ..setAutoArchiveDuration(const Duration(hours: 24)),
+      );
+
+  await thread.send(MessageBuilder.text('Ce fil est réservé à l\'équipe.'));
+  // #endregion
+}
+
+Future<void> listThreads(Guild guild, GuildTextChannel channel) async {
+  // #region list
+  final active = await guild.threads.fetchActives();
+  print(active.publicChannels.length);
+  print(active.privateChannels.length);
+
+  final archived = await channel.threads.fetchPublicArchived();
+  print(archived.values.map((thread) => thread.name));
+  // #endregion
+}
+
+void syncThreads(Client client) {
+  // #region list_sync
+  client.events.guild.threadListSync((threads, guild) async {
+    client.logger.info('${threads.length} fils synchronisés sur ${guild.name}');
+  });
+  // #endregion
+}

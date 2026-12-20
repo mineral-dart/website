@@ -28,6 +28,8 @@ Future<void> redisManual() async {
           port: 6379,
           password: 'your_password',
           tls: true,
+          db: 1,
+          keyPrefix: 'my-bot:',
         ),
       )
       .build();
@@ -56,6 +58,43 @@ Future<void> legacy() async {
   // #region legacy
   final client = ClientBuilder()
       .setCache(MemoryProvider.new, config: CacheConfig.legacy())
+      .build();
+  await client.init();
+  // #endregion
+}
+
+// #region redis_transport
+final class RecordingTransport implements RedisTransport {
+  final RedisTransport inner;
+  final List<List<Object?>> sent = [];
+
+  RecordingTransport(this.inner);
+
+  @override
+  Future<void> connect(String host, int port, {required bool tls}) =>
+      inner.connect(host, port, tls: tls);
+
+  @override
+  Future<dynamic> send(List<Object?> command) {
+    sent.add(command);
+    return inner.send(command);
+  }
+
+  @override
+  Future<void> close() => inner.close();
+}
+// #endregion
+
+Future<void> redisTransport() async {
+  // #region redis_transport_use
+  final client = ClientBuilder()
+      .setCache(
+        (_) => RedisProvider(
+          host: '127.0.0.1',
+          port: 6379,
+          transport: RecordingTransport(SocketRedisTransport()),
+        ),
+      )
       .build();
   await client.init();
   // #endregion

@@ -7,7 +7,7 @@ order: 2
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/api/common/components/select_menu.dart, packages/core/lib/src/api/common/components/builder/message_builder.dart, packages/core/lib/src/domains/components/selects/select_context_base.dart, packages/core/lib/src/domains/components/selects/contexts/guild_select_context.dart, packages/core/lib/src/domains/components/selects/contexts/private_select_context.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, packages/core/lib/src/domains/events/contracts/private_events.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/domains/events/buckets/private_bucket.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/select_interaction_create_packet.dart */}
+{/* source: packages/core/lib/src/api/common/components/select_menu.dart, packages/core/lib/src/api/common/components/builder/message_builder.dart, packages/core/lib/src/domains/components/selects/select_context_base.dart, packages/core/lib/src/domains/components/selects/contexts/guild_select_context.dart, packages/core/lib/src/domains/components/selects/contexts/private_select_context.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, packages/core/lib/src/domains/events/contracts/private_events.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/domains/events/buckets/private_bucket.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/select_interaction_create_packet.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/interaction_part.dart */}
 
 # Menus de sélection
 
@@ -32,7 +32,7 @@ Quatre constructeurs remplissent la liste à partir du serveur, sans options à 
 
 <Snippet file="lib/docs/composants/menus_selection.dart" region="entity_menus" />
 
-`defaultValues` présélectionne des entités par leur identifiant. `SelectMenu.mentionable` accepte aussi ce paramètre, mais dans Mineral 5.1.0 la conversion du menu lève alors une `InvalidComponentException` : laissez-le vide (voir [#530](https://github.com/mineral-dart/mineral/issues/530)).
+`defaultValues` présélectionne des entités par leur identifiant. `SelectMenu.mentionable` demande des valeurs typées : utilisez `defaultUsers` et `defaultRoles`. Passer `defaultValues` à un menu `mentionable` lève une `InvalidComponentException` à l'envoi.
 
 ## Recevoir la sélection
 
@@ -72,11 +72,9 @@ Sur un serveur, le handler reçoit un `GuildSelectContext`. En plus de `customId
 
 <Snippet file="lib/docs/mon_bot/lib/pickers/pick_channel_menu.dart" label="lib/pickers/pick_channel_menu.dart" />
 
-:::callout{variant="warning"}
-`GuildSelectContext` propose aussi `resolveMessage()`, mais dans Mineral 5.1.0 cette méthode cherche le message avec l'identifiant du serveur à la place de celui du salon : ne l'utilisez pas (voir [#532](https://github.com/mineral-dart/mineral/issues/532)).
-:::
+`resolveMessage()` renvoie le message qui porte le menu.
 
-Comme pour les boutons, `ctx.interaction.reply` répond à l'interaction. `wait()` et `noReply()` ne fonctionnent pas dans Mineral 5.1.0 (voir [#531](https://github.com/mineral-dart/mineral/issues/531)) : voir [Boutons](/fr/guides/composants/boutons#le-contexte-du-clic).
+Comme pour les boutons, `ctx.interaction.reply` répond à l'interaction. `wait()` et `noReply()` sont aussi disponibles : voir [Boutons](/fr/guides/composants/boutons#le-contexte-du-clic).
 
 ## En message privé
 

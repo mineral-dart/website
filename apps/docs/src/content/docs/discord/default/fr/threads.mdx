@@ -1,13 +1,13 @@
 ---
 title: Fils
-description: Ouvrir un fil public depuis un message ou depuis un salon, répondre dedans et réagir à sa création.
+description: Ouvrir un fil public ou privé depuis un message ou un salon, répondre dedans, lister les fils d'un serveur et réagir à leur création.
 icon: messages-square
 order: 6
 ---
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/api/common/message.dart, packages/core/lib/src/api/guild/managers/threads_manager.dart, packages/core/lib/src/api/guild/threads/thread_channel.dart, packages/core/lib/src/api/guild/threads/thread_result.dart, packages/core/lib/src/api/guild/channels/public_thread_channel.dart, packages/core/lib/src/api/common/builder/channel_builder.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/thread_part.dart, packages/core/lib/src/infrastructure/services/http/response.dart, packages/core/lib/src/infrastructure/internals/marshaller/serializers/channel_serializer.dart, packages/core/lib/api.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, https://docs.discord.com/developers/resources/channel, https://docs.discord.com/developers/resources/guild, https://docs.discord.com/developers/topics/threads */}
+{/* source: packages/core/lib/src/api/guild/managers/threads_manager.dart, packages/core/lib/src/api/guild/channels/public_thread_channel.dart, packages/core/lib/src/api/guild/channels/private_thread_channel.dart, packages/core/lib/src/api/guild/threads/thread_result.dart, packages/core/lib/src/api/common/builder/channel_builder.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/api/common/message.dart, packages/core/lib/src/api/guild/managers/threads_manager.dart, packages/core/lib/src/api/guild/threads/thread_channel.dart, packages/core/lib/src/api/guild/threads/thread_result.dart, packages/core/lib/src/api/guild/channels/public_thread_channel.dart, packages/core/lib/src/api/common/builder/channel_builder.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/thread_part.dart, packages/core/lib/src/infrastructure/services/http/response.dart, packages/core/lib/src/infrastructure/internals/marshaller/serializers/channel_serializer.dart, packages/core/lib/api.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, https://docs.discord.com/developers/resources/channel, https://docs.discord.com/developers/resources/guild, https://docs.discord.com/developers/topics/threads */}
 
 # Fils
 
@@ -27,13 +27,17 @@ Un fil (*thread*) est une conversation rattachée à un salon. Mineral crée les
 
 Le bot a besoin de la permission `Permission.createPublicThreads`.
 
-:::callout{variant="warning"}
-Dans Mineral 5.1.0, les fils privés (`ChannelType.guildPrivateThread`) et les fils d'annonce ne sont pas reconnus : Mineral les lit comme des salons inconnus. Créer un fil privé avec `createWithoutMessage` crée bien le fil sur Discord, mais l'appel lève ensuite une exception (voir [#542](https://github.com/mineral-dart/mineral/issues/542)).
+:::callout{variant="info"}
+Les fils privés (`ChannelType.guildPrivateThread`) et les fils d'annonce (`ChannelType.announcementThread`) sont reconnus depuis Mineral 5.2.0. Avant, Mineral les lisait comme des salons inconnus, et créer un fil privé levait une exception après avoir créé le fil sur Discord.
 :::
+
+Pour un fil privé, passez `ChannelType.guildPrivateThread` au builder et demandez un `PrivateThreadChannel`. Le bot a besoin de la permission `Permission.createPrivateThreads`. `setAutoArchiveDuration` règle la durée avant l'archivage automatique du fil.
+
+<Snippet file="lib/docs/discord/threads.dart" region="private" />
 
 ## Écrire dans un fil
 
-Les méthodes de création renvoient un `ThreadChannel`, qui ne donne que `id`, `type` et `createdAt`. La classe réelle, `PublicThreadChannel`, n'est pas exportée par `package:mineral` pour l'instant (voir [#544](https://github.com/mineral-dart/mineral/issues/544)) : votre code ne peut pas la nommer. Elle hérite de `GuildChannel`, qui est exporté. Convertissez le fil en `GuildChannel`, puis envoyez avec `methods.send` :
+`createWithoutMessage` est générique : donnez le type du fil attendu, `PublicThreadChannel` ou `PrivateThreadChannel`. Les deux ont une méthode `send`.
 
 <Snippet file="lib/docs/discord/threads.dart" region="send" />
 
@@ -51,15 +55,17 @@ Une commande lancée dans un fil peut aussi répondre avec `ctx.interaction.repl
 
 `threadUpdate`, `threadDelete` et les events de membres d'un fil sont dans la [liste des events](/fr/guides/events/liste).
 
-## Limites actuelles de Mineral
+## Lister les fils
 
-:::callout{variant="warning"}
-Ces méthodes échouent dans Mineral 5.1.0 :
+`guild.threads.fetchActives` renvoie les fils actifs du serveur. Le `ThreadResult` les sépare en `publicChannels` et `privateChannels`. `channel.threads.fetchPublicArchived` et `fetchPrivateArchived` lisent les fils archivés d'un salon.
 
-- `guild.threads.fetchActives()` attend une liste, alors que Discord renvoie un objet (`threads`, `members`). L'appel lève une exception (voir [#539](https://github.com/mineral-dart/mineral/issues/539)).
-- `channel.threads.fetchPublicArchived()` et `fetchPrivateArchived()` appellent `/channels/{id}/archived/...` au lieu de `/channels/{id}/threads/archived/...`. Discord répond par une erreur (voir [#540](https://github.com/mineral-dart/mineral/issues/540)).
-- `setDefaultAutoArchiveDuration` sur un builder de fil n'a pas d'effet à la création : Mineral envoie `default_auto_archive_duration`, alors que Discord attend `auto_archive_duration` pour un fil (voir [#541](https://github.com/mineral-dart/mineral/issues/541)).
-:::
+<Snippet file="lib/docs/discord/threads.dart" region="list" />
+
+Quand le bot a accès à un salon, Discord lui envoie la liste des fils actifs de ce salon. L'event `threadListSync` la reçoit :
+
+<Snippet file="lib/docs/discord/threads.dart" region="list_sync" />
+
+Un fil se crée avec une durée d'archivage automatique : `setAutoArchiveDuration` sur le builder du fil est transmise à Discord depuis Mineral 5.2.0. Avant, elle n'avait pas d'effet à la création.
 
 ## Référence complète
 
