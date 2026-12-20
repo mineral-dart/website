@@ -58,3 +58,44 @@ Future<void> createEvent(Guild guild) async {
   // #endregion
   print(event.id);
 }
+
+Future<void> searchMessages(Guild guild) async {
+  // #region search
+  try {
+    final result = await guild.searchMessages(
+      const MessageSearchQuery(
+        content: 'release',
+        has: [MessageSearchHas.image],
+        sortBy: MessageSearchSortBy.timestamp,
+        sortOrder: MessageSearchSortOrder.desc,
+        limit: 10,
+      ),
+    );
+
+    print('${result.totalResults} results');
+    for (final message in result.messages) {
+      print('${message.createdAt}: ${message.content}');
+    }
+  } on MessageSearchIndexNotReady catch (error) {
+    // Discord has not indexed the guild yet: try again later.
+    print('Try again in ${error.retryAfter.inSeconds} s');
+  }
+  // #endregion
+}
+
+void inviteTargets(Client client) {
+  // #region invite_targets
+  client.events.inviteCreate((invite) async {
+    await invite.addTargetUser('1091121140090535956');
+    await invite.bulkAddTargetUsers([
+      '1091121140090535957',
+      '1091121140090535958',
+    ]);
+
+    final allowed = await invite.fetchTargetUsers();
+    print('${invite.code}: ${allowed.length} allowed users');
+
+    await invite.removeTargetUser('1091121140090535956');
+  });
+  // #endregion
+}

@@ -1,13 +1,13 @@
 ---
 title: Roles
-description: List, create, edit and delete a server's roles, then assign them to members.
+description: List, create, edit and delete a server's roles (colors, gradients, permissions), count their members, then assign them.
 icon: shield
 order: 4
 ---
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/api/guild/role.dart, packages/core/lib/src/api/guild/managers/role_manager.dart, packages/core/lib/src/api/guild/managers/member_role_manager.dart, packages/core/lib/src/api/common/permission.dart, packages/core/lib/src/api/common/color.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/role_part.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart */}
+{/* source: packages/core/lib/src/api/guild/role.dart, packages/core/lib/src/api/guild/role_colors.dart, packages/core/lib/src/api/common/permissions.dart, packages/core/lib/src/api/guild/managers/role_manager.dart, packages/core/lib/src/api/guild/managers/member_role_manager.dart, packages/core/lib/src/api/common/permission.dart, packages/core/lib/src/api/common/color.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/role_part.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart */}
 
 # Roles
 
@@ -35,9 +35,25 @@ Permissions are the values of the `Permission` enum. `Color` provides a palette 
 
 `setName`, `setColor`, `setHoist`, `setUnicodeEmoji` and `setMentionable` change a single field. Their reason is a positional parameter: `role.setName('Team', null)`.
 
-:::callout{variant="info"}
-Mineral 5.1.0 cannot change the permissions of an existing role: `update` has no parameter for them. Set them at creation (see [#546](https://github.com/mineral-dart/mineral/issues/546)).
-:::
+## Gradient and holographic colors
+
+`role.color` is the primary color. `role.colors` (a `RoleColors`) gives the three colors of a role: `primary`, `secondary` and `tertiary`. A secondary color makes a gradient (`isGradient`), and a tertiary color a holographic role (`isHolographic`). `create` and `update` accept a `colors` parameter; `setColors` changes the colors alone.
+
+<Snippet file="lib/docs_en/discord/roles.dart" region="gradient" />
+
+## Change permissions
+
+`update` accepts `permissions`. The list replaces all of the role's permissions: start from `role.permissions.list` to add one.
+
+<Snippet file="lib/docs_en/discord/roles.dart" region="permissions" />
+
+`role.permissions` gives the role's stored permissions. `fetchPermissions` asks Discord for those of the role combined with `@everyone`, and `fetchPermissionsIn` for those of the role in a channel. Both return a `Permissions`: `has` tests one permission, `list` gives them all.
+
+## Count members
+
+`guild.roles.fetchMemberCounts` returns the number of members of every role, keyed by role ID, in a single call:
+
+<Snippet file="lib/docs_en/discord/roles.dart" region="member_counts" />
 
 ## Member roles
 

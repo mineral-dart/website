@@ -7,7 +7,7 @@ order: 3
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/api/common/components/builder/modal_builder.dart, packages/core/lib/src/api/common/components/text_input.dart, packages/core/lib/src/api/common/components/label.dart, packages/core/lib/src/api/common/components/select_menu.dart, packages/core/lib/src/domains/services/interactions/interaction_contract.dart, packages/core/lib/src/domains/components/modal/contexts/guild_modal_context.dart, packages/core/lib/src/domains/components/modal/contexts/private_modal_context.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, packages/core/lib/src/domains/events/contracts/private_events.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/domains/events/buckets/private_bucket.dart, packages/core/lib/src/domains/events/event_listener.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/modal_interaction_create_packet.dart, packages/core/example/feedback/ */}
+{/* source: packages/core/lib/src/api/common/components/builder/modal_builder.dart, packages/core/lib/src/api/common/components/text_input.dart, packages/core/lib/src/api/common/components/label.dart, packages/core/lib/src/api/common/components/select_menu.dart, packages/core/lib/src/domains/services/interactions/interaction_contract.dart, packages/core/lib/src/domains/components/modal/contexts/guild_modal_context.dart, packages/core/lib/src/domains/components/modal/contexts/private_modal_context.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, packages/core/lib/src/domains/events/contracts/private_events.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/domains/events/buckets/private_bucket.dart, packages/core/lib/src/domains/events/event_listener.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/modal_interaction_create_packet.dart, packages/core/lib/src/api/common/components/radio_group.dart, packages/core/lib/src/api/common/components/checkbox_group.dart, packages/core/lib/src/api/common/components/checkbox.dart, packages/core/lib/src/api/common/components/file_upload.dart, packages/core/lib/src/api/common/attachment.dart, packages/core/example/feedback/ */}
 
 # Modals
 
@@ -34,6 +34,23 @@ Une modale répond à une interaction : ouvrez-la à la place de `reply`, pas ap
 
 <Snippet file="lib/docs/composants/modals.dart" region="menus" />
 
+Un menu est obligatoire par défaut. Passez `isRequired: false` pour laisser le membre valider sans rien choisir :
+
+<Snippet file="lib/docs/composants/modals.dart" region="optional_select" />
+
+## Choix, cases à cocher et fichiers
+
+Quatre autres composants se placent dans une modale. Chacun prend un `customId`, un `label` et une `description` facultative :
+
+- `addRadioGroup` : le membre choisit une seule option parmi 2 à 10 `RadioGroupOption` ;
+- `addCheckboxGroup` : le membre coche entre `minValues` et `maxValues` des 1 à 10 `CheckboxGroupOption` ;
+- `addCheckbox` : une case unique, cochée d'office avec `isDefault: true` ;
+- `addFileUpload` : le membre envoie de 0 à 10 fichiers (`minValues`, `maxValues`). `fileTypes` restreint les fichiers acceptés : `image`, `video`, `audio` ou une extension précédée d'un point, comme `.pdf` (10 entrées au maximum).
+
+Les options acceptent `description` et `isDefault`. `isRequired` rend le composant facultatif quand il vaut `false` ; avec `minValues: 0`, il doit valoir `false`.
+
+<Snippet file="lib/docs/composants/modals.dart" region="choices" />
+
 ## Recevoir les réponses
 
 En classe, étendez `GuildModalSubmitEvent<Map<String, dynamic>>` et redéfinissez `customId` :
@@ -47,10 +64,18 @@ En fonction, utilisez `client.events.guild.modalSubmit` :
 La map associe le `customId` de chaque champ à sa valeur :
 
 - un champ de saisie donne une `String`, vide si le champ n'est pas rempli ;
+- un groupe de boutons radio donne la `String` choisie, ou `null` si rien n'est choisi ;
+- un groupe de cases à cocher donne une `List<String>` des valeurs cochées ;
+- une case à cocher unique donne un `bool` ;
+- un envoi de fichiers donne une `List<Attachment>`, vide si rien n'est envoyé ;
 - un menu donne une liste. Mineral résout les entités d'après le `customId` du menu : s'il contient `user_select`, `role_select`, `channel_select` ou `mentionable_select`, la liste contient des membres (ou des utilisateurs en message privé), des rôles, des salons ou un mélange. Sinon, la liste contient les valeurs brutes, des `String`.
 
-:::callout{variant="warning"}
-Déclarez la map en `Map<String, dynamic>`. Mineral 5.1.0 transmet toujours une `Map<String, dynamic>` : un handler déclaré avec `Map<String, String>` échoue à l'appel, l'erreur est écrite dans le logger et le handler ne s'exécute pas (voir [#528](https://github.com/mineral-dart/mineral/issues/528)). L'exemple `feedback` du dépôt Mineral utilise `Map<String, String>` et rencontre ce problème.
+Un menu envoyé sans valeur donne une liste vide, jamais une chaîne vide.
+
+<Snippet file="lib/docs/composants/modals.dart" region="submit_values" />
+
+:::callout{variant="info"}
+Déclarez la map en `Map<String, dynamic>` dès que la modale contient autre chose que des champs de saisie. Une modale qui ne contient que des champs de saisie transmet une `Map<String, String>`, que votre handler peut aussi déclarer.
 :::
 
 Le handler reçoit un `GuildModalContext`, qui donne le membre dans `ctx.member`. Répondez avec `ctx.interaction.reply`.

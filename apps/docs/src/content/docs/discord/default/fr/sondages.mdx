@@ -7,7 +7,7 @@ order: 7
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/api/common/polls/poll_builder.dart, packages/core/lib/src/api/common/polls/poll.dart, packages/core/lib/src/api/common/polls/poll_answer.dart, packages/core/lib/src/api/common/polls/poll_answer_vote.dart, packages/core/lib/src/api/common/channel_methods.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/message_part.dart, packages/core/lib/src/infrastructure/internals/marshaller/serializers/poll_serializer.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/message_poll_vote_add_packet.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/api.dart, https://docs.discord.com/developers/resources/poll */}
+{/* source: packages/core/lib/src/infrastructure/internals/marshaller/serializers/poll_serializer.dart, packages/core/lib/src/api/common/polls/poll_builder.dart, packages/core/lib/src/api/common/polls/poll_builder.dart, packages/core/lib/src/api/common/polls/poll.dart, packages/core/lib/src/api/common/polls/poll_answer.dart, packages/core/lib/src/api/common/polls/poll_answer_vote.dart, packages/core/lib/src/api/common/channel_methods.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/message_part.dart, packages/core/lib/src/infrastructure/internals/marshaller/serializers/poll_serializer.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/message_poll_vote_add_packet.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/api.dart, https://docs.discord.com/developers/resources/poll */}
 
 # Sondages
 
@@ -27,8 +27,8 @@ Pour un vote avec des boutons et un décompte maison, voir plutôt l'exemple [po
 
 <Snippet file="lib/docs/discord/sondages.dart" region="command" />
 
-:::callout{variant="warning"}
-Dans Mineral 5.1.0, `setExpireAt` n'a pas d'effet : Mineral envoie la durée dans un champ `expiry`, en millisecondes, alors que Discord attend un champ `duration`, en heures. Discord applique sa durée par défaut, 24 heures (voir [#543](https://github.com/mineral-dart/mineral/issues/543)).
+:::callout{variant="info"}
+`setExpireAt` fixe la durée du sondage. Mineral l'envoie à Discord en heures, arrondie à l'heure inférieure (1 heure au minimum). Sans `setExpireAt`, Discord applique sa durée par défaut, 24 heures. Avant Mineral 5.2.0, `setExpireAt` n'avait pas d'effet.
 :::
 
 ## Suivre les votes
@@ -41,7 +41,7 @@ Le handler reçoit la réponse concernée et l'utilisateur qui a voté. La répo
 
 Ces events demandent l'intent `Intent.guildMessagePolls` (`Intent.directMessagePolls` en message privé).
 
-En classe, le type de la réponse, `PollAnswerVote`, ne peut pas être nommé : `package:mineral` ne l'exporte pas pour l'instant (voir [#544](https://github.com/mineral-dart/mineral/issues/544)). Omettez le type du paramètre : Dart le reprend de `GuildPollVoteAddEvent`, et `answer` reste typé.
+En classe, le type de la réponse est `PollAnswerVote`, exporté par `package:mineral`.
 
 <Snippet file="lib/docs/mon_bot/lib/poll/poll_vote_logger.dart" label="lib/poll/poll_vote_logger.dart" />
 

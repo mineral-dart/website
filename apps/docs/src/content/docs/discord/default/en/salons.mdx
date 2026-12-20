@@ -1,13 +1,13 @@
 ---
 title: Channels
-description: Find, create, edit and delete a server's channels with ChannelBuilder.
+description: Find, create, edit and delete a server's channels with ChannelBuilder, spot hidden channels and open a direct message.
 icon: hash
 order: 5
 ---
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/api/guild/managers/channel_manager.dart, packages/core/lib/src/api/common/builder/channel_builder.dart, packages/core/lib/src/api/guild/channels/guild_channel.dart, packages/core/lib/src/api/guild/channels/guild_text_channel.dart, packages/core/lib/src/api/guild/channels/guild_voice_channel.dart, packages/core/lib/src/api/guild/channels/guild_category_channel.dart, packages/core/lib/src/api/guild/channels/guild_announcement_channel.dart, packages/core/lib/src/api/common/channel_methods.dart, packages/core/lib/src/api/private/channels/private_channel.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/channel_part.dart, packages/core/lib/src/infrastructure/internals/marshaller/serializers/channel_serializer.dart, packages/core/lib/src/infrastructure/internals/marshaller/factories/channels/ */}
+{/* source: packages/core/lib/src/api/guild/managers/channel_manager.dart, packages/core/lib/src/api/common/builder/channel_builder.dart, packages/core/lib/src/api/guild/channels/guild_channel.dart, packages/core/lib/src/api/common/channel_flag.dart, packages/core/lib/src/api/common/channel_properties.dart, packages/core/lib/src/api/private/user.dart, packages/core/lib/src/api/guild/channels/guild_text_channel.dart, packages/core/lib/src/api/guild/channels/guild_voice_channel.dart, packages/core/lib/src/api/guild/channels/guild_category_channel.dart, packages/core/lib/src/api/guild/channels/guild_announcement_channel.dart, packages/core/lib/src/api/common/channel_methods.dart, packages/core/lib/src/api/private/channels/private_channel.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/channel_part.dart, packages/core/lib/src/infrastructure/internals/marshaller/serializers/channel_serializer.dart, packages/core/lib/src/infrastructure/internals/marshaller/factories/channels/ */}
 
 # Channels
 
@@ -23,9 +23,19 @@ In a command, `ctx.channel` is the channel it was run in. Its type is `Channel?`
 
 <Snippet file="lib/docs_en/discord/salons.dart" region="context" />
 
-:::callout{variant="warning"}
-In Mineral 5.1.0, the `category` field of channels (`GuildTextChannel`, `GuildVoiceChannel`, `GuildAnnouncementChannel`, `GuildForumChannel`, `GuildStageChannel`) is never set: reading it throws a `LateInitializationError` (see [#538](https://github.com/mineral-dart/mineral/issues/538)). Use `categoryId`, then `guild.channels.get<GuildCategoryChannel>`.
+`resolveCategory` returns a channel's parent category, or `null` if it has none:
+
+<Snippet file="lib/docs_en/discord/salons.dart" region="category" />
+
+:::callout{variant="info"}
+The `category` field of channels (`GuildTextChannel`, `GuildVoiceChannel`, `GuildAnnouncementChannel`, `GuildForumChannel`, `GuildStageChannel`) is deprecated: Mineral does not fill it, it is `null`. Before Mineral 5.2.0, reading it threw a `LateInitializationError`. Use `resolveCategory`.
 :::
+
+## Hidden channels
+
+A channel the bot cannot view arrives under the name `___hidden___`, with only its structure. `channel.isObfuscated` detects it: filter these channels out before displaying them. `channel.properties.channelFlags` gives the channel's `ChannelFlag` values: `pinned` (a thread pinned to the top of a forum), `requireTag`, `hideMediaDownloadOptions`, `obfuscated` and `spoiler`.
+
+<Snippet file="lib/docs_en/discord/salons.dart" region="obfuscated" />
 
 ## Create a channel
 
@@ -51,7 +61,11 @@ To change several settings in one request, pass a builder to `update`. `ChannelB
 
 ## Direct messages
 
-A `PrivateChannel` represents a direct message conversation with the bot. It gives its recipients and its messages (`messages`), but no `send` method. Mineral 5.1.0 has no method on `User` or `Member` to open a private conversation (see [#545](https://github.com/mineral-dart/mineral/issues/545)). To reply to a received direct message, use `message.reply`: see [Server or private](/en/guides/events/server-or-private).
+A `PrivateChannel` represents a direct message conversation with the bot. It gives its recipients, its messages (`messages`) and a `send` method. `user.createDm()` opens (or retrieves) the conversation with a user:
+
+<Snippet file="lib/docs_en/discord/salons.dart" region="dm" />
+
+To reply to a received direct message, use `message.reply`: see [Server or private](/en/guides/events/server-or-private).
 
 ## Events
 

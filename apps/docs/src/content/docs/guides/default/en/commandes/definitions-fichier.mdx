@@ -19,7 +19,7 @@ A definition separates a command's description from its code. The name, descript
 
 - **`commands`** describes a single main command. Its key (`greet`) is how the code finds the command. The other keys in `commands` are its [subcommands](/en/guides/commands/subcommands#from-a-file), written with a dot (`greet.formal`). For several commands, use one file per command.
 - **`name`** and **`description`** take a default value under `_default`, and one translation per language code (`fr`, `es-ES`…). `_default` is required: without it, loading throws an `InvalidCommandException`.
-- **`options`** lists the options. Each has a `type`, a `name`, a `description`, and `required` (`false` by default).
+- **`options`** lists the options. Each has a `type`, a `name`, a `description`, and `required` (`false` by default). An option's `name` and `description` are translated like the command's: a `_default` and one value per language code.
 
 Supported option types:
 
@@ -28,6 +28,7 @@ Supported option types:
 | `string` | `Option.string` |
 | `integer` | `Option.integer` |
 | `double` | `Option.double` |
+| `boolean` | `Option.boolean` |
 | `user` | `Option.user` |
 | `channel` | `Option.channel` |
 | `role` | `Option.role` |
@@ -41,13 +42,7 @@ Supported option types:
 <Snippet file="docs_en/commandes/options_types.json" lang="json" />
 
 :::callout{variant="warning"}
-Current limitations of Mineral:
-
-- A file holds only one main command. Every key without a dot in `commands` writes to the same command: a second key overwrites the name and description of the first, and its options are added to the first one's (see [#521](https://github.com/mineral-dart/mineral/issues/521)).
-- The `boolean` type is not recognized: loading throws an `InvalidCommandException` (see [#524](https://github.com/mineral-dart/mineral/issues/524)).
-- Options only read their `_default` value: their translations are ignored (see [#523](https://github.com/mineral-dart/mineral/issues/523)).
-
-For a boolean or translated option, declare the command [in code](/en/guides/commands/slash-commands).
+Current limitation of Mineral: a file holds only one main command. Every key without a dot in `commands` writes to the same command: a second key overwrites the name and description of the first, and its options are added to the first one's (see [#521](https://github.com/mineral-dart/mineral/issues/521)).
 :::
 
 ## Loading the file
@@ -90,6 +85,6 @@ The spaces inside the braces are required: `EnvPlaceholder` recognizes `{{ env.B
 
 ## What about YAML?
 
-`using` also accepts `.yaml` and `.yml` files, with the same structure. In Mineral 5.1.0, loading them fails with a `NoSuchMethodError`: see [issue #517](https://github.com/mineral-dart/mineral/issues/517). Use JSON until it is fixed.
+`using` also accepts `.yaml` and `.yml` files, with the same structure as JSON.
 
 For the full list of members, see [CommandDefinitionBuilder](https://pub.dev/documentation/mineral/latest/mineral/CommandDefinitionBuilder-class.html) on pub.dev.

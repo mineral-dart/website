@@ -8,6 +8,7 @@ Future<void> sendPoll(GuildTextChannel channel) async {
       .addAnswer(answer: 'Wednesday')
       .addAnswer(answer: 'Friday')
       .allowMultipleResponses(true)
+      .setExpireAt(const Duration(hours: 48))
       .build();
 
   final message = await channel.sendPoll(poll);

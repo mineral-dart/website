@@ -1,13 +1,13 @@
 ---
 title: Messages
-description: Send a message with MessageBuilder, format it, then read, edit, pin or delete messages.
+description: Send a message with MessageBuilder, format it, then read, edit, pin or delete messages and their attachments.
 icon: message-circle
 order: 1
 ---
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/api/common/components/builder/message_builder.dart, packages/core/lib/src/api/common/components/container.dart, packages/core/lib/src/api/common/components/section.dart, packages/core/lib/src/api/common/components/message_thumbnail.dart, packages/core/lib/src/api/common/components/media_item.dart, packages/core/lib/src/api/common/components/attached_file.dart, packages/core/lib/src/api/common/components/separator.dart, packages/core/lib/src/api/common/message.dart, packages/core/lib/src/api/common/managers/message_manager.dart, packages/core/lib/src/api/common/managers/reaction_manager.dart, packages/core/lib/src/api/common/channel_methods.dart, packages/core/lib/src/api/guild/channels/guild_text_channel.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/message_part.dart, packages/core/lib/src/api/common/intent.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, https://docs.discord.com/developers/resources/message, https://docs.discord.com/developers/components/reference */}
+{/* source: packages/core/lib/src/api/common/components/builder/message_builder.dart, packages/core/lib/src/api/common/components/container.dart, packages/core/lib/src/api/common/components/section.dart, packages/core/lib/src/api/common/components/message_thumbnail.dart, packages/core/lib/src/api/common/components/media_item.dart, packages/core/lib/src/api/common/components/attached_file.dart, packages/core/lib/src/api/common/components/separator.dart, packages/core/lib/src/api/common/message.dart, packages/core/lib/src/api/common/attachment.dart, packages/core/lib/src/api/common/attachment_update.dart, packages/core/lib/src/api/common/message_pin.dart, packages/core/lib/src/api/common/embed/message_embed_type.dart, packages/core/lib/src/api/common/managers/message_manager.dart, packages/core/lib/src/api/common/managers/reaction_manager.dart, packages/core/lib/src/api/common/channel_methods.dart, packages/core/lib/src/api/guild/channels/guild_text_channel.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/message_part.dart, packages/core/lib/src/api/common/intent.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, https://docs.discord.com/developers/resources/message, https://docs.discord.com/developers/components/reference */}
 
 # Messages
 
@@ -46,7 +46,7 @@ A container cannot contain another container.
 For buttons and select menus, see [Buttons](/en/guides/components/buttons) and [Select menus](/en/guides/components/select-menus).
 
 :::callout{variant="warning"}
-In Mineral 5.1.0, you cannot send an embed. `MessageBuilder` only produces components, and Discord rejects embeds in a Components V2 message (see [#533](https://github.com/mineral-dart/mineral/issues/533)). For a similar look, use `addContainer`. You can read the embeds of a received message with `message.embeds`.
+In Mineral 5.2.0, you still cannot send an embed. `MessageBuilder` only produces components, and Discord rejects embeds in a Components V2 message (see [#533](https://github.com/mineral-dart/mineral/issues/533)). For a similar look, use `addContainer`. You can read the embeds of a received message with `message.embeds`. Their `type` (`MessageEmbedType`) can be `rich`, `image`, `video`, `gifv`, `article`, `link`, `audio` or `components`.
 :::
 
 ## Receive messages
@@ -71,14 +71,32 @@ Events give you a `GuildMessage`. `pin`, `unpin`, `delete`, `crosspost` and `cre
 
 `reactions` also provides `remove`, `removeAll`, `removeForEmoji`, `removeForUser` and `getUsersForEmoji`.
 
+## Attachments
+
+`message.attachments` lists the files of a received message. Each `Attachment` gives `filename`, `url`, `contentType`, `size`, `description` and, for an image or a video, `width` and `height`. `flags` holds the file's `AttachmentFlag` values, and `isSpoiler` tells whether it is hidden as a spoiler.
+
+<Snippet file="lib/docs_en/discord/messages.dart" region="attachments" />
+
+`message.updateAttachments` changes the files of a message the bot already sent: change the description (`description`) or the spoiler state (`isSpoiler`). Pass one `AttachmentUpdate` per file to keep: files missing from the list are removed from the message. Fields left as `null` do not change.
+
+<Snippet file="lib/docs_en/discord/messages.dart" region="update_attachments" />
+
+When a message is triggered by a user who is not its author, `message.actorId` gives that user's ID. It is `null` otherwise.
+
+## Pin messages
+
+`pin` and `unpin` act on one message (see above). `messages.fetchPins` reads the pins of a channel, most recent first, page by page. The page gives `items` (each `MessagePin` has the `message` and its `pinnedAt` date) and `hasMore`. To read the next page, pass the last `pinnedAt` as `before`.
+
+<Snippet file="lib/docs_en/discord/messages.dart" region="pins" />
+
 ## Read messages
 
 `messages.get` reads a message by its ID. `messages.fetch` reads the channel's recent messages.
 
 <Snippet file="lib/docs_en/discord/messages.dart" region="fetch" />
 
-:::callout{variant="warning"}
-In Mineral 5.1.0, `messages.fetch` ignores its `around`, `before`, `after` and `limit` parameters: they are not passed to Discord. Discord then returns the last 50 messages (Discord's default limit) (see [#534](https://github.com/mineral-dart/mineral/issues/534)).
+:::callout{variant="info"}
+`fetch` accepts `around`, `before`, `after` (`Snowflake` values) and `limit`, to read a page other than the latest messages. These parameters are passed to Discord since Mineral 5.2.0. Before that they were ignored and `fetch` always returned the latest messages.
 :::
 
 ## Full reference

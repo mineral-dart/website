@@ -7,7 +7,7 @@ order: 5
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/cache/README.md, packages/cache/CHANGELOG.md, packages/cache/lib/providers/memory.dart, packages/cache/lib/providers/redis.dart, packages/cache/lib/src/providers/memory/memory_provider.dart, packages/cache/lib/src/providers/redis/redis_provider.dart, packages/cache/lib/src/providers/redis/redis_env_keys.dart, packages/core/lib/src/domains/services/cache/cache_config.dart, packages/core/lib/src/domains/services/cache/cache_ttl_policy.dart, packages/core/lib/src/domains/services/cache/cache_provider_contract.dart, packages/core/lib/src/domains/client/client_builder.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/ready_packet.dart */}
+{/* source: packages/cache/README.md, packages/cache/CHANGELOG.md, packages/cache/lib/providers/memory.dart, packages/cache/lib/providers/redis.dart, packages/cache/lib/src/providers/memory/memory_provider.dart, packages/cache/lib/src/providers/redis/redis_provider.dart, packages/cache/lib/src/providers/redis/redis_env_keys.dart, packages/cache/lib/src/providers/redis/redis_transport.dart, packages/core/lib/src/domains/services/cache/cache_config.dart, packages/core/lib/src/domains/services/cache/cache_ttl_policy.dart, packages/core/lib/src/domains/services/cache/cache_provider_contract.dart, packages/core/lib/src/domains/client/client_builder.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/ready_packet.dart */}
 
 # Cache
 
@@ -31,6 +31,10 @@ Les deux caches fournis sont dans le paquet `mineral_cache` :
 
 `RedisProvider` garde les entités dans un serveur Redis. Il s'importe depuis `package:mineral_cache/providers/redis.dart`.
 
+:::callout{variant="warning"}
+**Mise à jour depuis `mineral_cache` 2.x.** Les clés écrites par les versions précédentes n'ont pas de préfixe : `RedisProvider` ne les lit plus et ne les supprime plus. Après la mise à jour, supprimez-les une fois à la main (par exemple avec `FLUSHDB` si la base ne sert qu'au bot).
+:::
+
 ### Depuis l'environnement
 
 `RedisProvider.fromEnvironment` lit sa configuration dans le [fichier `.env`](/fr/outillage/environnement) ou les variables du processus :
@@ -39,19 +43,26 @@ Les deux caches fournis sont dans le paquet `mineral_cache` :
 
 <Snippet file="lib/docs/outillage/cache.dart" region="redis_env" before="minimal" beforeFile="lib/docs/concepts/client.dart" />
 
-`REDIS_HOST`, `REDIS_PORT` et `REDIS_PASSWORD` sont obligatoires, même pour un serveur sans mot de passe (voir [#552](https://github.com/mineral-dart/mineral/issues/552)). `REDIS_TLS=true` ouvre une connexion TLS, qui vérifie le certificat du serveur.
+`REDIS_HOST` et `REDIS_PORT` sont obligatoires. Les autres clés sont facultatives :
+
+- `REDIS_PASSWORD` : sans elle, le bot se connecte sans `AUTH`, ce qui convient à un serveur sans mot de passe ;
+- `REDIS_TLS=true` : ouvre une connexion TLS, qui vérifie le certificat du serveur (`false` par défaut) ;
+- `REDIS_DB` : le numéro de base, sélectionné avec `SELECT` après la connexion (`0` par défaut) ;
+- `REDIS_KEY_PREFIX` : le préfixe de toutes les clés (`mineral:` par défaut). Voir [Préfixe des clés](#préfixe-des-clés).
 
 ### Dans le code
 
-Le constructeur prend les mêmes réglages. `password` est facultatif : utilisez le constructeur pour un serveur Redis sans mot de passe.
+Le constructeur prend les mêmes réglages : `host`, `port`, et en facultatif `password`, `tls`, `db` et `keyPrefix`. Il accepte aussi un `logger` ; sans lui, le provider utilise le logger du client.
 
 <Snippet file="lib/docs/outillage/cache.dart" region="redis_manual" before="minimal" beforeFile="lib/docs/concepts/client.dart" />
 
 Si la connexion à Redis échoue, `client.init()` lève une exception et le bot ne démarre pas.
 
-:::callout{variant="warning"}
-Au premier événement `READY`, Mineral vide le cache pour écarter les données devenues fausses pendant l'arrêt. Avec Redis, cela vide toute la base avec `FLUSHDB` (voir [#551](https://github.com/mineral-dart/mineral/issues/551)). Ne stockez rien d'autre dans la base Redis du bot, ou désactivez ce vidage avec `clearOnReady: false` (voir plus bas).
-:::
+### Préfixe des clés
+
+`RedisProvider` écrit chaque clé sous la forme `<préfixe><clé>`, avec `mineral:` comme préfixe par défaut. Le préfixe ne peut pas être vide. Il permet de partager une base Redis avec d'autres applications : donnez un préfixe différent à chaque bot qui utilise la même base.
+
+Au premier événement `READY`, Mineral vide le cache pour écarter les données devenues fausses pendant l'arrêt. Avec Redis, seules les clés qui portent le préfixe sont supprimées (par `SCAN` puis `DEL`) : le reste de la base n'est pas touché. Pour désactiver ce vidage, voir `clearOnReady` plus bas.
 
 ## Durée de vie des entrées
 
@@ -72,6 +83,14 @@ Une règle qui commence par `/` s'applique aux clés qui contiennent ce segment,
 `CacheConfig.legacy()` désactive tout : pas d'expiration, pas de vidage au démarrage, pas d'invalidation.
 
 <Snippet file="lib/docs/outillage/cache.dart" region="legacy" before="memory" />
+
+## Brancher un autre transport
+
+`RedisProvider` parle à Redis par un `RedisTransport`, une interface de trois méthodes (`connect`, `send`, `close`). Le paramètre `transport` du constructeur en change l'implémentation, par exemple pour enregistrer les commandes envoyées :
+
+<Snippet file="lib/docs/outillage/cache.dart" region="redis_transport" />
+
+<Snippet file="lib/docs/outillage/cache.dart" region="redis_transport_use" before="minimal" beforeFile="lib/docs/concepts/client.dart" />
 
 ## Écrire votre propre cache
 

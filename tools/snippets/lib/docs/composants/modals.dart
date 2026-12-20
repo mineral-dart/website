@@ -35,3 +35,76 @@ void registerFunctional(Client client) {
   }, customId: 'submit_ticket');
   // #endregion
 }
+
+ModalBuilder modalWithChoices() {
+  // #region choices
+  final modal = ModalBuilder('submit_ticket')
+    ..setTitle('Ouvrir un ticket')
+    ..addRadioGroup(
+      customId: 'priority',
+      label: 'Priorité',
+      options: [
+        RadioGroupOption(label: 'Normale', value: 'normal', isDefault: true),
+        RadioGroupOption(label: 'Urgente', value: 'urgent'),
+      ],
+    )
+    ..addCheckboxGroup(
+      customId: 'areas',
+      label: 'Zones concernées',
+      options: [
+        CheckboxGroupOption(label: 'Salons', value: 'channels'),
+        CheckboxGroupOption(label: 'Rôles', value: 'roles'),
+        CheckboxGroupOption(label: 'Bots', value: 'bots'),
+      ],
+      minValues: 1,
+      maxValues: 2,
+    )
+    ..addCheckbox(
+      customId: 'notify',
+      label: 'Me prévenir des réponses',
+      isDefault: true,
+    )
+    ..addFileUpload(
+      customId: 'proofs',
+      label: 'Captures d\'écran',
+      description: 'Facultatif',
+      minValues: 0,
+      maxValues: 3,
+      isRequired: false,
+      fileTypes: ['image'],
+    );
+  // #endregion
+  return modal;
+}
+
+ModalBuilder modalWithOptionalSelect() {
+  // #region optional_select
+  final modal = ModalBuilder('submit_ticket')
+    ..setTitle('Ouvrir un ticket')
+    ..addSelectMenu(
+      label: 'Membre concerné',
+      menu: SelectMenu.user('target_user_select'),
+      isRequired: false,
+    );
+  // #endregion
+  return modal;
+}
+
+void registerValues(Client client) {
+  // #region submit_values
+  client.events.guild.modalSubmit<Map<String, dynamic>>((ctx, data) async {
+    final priority = data['priority'] as String?;
+    final areas = data['areas'] as List<String>;
+    final notify = data['notify'] as bool;
+    final proofs = data['proofs'] as List<Attachment>;
+
+    await ctx.interaction.reply(
+      builder: MessageBuilder.text(
+        'Priorité : $priority, zones : ${areas.join(', ')}, '
+        'notification : $notify, ${proofs.length} fichier(s).',
+      ),
+      ephemeral: true,
+    );
+  }, customId: 'submit_ticket');
+  // #endregion
+}

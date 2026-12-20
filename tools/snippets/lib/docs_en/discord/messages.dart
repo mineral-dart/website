@@ -89,6 +89,50 @@ Future<void> readMessages(GuildTextChannel channel) async {
     Snowflake.parse('1091121140090535959'),
   );
   final recent = await channel.messages.fetch();
+  final older = await channel.messages.fetch(limit: 100, before: message?.id);
   // #endregion
-  print([message, recent.length]);
+  print([message, recent.length, older.length]);
+}
+
+Future<void> listAttachments(GuildMessage received) async {
+  // #region attachments
+  for (final file in received.attachments) {
+    print(
+      '${file.filename} (${file.contentType}, ${file.size} bytes): '
+      '${file.url}',
+    );
+    if (file.isSpoiler) {
+      print('  marked as spoiler');
+    }
+  }
+  // #endregion
+}
+
+Future<void> editAttachments(Message sent) async {
+  // #region update_attachments
+  final kept = sent.attachments.first;
+
+  await sent.updateAttachments([
+    AttachmentUpdate(kept.id, description: 'Dashboard screenshot'),
+  ]);
+  // #endregion
+}
+
+Future<void> listPins(GuildTextChannel channel) async {
+  // #region pins
+  DateTime? before;
+
+  while (true) {
+    final page = await channel.messages.fetchPins(before: before, limit: 25);
+
+    for (final pin in page.items) {
+      print('${pin.pinnedAt}: ${pin.message.content}');
+    }
+
+    if (!page.hasMore) {
+      break;
+    }
+    before = page.items.last.pinnedAt;
+  }
+  // #endregion
 }

@@ -7,7 +7,7 @@ order: 2
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/api/common/commands/command_option.dart, packages/core/lib/src/api/common/commands/command_choice_option.dart, packages/core/lib/src/api/common/commands/command_option_type.dart, packages/core/lib/src/api/common/types/channel_type.dart, packages/core/lib/src/domains/commands/command_options.dart, packages/core/lib/src/domains/commands/command_interaction_dispatcher.dart */}
+{/* source: packages/core/lib/src/api/common/commands/command_option.dart, packages/core/lib/src/api/common/commands/command_choice_option.dart, packages/core/lib/src/api/common/commands/command_option_type.dart, packages/core/lib/src/api/common/attachment.dart, packages/core/lib/src/api/common/types/channel_type.dart, packages/core/lib/src/domains/commands/command_options.dart, packages/core/lib/src/domains/commands/command_interaction_dispatcher.dart */}
 
 # Options
 
@@ -31,9 +31,13 @@ They all take `name`, `description` and `required` (`false` by default). The ava
 | `Option.channel` | a channel | the channel (`Channel`) |
 | `Option.role` | a role | `Role` |
 | `Option.mentionable` | a user or a role | the ID, as a `String` |
-| `Option.attachment` | a file | the attachment ID, as a `String` |
+| `Option.attachment` | a file | the attachment (`Attachment`) |
 
 `Option.channel` also accepts `channels`, the list of channel types to offer (`ChannelType.guildText`, `ChannelType.guildVoice`…). `Option.string`, `Option.integer` and `Option.double` accept `autocomplete`, described in [Autocomplete](/en/guides/commands/autocomplete).
+
+`Option.attachment` accepts `fileTypes`, which restricts the files offered: `image`, `video`, `audio` or a dot-prefixed extension such as `.pdf` (10 entries at most, otherwise an `ArgumentError`). The handler receives the resolved `Attachment`, with `filename`, `size`, `url`, `contentType`...
+
+<Snippet file="lib/docs_en/commandes/options.dart" region="attachment" />
 
 An `Option.double` value is passed on exactly as Mineral decodes it. Read it as `num`, which covers both `int` and `double`.
 

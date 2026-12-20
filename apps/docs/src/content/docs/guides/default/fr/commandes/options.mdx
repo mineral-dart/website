@@ -7,7 +7,7 @@ order: 2
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/api/common/commands/command_option.dart, packages/core/lib/src/api/common/commands/command_choice_option.dart, packages/core/lib/src/api/common/commands/command_option_type.dart, packages/core/lib/src/api/common/types/channel_type.dart, packages/core/lib/src/domains/commands/command_options.dart, packages/core/lib/src/domains/commands/command_interaction_dispatcher.dart */}
+{/* source: packages/core/lib/src/api/common/commands/command_option.dart, packages/core/lib/src/api/common/commands/command_choice_option.dart, packages/core/lib/src/api/common/commands/command_option_type.dart, packages/core/lib/src/api/common/attachment.dart, packages/core/lib/src/api/common/types/channel_type.dart, packages/core/lib/src/domains/commands/command_options.dart, packages/core/lib/src/domains/commands/command_interaction_dispatcher.dart */}
 
 # Options
 
@@ -31,9 +31,13 @@ Tous prennent `name`, `description` et `required` (par défaut `false`). Les con
 | `Option.channel` | un salon | le salon (`Channel`) |
 | `Option.role` | un rôle | `Role` |
 | `Option.mentionable` | un utilisateur ou un rôle | l'identifiant, en `String` |
-| `Option.attachment` | un fichier | l'identifiant de la pièce jointe, en `String` |
+| `Option.attachment` | un fichier | la pièce jointe (`Attachment`) |
 
 `Option.channel` accepte aussi `channels`, la liste des types de salons proposés (`ChannelType.guildText`, `ChannelType.guildVoice`…). `Option.string`, `Option.integer` et `Option.double` acceptent `autocomplete`, décrit dans [Autocomplétion](/fr/guides/commandes/autocomplete).
+
+`Option.attachment` accepte `fileTypes`, qui restreint les fichiers proposés : `image`, `video`, `audio` ou une extension précédée d'un point comme `.pdf` (10 entrées au maximum, sinon une `ArgumentError`). Le handler reçoit l'`Attachment` résolu, avec `filename`, `size`, `url`, `contentType`…
+
+<Snippet file="lib/docs/commandes/options.dart" region="attachment" />
 
 Une valeur `Option.double` est transmise telle que Mineral la décode. Lisez-la avec `num`, qui couvre `int` et `double`.
 

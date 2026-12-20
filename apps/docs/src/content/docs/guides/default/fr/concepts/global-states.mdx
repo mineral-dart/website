@@ -7,7 +7,7 @@ order: 4
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/domains/global_states/global_state.dart, packages/core/lib/src/domains/global_states/global_state_manager.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/container.dart, packages/core/example/global_states/vote_counter.dart, packages/core/example/poll/vote_buttons.dart, packages/core/example/main.dart */}
+{/* source: packages/core/lib/src/domains/global_states/global_state.dart, packages/core/lib/src/domains/global_states/global_state_manager.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/container.dart, packages/core/example/global_states/vote_counter.dart, packages/core/example/poll/vote_buttons.dart, packages/core/example/main.dart, packages/core/lib/src/domains/client/client_builder.dart */}
 
 # États globaux
 
@@ -48,10 +48,6 @@ Celui-ci lit le total :
 <Snippet file="lib/docs/mon_bot/lib/poll/poll_results_button.dart" label="lib/poll/poll_results_button.dart" />
 
 Les deux boutons reçoivent la même instance de `VoteCounter`.
-
-:::callout{variant="warning"}
-Dans Mineral 5.1.0, le mixin `State` échoue avec une `ServiceNotFoundException` : `GlobalStateManager` n'est pas enregistré dans le container. C'est un bug connu de Mineral (voir [#518](https://github.com/mineral-dart/mineral/issues/518)).
-:::
 
 :::callout{variant="warning"}
 L'état vit dans la mémoire du processus. Il repart de zéro à chaque redémarrage du bot. Pour conserver une donnée entre deux lancements, enregistrez-la dans un fichier ou une base de données.

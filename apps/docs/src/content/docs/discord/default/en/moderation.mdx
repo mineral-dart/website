@@ -7,7 +7,7 @@ order: 8
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/api/guild/member.dart, packages/core/lib/src/api/guild/member_timeout.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/member_part.dart, packages/core/lib/src/api/guild/guild_settings.dart, packages/core/lib/src/api/guild/managers/rules_manager.dart, packages/core/lib/src/api/guild/moderation/auto_moderation_rule.dart, packages/core/lib/src/api/guild/moderation/rule_execution.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/rules_part.dart, packages/core/lib/src/api/guild/audit_log/audit_log.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/api/common/intent.dart, packages/core/lib/api.dart, https://docs.discord.com/developers/resources/guild, https://docs.discord.com/developers/resources/audit-log */}
+{/* source: packages/core/lib/src/api/guild/audit_log/audit_log.dart, packages/core/lib/src/api/guild/moderation/enums/trigger_type.dart, packages/core/lib/src/api/guild/managers/rules_manager.dart, packages/core/lib/src/api/guild/member.dart, packages/core/lib/src/api/guild/member_timeout.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/member_part.dart, packages/core/lib/src/api/guild/guild_settings.dart, packages/core/lib/src/api/guild/managers/rules_manager.dart, packages/core/lib/src/api/guild/moderation/auto_moderation_rule.dart, packages/core/lib/src/api/guild/moderation/rule_execution.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/rules_part.dart, packages/core/lib/src/api/guild/audit_log/audit_log.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/api/common/intent.dart, packages/core/lib/api.dart, https://docs.discord.com/developers/resources/guild, https://docs.discord.com/developers/resources/audit-log */}
 
 # Moderation
 
@@ -25,8 +25,8 @@ Sanctions are methods of `Member`. The bot needs the matching permission, and it
 
 <Snippet file="lib/docs_en/discord/moderation.dart" region="ban" />
 
-:::callout{variant="warning"}
-In Mineral 5.1.0, `ban` accepts a `reason` parameter but does not pass it to Discord: the reason does not appear in the audit log (see [#537](https://github.com/mineral-dart/mineral/issues/537)).
+:::callout{variant="info"}
+The `ban` reason is passed to Discord and appears in the audit log since Mineral 5.2.0. Before, it was ignored.
 :::
 
 ## Time out
@@ -49,9 +49,13 @@ In Mineral 5.1.0, `ban` accepts a `reason` parameter but does not pass it to Dis
 
 <Snippet file="lib/docs_en/discord/moderation.dart" region="audit" />
 
+`AuditLogType` lists the action types. Reorderings (`channelPositionUpdate`, `rolePositionUpdate`) and voice channel status changes (`voiceChannelStatusCreate`, `voiceChannelStatusDelete`) are part of it:
+
+<Snippet file="lib/docs_en/discord/moderation.dart" region="audit_types" />
+
 Discord only sends this event with the `Intent.guildModeration` intent, and if the bot has the `Permission.viewAuditChannel` permission (Discord's `VIEW_AUDIT_LOG` bit).
 
-In a class, the `AuditLog` type cannot be named: `package:mineral` does not export it for now (see [#544](https://github.com/mineral-dart/mineral/issues/544)). Leave out the parameter type: Dart infers it from `GuildAuditLogEvent`, and `audit` stays typed.
+In a class, the `audit` parameter is of type `AuditLog`, exported by `package:mineral`.
 
 <Snippet file="lib/docs_en/mon_bot/lib/moderation/audit_logger.dart" label="lib/moderation/audit_logger.dart" />
 
@@ -68,7 +72,7 @@ When AutoMod applies a rule, `GuildRuleExecutionEvent` receives the details: mem
 Rule execution requires the `Intent.autoModerationExecution` intent. The rule create, update and delete events (`ruleCreate`, `ruleUpdate`, `ruleDelete`) require `Intent.autoModerationConfiguration`.
 
 :::callout{variant="info"}
-In Mineral 5.1.0, `rulesManager.create` does not let you choose the rule's trigger type or event type: `TriggerType` and `AutoModerationEventType` are not exported by `package:mineral`, so you cannot write their values. Create rules in the server settings (see [#544](https://github.com/mineral-dart/mineral/issues/544)).
+`rulesManager.create` takes a `TriggerType`, an `AutoModerationEventType` and a list of `Action`. Both enums are exported by `package:mineral`, but `ActionType`, `ActionMetadata` and `TriggerMetadata` are not (see [#544](https://github.com/mineral-dart/mineral/issues/544)): you cannot write an action. Create rules in the server settings.
 :::
 
 ## Full reference

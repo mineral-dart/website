@@ -77,3 +77,32 @@ Future<void> deleteChannel(GuildTextChannel channel) async {
   await channel.delete(reason: 'Salon archivé');
   // #endregion
 }
+
+Future<void> parentCategory(GuildTextChannel channel) async {
+  // #region category
+  final category = await channel.resolveCategory();
+  print(category?.name ?? 'Aucune catégorie');
+  // #endregion
+}
+
+Future<void> visibleChannels(Guild guild) async {
+  // #region obfuscated
+  final channels = await guild.channels.fetch();
+
+  final visible = channels.values.whereType<GuildChannel>().where(
+    (channel) => !channel.isObfuscated,
+  );
+
+  for (final channel in visible) {
+    final flags = channel.properties.channelFlags;
+    print('${channel.name} : spoiler=${flags.contains(ChannelFlag.spoiler)}');
+  }
+  // #endregion
+}
+
+Future<void> sendDirectMessage(User user) async {
+  // #region dm
+  final dm = await user.createDm();
+  await dm.send(MessageBuilder.text('Bonjour, un mot de la part du serveur.'));
+  // #endregion
+}

@@ -66,9 +66,7 @@ The same split exists for other events. Their class starts with `Guild` or `Priv
 
 Component contexts follow the same rule: `GuildButtonContext` and `PrivateButtonContext`, `GuildModalContext` and `PrivateModalContext`, `GuildSelectContext` and `PrivateSelectContext`.
 
-:::callout{variant="warning"}
-In Mineral 5.1.0, `client.events.private.buttonClick` does not accept a `customId`. Since a button handler without a `customId` is never called, this handler receives no clicks (see [#525](https://github.com/mineral-dart/mineral/issues/525) and [#526](https://github.com/mineral-dart/mineral/issues/526)). Use the `PrivateButtonClickEvent` class and override `customId`:
-:::
+`client.events.private.buttonClick` accepts a `customId`, as on a server. With a class, extend `PrivateButtonClickEvent` and override `customId`:
 
 <Snippet file="lib/docs_en/mon_bot/lib/confirm/private_confirm_button.dart" label="lib/confirm/private_confirm_button.dart" />
 

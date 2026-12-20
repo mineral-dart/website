@@ -28,3 +28,14 @@ void readAppEnv() {
   }
   // #endregion
 }
+
+Future<void> validated() async {
+  // #region validate
+  final client = ClientBuilder().validateEnvironmentOf([BotEnv.new]).build();
+
+  final guildId = env.get<String>(BotEnv.guildId);
+  await client.init();
+  // #endregion
+
+  client.logger.info(guildId);
+}

@@ -1,13 +1,13 @@
 ---
 title: Serveurs
-description: Lire et modifier un serveur Discord (Guild), ses salons spéciaux et ses événements planifiés.
+description: Lire et modifier un serveur Discord (Guild), ses salons spéciaux et ses événements planifiés, chercher des messages et gérer les destinataires d'une invitation.
 icon: server
 order: 2
 ---
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/api/guild/guild.dart, packages/core/lib/src/api/guild/guild_settings.dart, packages/core/lib/src/api/guild/managers/channel_manager.dart, packages/core/lib/src/api/guild/managers/scheduled_event_manager.dart, packages/core/lib/src/api/guild/guild_scheduled_event.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/guild_scheduled_event_part.dart, packages/core/example/scheduled_events/, https://docs.discord.com/developers/resources/guild-scheduled-event */}
+{/* source: packages/core/lib/src/api/guild/guild.dart, packages/core/lib/src/api/guild/message_search.dart, packages/core/lib/src/api/guild/invite.dart, packages/core/lib/src/api/guild/invite_target_users_job_status.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/invite_part.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/message_part.dart, packages/core/lib/src/api/guild/guild_settings.dart, packages/core/lib/src/api/guild/managers/channel_manager.dart, packages/core/lib/src/api/guild/managers/scheduled_event_manager.dart, packages/core/lib/src/api/guild/guild_scheduled_event.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/guild_scheduled_event_part.dart, packages/core/example/scheduled_events/, https://docs.discord.com/developers/resources/guild-scheduled-event */}
 
 # Serveurs
 
@@ -60,6 +60,26 @@ Pour créer un événement dans un salon vocal, passez `entityType: GuildSchedul
 Pour un événement hors de Discord, utilisez `GuildScheduledEventEntityType.external` avec `entityMetadata` (le lieu) et `scheduledEndTime`, demandés par Discord pour ce type.
 
 L'event `GuildScheduledEventCreateEvent` est déclenché à la création d'un événement. Il demande l'intent `Intent.guildScheduledEvents`. Les autres events (mise à jour, suppression, inscriptions) sont dans la [liste des events](/fr/guides/events/liste).
+
+## Chercher des messages
+
+`guild.searchMessages` cherche dans les messages de tout le serveur. Le `MessageSearchQuery` regroupe les filtres, tous facultatifs : texte (`content`), salons (`channelIds`), auteurs (`authorIds`, `authorType`), contenu (`has` avec `MessageSearchHas`), messages épinglés (`pinned`), tri (`sortBy`, `sortOrder`) et pagination (`limit`, `offset`). Le résultat donne les `messages` de la page et `totalResults`.
+
+<Snippet file="lib/docs/discord/guildes.dart" region="search" />
+
+Si Discord n'a pas encore indexé le serveur, l'appel lève `MessageSearchIndexNotReady`. `retryAfter` donne le délai conseillé avant de réessayer.
+
+## Invitations
+
+L'event `inviteCreate` donne un `Invite`. Une invitation peut être réservée à certains utilisateurs : `invite.addTargetUser`, `removeTargetUser`, `bulkAddTargetUsers` et `bulkRemoveTargetUsers` (1 000 identifiants au plus) modifient la liste, `updateTargetUsers` la remplace, et `fetchTargetUsers` la lit.
+
+<Snippet file="lib/docs/discord/guildes.dart" region="invite_targets" />
+
+Discord traite les listes volumineuses en tâche de fond : `invite.fetchTargetUsersJobStatus` renvoie l'avancement (`status`, `processedUsers` sur `totalUsers`, `errorMessage` en cas d'échec).
+
+:::callout{variant="info"}
+Mineral 5.2.0 n'a pas de méthode de haut niveau pour créer une invitation. Les paramètres `roleIds` (rôles donnés à l'arrivée) et `targetUserIds` sont acceptés par `create` de la partie `invite` du datastore (`DataStoreContract`), une couche de bas niveau.
+:::
 
 ## Exemples
 

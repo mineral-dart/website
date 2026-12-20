@@ -6,7 +6,7 @@ Future<void> sanctions(Member member) async {
   // #endregion
 
   // #region ban
-  await member.ban(deleteSince: const Duration(days: 1));
+  await member.ban(deleteSince: const Duration(days: 1), reason: 'Spam répété');
   // #endregion
 }
 
@@ -44,3 +44,19 @@ Future<void> listRules(Guild guild) async {
   // #endregion
 }
 
+void auditReorganization(Client client) {
+  // #region audit_types
+  client.events.guild.auditLog((audit) async {
+    switch (audit.type) {
+      case AuditLogType.channelPositionUpdate:
+      case AuditLogType.rolePositionUpdate:
+        client.logger.info('Salons ou rôles réordonnés par ${audit.userId}');
+      case AuditLogType.voiceChannelStatusCreate:
+      case AuditLogType.voiceChannelStatusDelete:
+        client.logger.info('Statut vocal modifié par ${audit.userId}');
+      default:
+        break;
+    }
+  });
+  // #endregion
+}

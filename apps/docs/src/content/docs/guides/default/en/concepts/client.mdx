@@ -21,7 +21,7 @@ The client is the central object of your bot. You build it with `ClientBuilder`,
 
 The [Quickstart](/en/discover/quickstart) has a complete `.env` file. The [Environment](/en/tooling/environment) page covers each variable.
 
-`ClientBuilder` also offers `setToken`, `setIntent`, `setDiscordRestHttpVersion` and `setDiscordWssVersion`. For each of these values, the `.env` key takes precedence. Since those keys are required, Mineral always uses the value from `.env` (see [#520](https://github.com/mineral-dart/mineral/issues/520)).
+`ClientBuilder` also offers `setToken`, `setIntent`, `setDiscordRestHttpVersion` and `setDiscordWssVersion`. For each of these values, the method takes precedence over the `.env` key and makes that key optional.
 
 ## Intents
 
@@ -51,9 +51,7 @@ A logger implements the five methods of `LoggerContract`:
 
 <Snippet file="lib/docs_en/mon_bot/lib/console_logger.dart" label="lib/console_logger.dart" />
 
-:::callout{variant="warning"}
-`validateEnvironment` exists on `ClientBuilder`, but in Mineral 5.1.0 it has no effect: the schemas you pass are stored and never validated (see [#519](https://github.com/mineral-dart/mineral/issues/519)). To validate your own variables, use `env.defineOf`, described in [Environment](/en/tooling/environment).
-:::
+To validate your own variables at startup, pass `DefineEnvironment` classes to `validateEnvironmentOf`: `build()` throws if a key is missing. See [Environment](/en/tooling/environment#declare-your-own-variables). The old `validateEnvironment` method is deprecated and has no effect.
 
 ## Register and start
 

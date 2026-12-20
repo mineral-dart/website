@@ -140,7 +140,10 @@ void main(List<String> args) {
   }
 
   final common = _readContracts('common_events.dart');
-  final guild = _readContracts('guild_events.dart');
+  final guild = [
+    ..._readContracts('guild_events.dart'),
+    ..._readContracts('voice_status_events.dart'),
+  ];
   final private = _readContracts('private_events.dart');
 
   stdout

@@ -35,7 +35,7 @@ This file contains your bot's token. Add `.env` and `.env.*` to your `.gitignore
 | `DISCORD_WS_VERSION` | yes | The Discord gateway version, for example `10`. |
 | `DISCORD_WS_ENCODING` | no | `json` or `etf`. Without this variable, Mineral uses the encoding passed to `setEncoder`, `json` by default. |
 
-`INTENT` is required, and its value takes precedence over `setIntent`. The same goes for `TOKEN` and `setToken`, and for the two Discord versions and their `setDiscord…Version` methods. To compute the value of `INTENT`, see [The client](/en/guides/concepts/client#intents).
+`TOKEN`, `INTENT` and the two Discord versions are required, unless you call the matching `ClientBuilder` method (`setToken`, `setIntent`, `setDiscordRestHttpVersion`, `setDiscordWssVersion`): the method's value then takes precedence over `.env`, and the key becomes optional. To compute the value of `INTENT`, see [The client](/en/guides/concepts/client#intents).
 
 ## One file per environment
 
@@ -79,8 +79,8 @@ Declare it in a class that implements `DefineEnvironment`. Each key gets a schem
 
 If a required key is missing, `env.defineOf` throws an error, just like `build()`.
 
-:::callout{variant="warning"}
-`ClientBuilder` has a `validateEnvironment` method, but in Mineral 5.1.0 it has no effect: the schemas you pass are never validated. Use `env.defineOf`.
-:::
+To validate these keys at startup rather than on first read, pass the class to `validateEnvironmentOf`. `build()` then throws if a required key is missing:
+
+<Snippet file="lib/docs_en/outillage/environnement.dart" region="validate" before="minimal" beforeFile="lib/docs_en/concepts/client.dart" />
 
 Variables declared this way can also be injected into command files: see [Placeholders](/en/tooling/placeholders).

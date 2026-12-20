@@ -5,7 +5,9 @@ icon: list
 order: 3
 ---
 
-{/* source: packages/core/lib/src/domains/events/contracts/common_events.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, packages/core/lib/src/domains/events/contracts/private_events.dart, packages/core/lib/src/domains/events/event_bucket.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/domains/events/buckets/private_bucket.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/channel_delete_packet.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/button_interaction_create_packet.dart */}
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/domains/events/contracts/common_events.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, packages/core/lib/src/domains/events/contracts/private_events.dart, packages/core/lib/src/domains/events/event_bucket.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/domains/events/buckets/private_bucket.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/channel_delete_packet.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/button_interaction_create_packet.dart, packages/core/lib/src/domains/events/contracts/voice_status_events.dart, packages/core/lib/src/api/guild/channel_info.dart */}
 
 {/* Tables generated from the core contract and bucket files: cd tools/snippets && dart run tool/events_table.dart */}
 
@@ -41,7 +43,7 @@ For details on each type, see the [API documentation](https://pub.dev/documentat
 | `SubscriptionUpdateEvent` | `events.subscriptionUpdate` | `Subscription subscription` |
 | `SubscriptionDeleteEvent` | `events.subscriptionDelete` | `Subscription subscription` |
 
-## Server events (68)
+## Server events (71)
 
 | Class | Method | Handler arguments |
 | --- | --- | --- |
@@ -88,7 +90,7 @@ For details on each type, see the [API documentation](https://pub.dev/documentat
 | `GuildTextSelectEvent` | `events.guild.selectText` (`customId`) | `GuildSelectContext ctx, List<String> values` |
 | `GuildThreadCreateEvent` | `events.guild.threadCreate` | `Guild guild, ThreadChannel channel` |
 | `GuildThreadDeleteEvent` | `events.guild.threadDelete` | `ThreadChannel? thread, Guild guild` |
-| `GuildThreadListSyncEvent` | — | `List<ThreadChannel> threads, Guild guild` |
+| `GuildThreadListSyncEvent` | `events.guild.threadListSync` | `List<ThreadChannel> threads, Guild guild` |
 | `GuildThreadMemberAddEvent` | `events.guild.threadMemberAdd` | `ThreadChannel thread, Guild guild, Member member` |
 | `GuildThreadMemberRemoveEvent` | `events.guild.threadMemberRemove` | `ThreadChannel thread, Guild guild, Member member` |
 | `GuildThreadMemberUpdateEvent` | `events.guild.threadMemberUpdate` | `ThreadChannel thread, Guild guild, Member member` |
@@ -113,14 +115,33 @@ For details on each type, see the [API documentation](https://pub.dev/documentat
 | `GuildSoundboardSoundDeleteEvent` | `events.guild.soundboardSoundDelete` | `Guild guild, Snowflake soundId` |
 | `GuildSoundboardSoundsUpdateEvent` | `events.guild.soundboardSoundsUpdate` | `Guild guild, List<SoundboardSound> sounds` |
 | `GuildSoundboardSoundsEvent` | `events.guild.soundboardSounds` | `Guild guild, List<SoundboardSound> sounds` |
+| `VoiceChannelStatusUpdateEvent` | `events.guild.voiceChannelStatusUpdate` | `Guild guild, GuildVoiceChannel channel, String? status` |
+| `VoiceChannelStartTimeUpdateEvent` | `events.guild.voiceChannelStartTimeUpdate` | `Guild guild, GuildVoiceChannel channel, DateTime? startTime` |
+| `GuildChannelInfoEvent` | `events.guild.channelInfo` | `Guild guild, List<ChannelInfo> channels` |
 
 For `GuildModalSubmitEvent`, `T` is the type of the modal data, which you choose: for example `GuildModalSubmitEvent<Map<String, dynamic>>` (see [Receive the responses](/en/guides/components/modals#receive-the-responses)).
+
+## Voice channel status and thread sync
+
+Three server events come on top of the ones in the table:
+
+- `voiceChannelStatusUpdate`: the status of a voice channel changes (`status` is `null` when it is removed). To change it, see `GuildVoiceChannel.setStatus`;
+- `voiceChannelStartTimeUpdate`: the start time of a voice channel's session changes (`startTime`);
+- `channelInfo` (class `GuildChannelInfoEvent`): the answer to `guild.requestChannelInfo()`, with one `ChannelInfo` per channel (`channelId`, `status`, `voiceStartTime`).
+
+`threadListSync` fires when Discord sends back the list of a server's active threads, and `threadMemberUpdate` when a thread member is updated.
+
+<Snippet file="lib/docs_en/events/liste.dart" region="voice_status" />
+
+To read the current state of this data (status and start time), request it with `requestChannelInfo`. The answer arrives in `channelInfo`:
+
+<Snippet file="lib/docs_en/events/liste.dart" region="request_channel_info" />
 
 ## Private events (18)
 
 | Class | Method | Handler arguments |
 | --- | --- | --- |
-| `PrivateButtonClickEvent` | `events.private.buttonClick` | `PrivateButtonContext ctx` |
+| `PrivateButtonClickEvent` | `events.private.buttonClick` (`customId`) | `PrivateButtonContext ctx` |
 | `PrivateChannelCreateEvent` | `events.private.channelCreate` | `PrivateChannel channel` |
 | `PrivateChannelDeleteEvent` | — | `PrivateChannel channel` |
 | `PrivateChannelPinsUpdateEvent` | `events.private.channelPinsUpdate` | `PrivateChannel channel` |
@@ -138,11 +159,3 @@ For `GuildModalSubmitEvent`, `T` is the type of the modal data, which you choose
 | `PrivateMentionableSelectEvent` | — | `PrivateSelectContext ctx, List<dynamic> mentionables` |
 | `PrivateTextSelectEvent` | `events.private.selectText` (`customId`) | `PrivateSelectContext ctx, List<String> values` |
 | `PrivateUserSelectEvent` | `events.private.selectUser` (`customId`) | `PrivateSelectContext ctx, List<User> users` |
-
-:::callout{variant="warning"}
-In Mineral 5.1.0, `PrivateChannelDeleteEvent` exists but is never triggered: a class that extends it receives nothing (see [#527](https://github.com/mineral-dart/mineral/issues/527)).
-:::
-
-:::callout{variant="warning"}
-`client.events.private.buttonClick` does not accept a `customId`, and a button handler without a `customId` is never called. Use the `PrivateButtonClickEvent` class, or `client.events.make(Event.privateButtonClick, …, customId: …)`. See [Server or private](/en/guides/events/server-or-private#other-paired-events).
-:::

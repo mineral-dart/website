@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:mineral/api.dart';
 
 Future<void> getMember(Guild guild) async {
@@ -41,3 +43,51 @@ void welcome(Client client) {
   });
 }
 // #endregion
+
+Future<void> updateBotProfile(Guild guild) async {
+  // #region update_current
+  final me = await guild.members.updateCurrent(
+    nickname: 'Mineral Bot',
+    avatar: Image.file(File('avatar.png')),
+    banner: Image.file(File('banner.png')),
+    bio: 'The server bot.',
+    reason: 'New profile',
+  );
+  // #endregion
+  print(me.nickname);
+}
+
+Future<void> memberPermissions(Member member) async {
+  // #region permissions
+  final computed = await member.fetchPermissions();
+  print(computed.has(Permission.manageMessages));
+
+  final inChannel = await member.fetchPermissionsIn('1091121140090535958');
+  print(inChannel.list);
+  // #endregion
+}
+
+void avatarUrls(Member member) {
+  // #region assets
+  final avatar = member.assets.avatar;
+
+  final still = avatar?.makeUrl(extension: ImageExtension.avif, size: 256);
+  final animated = avatar?.makeUrl(
+    extension: ImageExtension.avif,
+    size: 256,
+    animated: true,
+  );
+  // #endregion
+  print([still, animated]);
+}
+
+Future<void> guildTag(Message message) async {
+  // #region guild_tag
+  final user = await message.resolveUser();
+  final tag = user.primaryGuild;
+
+  if (tag != null && tag.isEnabled == true) {
+    print('${user.username} [${tag.tag}], server ${tag.guildId}');
+  }
+  // #endregion
+}
