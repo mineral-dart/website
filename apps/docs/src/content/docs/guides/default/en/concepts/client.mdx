@@ -37,6 +37,8 @@ This program prints `33281`. Copy that number into `INTENT`.
 A privileged intent must also be enabled for your application, in the Bot tab of the [Discord Developer Portal](https://discord.com/developers/applications).
 :::
 
+At startup, Mineral compares your handlers with `INTENT`. It logs a warning for a handler whose intent is missing, since it will never be called, and an info message for a privileged intent that no handler needs.
+
 ## Encoding, cache and logger
 
 <Snippet file="lib/docs_en/concepts/client.dart" region="builder" before="minimal" />
@@ -44,6 +46,8 @@ A privileged intent must also be enabled for your application, in the Bot tab of
 - **`setEncoder`** picks the gateway message format: `WebsocketEncoder.json` (the default) or `WebsocketEncoder.etf`. The `DISCORD_WS_ENCODING` key in `.env`, when present, takes precedence.
 - **`setCache`** plugs in a cache. `MemoryProvider` comes from the `mineral_cache` package. Without a cache, reads go through the REST API. See [Cache](/en/tooling/cache).
 - **`setLogger`** replaces the default logger. It takes a function that receives the `Env` and returns a `LoggerContract`. See [Logger](/en/tooling/logger).
+
+`setStorage` picks where the bot keeps its [scheduled tasks](/en/guides/concepts/scheduled-tasks) and its [settings per server](/en/guides/concepts/server-settings).
 
 `setAllowedMentions` sets the mentions allowed by default in the bot's messages. See [Choose who is mentioned](/en/discord/messages#choose-who-is-mentioned).
 

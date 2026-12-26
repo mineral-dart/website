@@ -47,6 +47,12 @@ Pour répondre dans un fil existant, répondez aux messages qui y sont postés :
 
 Une commande lancée dans un fil peut aussi répondre avec `ctx.interaction.reply`.
 
+## Ajouter ou retirer un membre
+
+`addMember` et `removeMember` agissent sur un fil qui n'est pas archivé :
+
+<Snippet file="lib/docs/discord/threads.dart" region="members" />
+
 ## Archiver et verrouiller
 
 `setArchived` et `setLocked` archivent ou verrouillent un `PublicThreadChannel` ou un `PrivateThreadChannel`. Un fil verrouillé ne peut être désarchivé que par un membre qui a `Permission.manageThreads`. Le builder d'un fil a les deux mêmes méthodes.

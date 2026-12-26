@@ -1,0 +1,56 @@
+---
+title: Scheduled tasks
+description: Run code later, even after a restart of the bot, or at regular intervals.
+icon: calendar-clock
+order: 5
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/domains/scheduler/, packages/core/lib/src/infrastructure/services/storage/file_storage.dart */}
+
+# Scheduled tasks
+
+`client.scheduler` runs a task at a given date: lift a ban, send a reminder, close a giveaway.
+
+## Pick the storage
+
+By default, tasks are in memory and lost when the bot stops. `FileStorage` keeps them in a JSON file. Only one process may use a file.
+
+<Snippet file="lib/docs_en/concepts/taches.dart" region="storage" />
+
+For a database, implement `StorageContract`.
+
+## Write a task
+
+<Snippet file="lib/docs_en/mon_bot/lib/moderation/unban_task.dart" label="lib/moderation/unban_task.dart" />
+
+As a function, use `client.scheduler.handle`:
+
+<Snippet file="lib/docs_en/concepts/taches.dart" region="handle" />
+
+Register your tasks before `client.init()`.
+
+## Schedule
+
+`after` takes a delay, `at` a date. `data` only accepts JSON values: keep the ID of a member, not the `Member`. A task with the same `id` is replaced.
+
+<Snippet file="lib/docs_en/concepts/taches.dart" region="after" />
+
+`pending` lists the waiting tasks, `cancel` removes one:
+
+<Snippet file="lib/docs_en/concepts/taches.dart" region="cancel" />
+
+## Restarts and errors
+
+A task whose time passed while the bot was stopped runs at startup. A task is only erased once its handler has finished: after a crash, it may therefore run twice.
+
+If the handler throws, Mineral tries again after 1, 5, 15 then 60 minutes, then drops the task. `onTaskError` receives each failure:
+
+<Snippet file="lib/docs_en/concepts/taches.dart" region="errors" />
+
+## Recurring tasks
+
+`every` and `daily` run a function at regular intervals, or every day at a local time. They are not saved: declare them on every start.
+
+<Snippet file="lib/docs_en/concepts/taches.dart" region="recurring" />

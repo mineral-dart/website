@@ -47,7 +47,7 @@ The bot needs the `Permission.managerUsernames` permission (Discord's `MANAGE_NI
 
 ## A member's permissions
 
-`member.permissions` gives the member's stored permissions. `fetchPermissions` asks Discord for the ones it computes for the member in the server, and `fetchPermissionsIn` for the member's permissions in a channel. Both return a `Permissions`: `has` tests one permission, `list` gives them all.
+`member.permissions` only holds the permissions of the member in an interaction (`ctx.member`): elsewhere, it is empty. `fetchPermissions` asks Discord for the ones it computes for the member in the server, and `fetchPermissionsIn` for the member's permissions in a channel. Both return a `Permissions`: `has` tests one permission, `list` gives them all.
 
 <Snippet file="lib/docs_en/discord/membres.dart" region="permissions" />
 

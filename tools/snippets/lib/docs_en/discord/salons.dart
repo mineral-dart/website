@@ -106,3 +106,20 @@ Future<void> sendDirectMessage(User user) async {
   await dm.send(MessageBuilder.text('Hello, a word from the server.'));
   // #endregion
 }
+
+Future<void> access(GuildTextChannel ticket, Guild guild, Member member) async {
+  // #region overwrites
+  await ticket.setPermissionOverwrite(
+    ChannelPermissionOverwrite.role(guild.id, deny: [Permission.viewChannel]),
+  );
+  await ticket.setPermissionOverwrite(
+    ChannelPermissionOverwrite.member(
+      member.id,
+      allow: [Permission.viewChannel, Permission.sendMessages],
+    ),
+    reason: 'Access to the ticket',
+  );
+
+  await ticket.removePermissionOverwrite(member.id, reason: 'Ticket closed');
+  // #endregion
+}

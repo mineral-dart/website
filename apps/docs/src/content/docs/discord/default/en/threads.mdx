@@ -47,6 +47,12 @@ To reply in an existing thread, reply to the messages posted in it:
 
 A command run in a thread can also reply with `ctx.interaction.reply`.
 
+## Add or remove a member
+
+`addMember` and `removeMember` act on a thread that is not archived:
+
+<Snippet file="lib/docs_en/discord/threads.dart" region="members" />
+
 ## Archive and lock
 
 `setArchived` and `setLocked` archive or lock a `PublicThreadChannel` or a `PrivateThreadChannel`. A locked thread can only be unarchived by a member with `Permission.manageThreads`. A thread's builder has the same two methods.

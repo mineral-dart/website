@@ -1,0 +1,36 @@
+---
+title: Settings per server
+description: "Keep a typed setting for each server: log channel, welcome role, language."
+icon: settings
+order: 6
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/domains/storage/guild_store.dart, packages/core/lib/src/domains/client/client.dart */}
+
+# Settings per server
+
+A `GuildStore` keeps one object per server in the storage of the bot. Pick a storage that survives a restart: see [Pick the storage](/en/guides/concepts/scheduled-tasks#pick-the-storage).
+
+## Declare the settings
+
+<Snippet file="lib/docs_en/mon_bot/lib/settings/guild_settings.dart" label="lib/settings/guild_settings.dart" />
+
+<Snippet file="lib/docs_en/concepts/reglages.dart" region="open" />
+
+With `eraseOnLeave`, the settings of a server are erased when the bot leaves it. Discord does not report a departure that happens while the bot is stopped.
+
+## Change
+
+`update` receives the current settings and saves the ones you return. Two changes of the same server at the same time run one after the other.
+
+<Snippet file="lib/docs_en/concepts/reglages.dart" region="update" />
+
+## Read
+
+`get` returns the settings of the server, or those of `defaults` when nothing is saved:
+
+<Snippet file="lib/docs_en/concepts/reglages.dart" region="read" />
+
+`set` replaces the settings and `delete` erases them.

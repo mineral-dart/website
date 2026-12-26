@@ -119,6 +119,24 @@ When a message is triggered by a user who is not its author, `message.actorId` g
 `fetch` accepts `around`, `before`, `after` (`Snowflake` values) and `limit`, to read a page other than the latest messages. These parameters are passed to Discord since Mineral 5.2.0. Before that they were ignored and `fetch` always returned the latest messages.
 :::
 
+`messages.history` reads the whole channel, from the newest message to the oldest, in pages of 100. Pages are requested as you read:
+
+<Snippet file="lib/docs_en/discord/messages.dart" region="history" />
+
+`message.authorName` gives the name of the author without a request.
+
+## Export a conversation
+
+`messages.transcript` writes the messages to a text file, from the oldest to the newest. Without `limit`, the whole channel is read and kept in memory. Without the `Intent.messageContent` intent, the text of the members is missing.
+
+<Snippet file="lib/docs_en/discord/messages.dart" region="transcript" />
+
+## Delete several messages
+
+`messages.bulkDelete` deletes 100 messages per request. Permission: `Permission.manageMessages`. Discord refuses messages over 14 days old here: they stay in place and the method returns their IDs.
+
+<Snippet file="lib/docs_en/discord/messages.dart" region="bulk_delete" />
+
 ## Full reference
 
 - [`MessageBuilder`](https://pub.dev/documentation/mineral/latest/mineral/MessageBuilder-class.html)

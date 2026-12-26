@@ -47,8 +47,8 @@ Voice events are on `client.events`, not on `client.events.guild`. They require 
 
 `voiceMove` also fires when the member mutes themselves without changing channels. Compare `before.channelId` and `after.channelId` to detect an actual move.
 
-:::callout{variant="warning"}
-These events compare the new state with the previous state, read from the cache. Without a cache plugged into the client, no previous state exists: `voiceMove`, `voiceLeave` and `voiceDisconnect` never fire, and `voiceConnect` and `voiceJoin` fire on every change. Plug in a cache with `setCache`: see [The client](/en/guides/concepts/client#encoding-cache-and-logger).
+:::callout{variant="info"}
+These events compare the new state with the previous state, which Mineral keeps in memory, with or without a cache. It is filled when the server becomes available: without the `Intent.guildVoiceStates` intent, it stays empty.
 :::
 
 ## Voice channels
@@ -57,7 +57,7 @@ These events compare the new state with the previous state, read from the cache.
 
 <Snippet file="lib/docs_en/discord/voix.dart" region="channel" />
 
-`members` is filled from the cache: without a cache, the list is empty.
+`members` is filled from the voice state kept in memory: it needs no cache.
 
 Since Mineral 5.3.0, a voice (or stage) channel also has `messages` and `send`, like a text channel:
 

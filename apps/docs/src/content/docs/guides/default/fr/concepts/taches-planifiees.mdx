@@ -1,0 +1,56 @@
+---
+title: Tâches planifiées
+description: Exécutez du code plus tard, même après un redémarrage du bot, ou à intervalle régulier.
+icon: calendar-clock
+order: 5
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/domains/scheduler/, packages/core/lib/src/infrastructure/services/storage/file_storage.dart */}
+
+# Tâches planifiées
+
+`client.scheduler` exécute une tâche à une date donnée : lever un bannissement, envoyer un rappel, clore un concours.
+
+## Choisir le stockage
+
+Sans réglage, les tâches sont en mémoire et perdues à l'arrêt. `FileStorage` les garde dans un fichier JSON. Un fichier ne sert qu'à un seul processus.
+
+<Snippet file="lib/docs/concepts/taches.dart" region="storage" />
+
+Pour une base de données, implémentez `StorageContract`.
+
+## Écrire une tâche
+
+<Snippet file="lib/docs/mon_bot/lib/moderation/unban_task.dart" label="lib/moderation/unban_task.dart" />
+
+En fonction, utilisez `client.scheduler.handle` :
+
+<Snippet file="lib/docs/concepts/taches.dart" region="handle" />
+
+Enregistrez vos tâches avant `client.init()`.
+
+## Planifier
+
+`after` prend un délai, `at` une date. `data` n'accepte que des valeurs JSON : gardez l'identifiant d'un membre, pas le `Member`. Une tâche qui a le même `id` est remplacée.
+
+<Snippet file="lib/docs/concepts/taches.dart" region="after" />
+
+`pending` liste les tâches en attente, `cancel` en retire une :
+
+<Snippet file="lib/docs/concepts/taches.dart" region="cancel" />
+
+## Redémarrage et erreurs
+
+Une tâche dont l'heure est passée pendant l'arrêt du bot s'exécute au démarrage. Une tâche n'est effacée qu'une fois son handler terminé : après un arrêt brutal, elle peut donc s'exécuter deux fois.
+
+Si le handler lève une erreur, Mineral réessaie après 1, 5, 15 puis 60 minutes, puis abandonne la tâche. `onTaskError` reçoit chaque échec :
+
+<Snippet file="lib/docs/concepts/taches.dart" region="errors" />
+
+## Tâches répétées
+
+`every` et `daily` exécutent une fonction à intervalle régulier, ou chaque jour à l'heure locale. Elles ne sont pas enregistrées : déclarez-les à chaque démarrage.
+
+<Snippet file="lib/docs/concepts/taches.dart" region="recurring" />

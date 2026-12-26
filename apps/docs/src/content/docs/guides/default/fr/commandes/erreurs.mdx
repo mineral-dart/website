@@ -48,3 +48,9 @@ Pour une opération qui peut échouer, attrapez l'exception, répondez au membre
 <Snippet file="lib/docs/commandes/erreurs.dart" region="catch" />
 
 `options.require` lève une `ArgumentError` si l'option manque ou n'a pas le type attendu. Cette erreur arrive dans `onCommandError` comme les autres. Voir [Options](/fr/guides/commandes/options#lire-les-valeurs).
+
+## Reconnaître une erreur de Discord
+
+Un message privé refusé et une permission manquante donnent tous les deux un statut 403. `HttpStatusException.code` donne le code d'erreur de Discord, plus précis, ou `null` si la réponse n'en a pas. Le code 50007 signale un membre qui refuse les messages privés :
+
+<Snippet file="lib/docs/commandes/erreurs.dart" region="code" />

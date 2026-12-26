@@ -1,0 +1,50 @@
+---
+title: Conditions et cooldowns
+description: Limitez l'usage d'une commande ou d'un composant avec un cooldown, une permission, un achat ou votre propre condition.
+icon: shield-check
+order: 9
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/domains/guards/ */}
+
+# Conditions et cooldowns
+
+Une condition (`Guard`) décide si une commande ou un composant s'exécute. Quand elle refuse, l'utilisateur reçoit une réponse visible de lui seul et votre handler n'est pas appelé.
+
+## Cooldown
+
+`Cooldown` laisse passer une utilisation par durée :
+
+<Snippet file="lib/docs/commandes/conditions.dart" region="cooldown" />
+
+`per` choisit qui partage le cooldown : `CooldownScope.user` (par défaut), `channel` ou `guild`. `refusal` remplace le message par défaut, qui est en anglais :
+
+<Snippet file="lib/docs/commandes/conditions.dart" region="cooldown_refusal" />
+
+Le cooldown est gardé en mémoire : il repart de zéro avec le bot.
+
+## Plusieurs conditions
+
+Les conditions s'exécutent dans l'ordre d'ajout et s'arrêtent au premier refus. Mettez `Cooldown` en dernier : il ne démarre que si les autres ont accepté.
+
+<Snippet file="lib/docs/commandes/conditions.dart" region="several" />
+
+`RequirePermissions` demande toutes les permissions de la liste, et refuse en message privé. Les administrateurs d'un serveur peuvent changer `setDefaultPermissions` dans ses paramètres, mais pas cette condition. Pour `RequirePremium`, voir [Monétisation](/fr/discord/monetisation).
+
+`addGuard` existe sur les commandes, les sous-commandes, les groupes et les menus contextuels. Les conditions d'une commande s'appliquent aussi à ses sous-commandes.
+
+## Écrire sa condition
+
+Implémentez `Guard` : renvoyez `null` pour accepter, ou le message de refus. `GuardedInteraction` donne `userId`, `guildId`, `channelId`, `roleIds`, `permissions` et `locale` sans requête.
+
+<Snippet file="lib/docs/mon_bot/lib/tickets/require_staff.dart" label="lib/tickets/require_staff.dart" />
+
+## Sur un composant
+
+Un [composant interactif](/fr/guides/composants/routage#composants-interactifs) implémente `Guarded`. La liste est lue une fois, à l'enregistrement :
+
+<Snippet file="lib/docs/mon_bot/lib/tickets/take_ticket_button.dart" label="lib/tickets/take_ticket_button.dart" />
+
+Les conditions ne s'appliquent pas aux classes d'events comme `GuildButtonClickEvent`.

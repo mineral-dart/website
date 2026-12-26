@@ -1,0 +1,50 @@
+---
+title: Guards and cooldowns
+description: Limit the use of a command or a component with a cooldown, a permission, a purchase or your own condition.
+icon: shield-check
+order: 9
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/domains/guards/ */}
+
+# Guards and cooldowns
+
+A `Guard` decides whether a command or a component runs. When it refuses, the user gets a reply only they can see and your handler is not called.
+
+## Cooldown
+
+`Cooldown` lets one use through per duration:
+
+<Snippet file="lib/docs_en/commandes/conditions.dart" region="cooldown" />
+
+`per` picks who shares the cooldown: `CooldownScope.user` (the default), `channel` or `guild`. `refusal` replaces the default message, which is in English:
+
+<Snippet file="lib/docs_en/commandes/conditions.dart" region="cooldown_refusal" />
+
+The cooldown is kept in memory: it starts again from zero with the bot.
+
+## Several guards
+
+Guards run in the order they were added and stop at the first refusal. Put `Cooldown` last: it only starts when the others accepted.
+
+<Snippet file="lib/docs_en/commandes/conditions.dart" region="several" />
+
+`RequirePermissions` needs every permission of the list, and refuses in a direct message. The administrators of a server can change `setDefaultPermissions` in its settings, but not this guard. For `RequirePremium`, see [Monetization](/en/discord/monetization).
+
+`addGuard` exists on commands, subcommands, groups and context menus. The guards of a command also apply to its subcommands.
+
+## Write your own guard
+
+Implement `Guard`: return `null` to accept, or the refusal message. `GuardedInteraction` gives `userId`, `guildId`, `channelId`, `roleIds`, `permissions` and `locale` without a request.
+
+<Snippet file="lib/docs_en/mon_bot/lib/tickets/require_staff.dart" label="lib/tickets/require_staff.dart" />
+
+## On a component
+
+An [interactive component](/en/guides/components/routing#interactive-components) implements `Guarded`. The list is read once, on registration:
+
+<Snippet file="lib/docs_en/mon_bot/lib/tickets/take_ticket_button.dart" label="lib/tickets/take_ticket_button.dart" />
+
+Guards do not apply to event classes such as `GuildButtonClickEvent`.

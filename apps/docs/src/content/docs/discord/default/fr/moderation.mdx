@@ -29,6 +29,22 @@ Les sanctions sont des méthodes de `Member`. Le bot a besoin de la permission c
 La raison de `ban` est transmise à Discord et apparaît dans le journal d'audit depuis Mineral 5.2.0. Avant, elle était ignorée.
 :::
 
+`guild.bans` gère les bannissements du serveur. `add` bannit un utilisateur qui n'est pas dans le serveur, `get` renvoie son bannissement ou `null`, `fetch` les liste, `remove` lève un bannissement :
+
+<Snippet file="lib/docs/discord/moderation.dart" region="bans" />
+
+`addAll` bannit plusieurs utilisateurs, avec une requête pour 200. Le bot a aussi besoin de `Permission.manageGuild` :
+
+<Snippet file="lib/docs/discord/moderation.dart" region="bulk_ban" />
+
+Pour un bannissement temporaire, voir [Tâches planifiées](/fr/guides/concepts/taches-planifiees).
+
+## Respecter la hiérarchie
+
+Discord empêche le bot d'agir sur un membre placé au-dessus de lui. Il ne sait pas qui a lancé la commande : c'est à vous de comparer l'auteur et la cible. `member.isAbove(other)` tient compte du propriétaire du serveur, puis du rôle le plus haut de chacun.
+
+<Snippet file="lib/docs/discord/moderation.dart" region="hierarchy" />
+
 ## Exclure temporairement
 
 `exclude` empêche le membre d'écrire, de parler en vocal et de réagir pendant `duration`. `unExclude` lève l'exclusion. Permission : `Permission.moderateMembers`.

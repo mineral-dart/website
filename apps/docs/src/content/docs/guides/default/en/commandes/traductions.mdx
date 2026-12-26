@@ -36,6 +36,12 @@ The `translation` parameter is also available on [subcommands and groups](/en/gu
 
 See [Lang](https://pub.dev/documentation/mineral/latest/mineral/Lang.html) on pub.dev for the full list.
 
+## Reply in the language of the member
+
+`ctx.locale` gives the language of the user's Discord client, and `ctx.guildLocale` the one of the server. Both are a `Lang`, or `null` when Mineral does not know the language. They exist on commands, autocomplete, buttons, menus and modals.
+
+<Snippet file="lib/docs_en/commandes/traductions.dart" region="reply" />
+
 ## From a file
 
 `Translation.file` reads translations from a JSON file. The file stores translations under `commands`, then under a key of your choice:
