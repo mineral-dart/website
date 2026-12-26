@@ -7,7 +7,7 @@ order: 4
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/button_interaction_create_packet.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/select_interaction_create_packet.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/modal_interaction_create_packet.dart, packages/core/lib/src/domains/events/event_listener.dart, packages/core/lib/src/domains/events/types/base_listenable_event.dart, packages/core/lib/src/domains/components/interactives/interactive_component_manager.dart, packages/core/lib/src/domains/components/interactives/components/interactive_component.dart, packages/core/lib/src/domains/components/interactives/components/interactive_button.dart, packages/core/lib/src/domains/components/interactives/components/interactive_modal.dart, packages/core/lib/src/domains/components/interactives/components/interactive_select_menu.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/container.dart, packages/core/lib/contracts.dart, packages/core/lib/src/domains/components/interactives/components/interactive_select_menu.dart */}
+{/* source: packages/core/lib/src/api/common/components/custom_id_pattern.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/button_interaction_create_packet.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/select_interaction_create_packet.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/modal_interaction_create_packet.dart, packages/core/lib/src/domains/events/event_listener.dart, packages/core/lib/src/domains/events/types/base_listenable_event.dart, packages/core/lib/src/domains/components/interactives/interactive_component_manager.dart, packages/core/lib/src/domains/components/interactives/components/interactive_component.dart, packages/core/lib/src/domains/components/interactives/components/interactive_button.dart, packages/core/lib/src/domains/components/interactives/components/interactive_modal.dart, packages/core/lib/src/domains/components/interactives/components/interactive_select_menu.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/container.dart, packages/core/lib/contracts.dart, packages/core/lib/src/domains/components/interactives/components/interactive_select_menu.dart */}
 
 # Routage par customId
 
@@ -24,15 +24,37 @@ Si un event et un composant interactif portent le même `customId`, les deux son
 
 | Composant | Handler avec `customId` | Handler sans `customId` |
 | --- | --- | --- |
-| Bouton | appelé si le `customId` est identique | jamais appelé |
-| Menu de sélection | appelé si le `customId` est identique | jamais appelé |
-| Modale | appelé si le `customId` est identique | appelé pour toutes les modales |
+| Bouton | appelé si le `customId` correspond | jamais appelé |
+| Menu de sélection | appelé si le `customId` correspond | jamais appelé |
+| Modale | appelé si le `customId` correspond | appelé pour toutes les modales |
 
-La comparaison est une égalité stricte : ni préfixe, ni motif. Un `customId` qui contient une donnée variable, par exemple `ticket:42`, ne peut être reçu que par un handler déclaré avec `ticket:42`. Prévoyez un `customId` fixe par action, comme l'exemple [poll](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/poll) avec `poll_vote:yes` et `poll_vote:no`.
+Le `customId` du handler est un texte fixe, comme dans l'exemple [poll](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/poll) avec `poll_vote:yes` et `poll_vote:no`, ou un motif avec des paramètres. Voir [Paramètres dans le customId](#paramètres-dans-le-customid).
 
 Plusieurs handlers peuvent écouter le même `customId` : tous sont appelés. Une erreur levée dans l'un est écrite dans le logger et transmise à `client.onEventError`, les autres continuent.
 
 Le `customId` se redéfinit en classe (`String? get customId => '…'`) ou se passe en paramètre aux méthodes de `client.events`. Voir [Filtrer par customId](/fr/guides/events/ecouter#filtrer-par-customid).
+
+## Paramètres dans le customId
+
+Un bouton « Fermer » envoyé dans chaque ticket doit dire quel ticket fermer. `CustomIdPattern` place cette donnée dans le `customId`, et un seul handler reçoit les clics de tous les tickets :
+
+<Snippet file="lib/docs/mon_bot/lib/tickets/close_ticket_button.dart" label="lib/tickets/close_ticket_button.dart" />
+
+1. **Le motif** : `CustomIdPattern('ticket:close:{ticketId}')`. Un paramètre s'écrit entre accolades.
+2. **À l'envoi** : `build` remplace les paramètres. Le bouton du ticket 42 porte `ticket:close:42`.
+3. **Dans le handler** : `customId` renvoie `closeTicket.pattern`, et `parse(ctx.customId)` relit les valeurs. `require<T>` les convertit en `String`, `Snowflake`, `int` ou `bool`.
+
+En fonction, passez `customId: closeTicket.pattern` à la méthode de `client.events`. Un motif fonctionne pour les boutons, les menus de sélection, les modales et les composants interactifs.
+
+Les règles à connaître :
+
+- Une valeur contient au moins un caractère, et jamais `:`, `{` ou `}`.
+- Un `customId` fait 100 caractères au plus, valeurs comprises. `build` lève une `InvalidComponentException` si une valeur manque, est interdite ou rend le `customId` trop long.
+- `parse` lève une `InvalidComponentException` si le `customId` ne correspond pas au motif. `require` lève une `ArgumentError` si le paramètre n'existe pas ou n'a pas le type demandé.
+
+:::callout{variant="warning"}
+Un `customId` est lisible par toute personne qui voit le composant : n'y mettez pas de secret. Vérifiez dans le handler que le membre a le droit de faire l'action.
+:::
 
 ## Composants interactifs
 
@@ -54,6 +76,8 @@ Enregistrez les composants avec `client.register`, comme une commande ou un even
 
 Mineral range les composants par `customId`. Enregistrer un deuxième composant avec le même `customId` remplace le premier.
 
+Un composant interactif accepte aussi un [motif](#paramètres-dans-le-customid) : son `customId` renvoie `pattern`. `build()` ne prend pas de paramètre : ajoutez à la classe une méthode qui construit le composant avec ses valeurs. Un composant dont le `customId` est exactement celui reçu passe avant un motif. Si plusieurs motifs correspondent, Mineral appelle le premier composant enregistré.
+
 ### Utiliser un composant enregistré
 
 `client.components.get<T>(customId)` renvoie le composant enregistré. Appelez `build()` pour l'ajouter à un message :
@@ -64,7 +88,7 @@ Hors du client, le mixin `Components`, importé depuis `package:mineral/containe
 
 <Snippet file="lib/docs/mon_bot/lib/game_night/event_announcer.dart" label="lib/game_night/event_announcer.dart" />
 
-Si aucun composant ne porte ce `customId`, `get` lève une `InvalidComponentException`.
+`get` trouve aussi un composant par son motif : `get<T>('ticket:close:42')` renvoie le composant déclaré avec `ticket:close:{ticketId}`. Si aucun composant ne correspond, `get` lève une `InvalidComponentException`.
 
 ### Le contexte reçu
 

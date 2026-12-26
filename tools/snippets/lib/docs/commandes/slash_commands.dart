@@ -78,6 +78,29 @@ void registerContexts(Client client) {
   // #endregion
 }
 
+void registerDefaultPermissions(Client client) {
+  // #region default_permissions
+  client.commands.declare((command) {
+    command
+      ..setName('ban')
+      ..setDescription('Bannir un membre')
+      ..setDefaultPermissions([Permission.banMembers])
+      ..addOption(
+        Option.user(name: 'member', description: 'Member', required: true),
+      )
+      ..setHandle((GuildCommandContext ctx, CommandOptions options) async {
+        final member = options.require<Member>('member');
+        await member.ban();
+
+        await ctx.interaction.reply(
+          builder: MessageBuilder.text('${member.username} a été banni.'),
+          ephemeral: true,
+        );
+      });
+  });
+  // #endregion
+}
+
 void registerChannelPermissions(Client client) {
   // #region channel_permissions
   client.commands.declare((command) {

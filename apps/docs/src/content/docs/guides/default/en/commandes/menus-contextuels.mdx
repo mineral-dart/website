@@ -41,6 +41,6 @@ There is no functional form: register the classes with `client.register`.
 
 <Snippet file="lib/docs_en/commandes/menus_contextuels.dart" region="register" before="minimal" beforeFile="lib/docs_en/concepts/client.dart" />
 
-Like a slash command, a context menu is a server command by default. `setContext`, `setIntegrationTypes` and `setInteractionContexts` work as they do on a [slash command](/en/guides/commands/slash-commands#server-commands-and-global-commands). Without `setHandle`, registration throws an `InvalidCommandException`.
+Like a slash command, a context menu is a server command by default. `setContext`, `setIntegrationTypes` and `setInteractionContexts` work as they do on a [slash command](/en/guides/commands/slash-commands#server-commands-and-global-commands), and `setDefaultPermissions` keeps the menu for the members who have [certain permissions](/en/guides/commands/slash-commands#default-permissions). Without `setHandle`, registration throws an `InvalidCommandException`.
 
 For the full list of members, see [UserCommandContext](https://pub.dev/documentation/mineral/latest/mineral/UserCommandContext-class.html) and [MessageCommandContext](https://pub.dev/documentation/mineral/latest/mineral/MessageCommandContext-class.html) on pub.dev.

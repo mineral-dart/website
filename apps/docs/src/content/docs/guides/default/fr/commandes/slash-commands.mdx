@@ -81,7 +81,7 @@ Une option de salon donne aussi les permissions du bot et de la personne qui a l
 
 ## Commandes de serveur et commandes globales
 
-Par défaut, une commande est une commande de serveur (`CommandContextType.guild`). Mineral l'envoie à Discord pour chaque serveur du bot, à la réception de l'event `GUILD_CREATE`. Si la liste des commandes n'a pas changé pour un serveur, Mineral ne la renvoie pas tant que le processus tourne.
+Par défaut, une commande est une commande de serveur (`CommandContextType.guild`). Mineral l'envoie à Discord pour chaque serveur du bot, à la réception de l'event `GUILD_CREATE`. Si la liste des commandes n'a pas changé pour un serveur, Mineral ne la renvoie pas tant que le processus tourne. Au démarrage, l'envoi se fait pour 25 serveurs à la fois. `guildCreate` est émis avant cet envoi : quand votre handler s'exécute, les commandes du serveur ne sont pas forcément encore disponibles.
 
 Une commande globale (`CommandContextType.global`) est envoyée une seule fois, à la réception de l'event `READY`. Elle peut être utilisée sur un serveur comme en message privé. Son handler peut donc recevoir un `GuildCommandContext` ou un `GlobalCommandContext` : typez-le avec `CommandContext` et distinguez les cas.
 
@@ -99,6 +99,22 @@ Si le handler d'une commande globale est typé `GuildCommandContext`, son appel 
 
 :::callout{variant="warning"}
 Avec `ApplicationIntegrationType.userInstall`, un membre peut utiliser la commande sur un serveur où le bot n'est pas. L'interaction porte alors un serveur, et Mineral prépare un `GuildCommandContext` en lisant le serveur. Cette lecture risque d'échouer pour un serveur que le bot n'a pas rejoint : le handler n'est alors pas appelé, et l'erreur arrive dans `onCommandError`. Testez ce cas avant de vous y fier.
+:::
+
+## Permissions par défaut
+
+`setDefaultPermissions` réserve une commande aux membres qui ont certaines permissions. Les autres ne la voient pas dans Discord :
+
+<Snippet file="lib/docs/commandes/slash_commands.dart" region="default_permissions" />
+
+- Le membre doit avoir **toutes** les permissions de la liste.
+- Une liste vide réserve la commande aux administrateurs.
+- Sans appel à `setDefaultPermissions`, tout le monde peut utiliser la commande.
+
+La règle porte sur la commande entière, sous-commandes comprises.
+
+:::callout{variant="warning"}
+C'est une valeur par défaut. Les administrateurs d'un serveur peuvent la changer dans les paramètres du serveur, et Discord l'ignore en message privé. Si une action ne doit jamais être faite par un membre sans permission, vérifiez aussi la permission dans le handler.
 :::
 
 Pour la liste complète des membres, voir [CommandDeclarationBuilder](https://pub.dev/documentation/mineral/latest/mineral/CommandDeclarationBuilder-class.html) sur pub.dev.

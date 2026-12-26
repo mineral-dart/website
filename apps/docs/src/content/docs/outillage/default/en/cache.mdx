@@ -15,6 +15,8 @@ Without a cache, Mineral queries the Discord REST API every time it reads a serv
 
 Since Mineral 5.3.0, the cache is kept up to date by dedicated listeners that read the content of the packet received from the gateway and the cache, with no REST request. They run even when no handler listens to the matching event. A packet without a handler therefore no longer fills the cache through REST requests.
 
+The packets of a server are applied to the cache in the order Discord sent them: an older change does not overwrite a newer one. See [Order of events](/en/guides/events/listening#order-of-events).
+
 Some features need a cache: [voice events](/en/discord/voice#voice-events) compare a member's new state with the previous one, read from the cache.
 
 Both bundled caches live in the `mineral_cache` package:

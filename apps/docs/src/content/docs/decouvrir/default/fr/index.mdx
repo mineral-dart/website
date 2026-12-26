@@ -39,7 +39,7 @@ Les appels HTTP vers l'API de Discord. Les données reçues arrivent dans votre 
 Chaque commande slash arrive dans le handler qui l'a déclarée. Chaque clic de bouton ou envoi de modale arrive dans la classe qui déclare son `customId`.
 :::
 :::card{label="Limites de débit" icon="lucide:gauge"}
-Les requêtes REST passent par une file par route. Quand Discord répond 429, Mineral attend le délai indiqué puis renvoie la requête.
+Les requêtes REST passent par une file par route, et le bot ne dépasse pas 50 requêtes par seconde au total. Quand Discord répond 429, Mineral attend le délai indiqué puis renvoie la requête.
 :::
 :::card{label="Cache" icon="lucide:database"}
 Avec le paquet `mineral_cache`, en mémoire ou dans Redis. Une lecture passe d'abord par le cache, et l'appel REST n'a lieu que si l'entité n'y est pas.

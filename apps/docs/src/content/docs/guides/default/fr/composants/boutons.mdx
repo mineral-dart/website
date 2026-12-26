@@ -48,7 +48,7 @@ En fonction, passez le `customId` à `client.events.guild.buttonClick` :
 <Snippet file="lib/docs/composants/boutons.dart" region="functional" />
 
 :::callout{variant="warning"}
-Mineral compare le `customId` du handler à celui du bouton cliqué. Un handler de bouton sans `customId` n'est jamais appelé. La comparaison est exacte : `poll_vote:yes` et `poll_vote:no` demandent deux handlers. Voir [Routage par customId](/fr/guides/composants/routage).
+Mineral compare le `customId` du handler à celui du bouton cliqué. Un handler de bouton sans `customId` n'est jamais appelé. `poll_vote:yes` et `poll_vote:no` demandent deux handlers. Pour qu'un seul handler reçoive `ticket:close:42` et `ticket:close:43`, utilisez un `CustomIdPattern` : voir [Paramètres dans le customId](/fr/guides/composants/routage#paramètres-dans-le-customid).
 :::
 
 ## Le contexte du clic

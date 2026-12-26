@@ -81,7 +81,7 @@ A channel option also gives the permissions of the bot and of the person who ran
 
 ## Server commands and global commands
 
-By default, a command is a server command (`CommandContextType.guild`). Mineral sends it to Discord for each of the bot's servers when it receives the `GUILD_CREATE` event. If a server's command list has not changed, Mineral does not send it again for as long as the process runs.
+By default, a command is a server command (`CommandContextType.guild`). Mineral sends it to Discord for each of the bot's servers when it receives the `GUILD_CREATE` event. If a server's command list has not changed, Mineral does not send it again for as long as the process runs. At startup, commands are sent to 25 servers at a time. `guildCreate` is emitted before they are sent: when your handler runs, the server's commands may not be available yet.
 
 A global command (`CommandContextType.global`) is sent once, when the `READY` event arrives. It can be used in a server as well as in a direct message. Its handler may therefore receive a `GuildCommandContext` or a `GlobalCommandContext`: type it as `CommandContext` and handle each case.
 
@@ -99,6 +99,22 @@ If a global command's handler is typed `GuildCommandContext`, the call fails whe
 
 :::callout{variant="warning"}
 With `ApplicationIntegrationType.userInstall`, a member can use the command in a server the bot is not in. The interaction then carries a server, and Mineral builds a `GuildCommandContext` by fetching the server. That fetch may fail for a server the bot has not joined, in which case the handler is not called and the error reaches `onCommandError`. Test this case before relying on it.
+:::
+
+## Default permissions
+
+`setDefaultPermissions` keeps a command for the members who have certain permissions. The others do not see it in Discord:
+
+<Snippet file="lib/docs_en/commandes/slash_commands.dart" region="default_permissions" />
+
+- The member must have **all** the permissions in the list.
+- An empty list keeps the command for administrators.
+- Without a call to `setDefaultPermissions`, everyone can use the command.
+
+The rule covers the whole command, subcommands included.
+
+:::callout{variant="warning"}
+This is a default value. The administrators of a server can change it in the server settings, and Discord ignores it in direct messages. If a member without the permission must never perform an action, check the permission in the handler as well.
 :::
 
 For the full list of members, see [CommandDeclarationBuilder](https://pub.dev/documentation/mineral/latest/mineral/CommandDeclarationBuilder-class.html) on pub.dev.

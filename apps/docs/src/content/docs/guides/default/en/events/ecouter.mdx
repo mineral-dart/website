@@ -57,9 +57,20 @@ You can register several handlers for the same event, as classes or as functions
 
 Since Mineral 5.3.0, an event that nobody listens to costs nothing: Mineral does not build it and does not make the requests that come with it. A handler added or removed at runtime counts from the next packet. A configured cache stays up to date without a handler.
 
+## Order of events
+
+With a [cache](/en/tooling/cache), Mineral follows Discord's sending order for the packets of the same server, or of the same direct message channel. A packet that changes the cache (member, message, channel, role…) is processed before the next ones. If a member is changed twice in a row, the `before` of the second `memberUpdate` is therefore the state left by the first.
+
+- Servers do not wait for each other.
+- A slow handler does not delay the next events: Mineral does not wait for a handler to finish before calling the next one.
+- Interactions (commands, buttons, menus, modals) never wait.
+- A packet holds back the next ones for 10 seconds at most.
+
+Without a cache, Mineral does not guarantee the order.
+
 ## Filter by customId
 
-Button, select menu and modal events carry the component's `customId`. A handler can receive only the interactions for a given `customId`.
+Button, select menu and modal events carry the component's `customId`. A handler can receive only the interactions for a given `customId`, or for all those that follow a [pattern](/en/guides/components/routing#parameters-in-the-customid) such as `ticket:close:{ticketId}`.
 
 In a class, override `customId`:
 

@@ -39,7 +39,7 @@ HTTP calls to the Discord API. The data you receive reaches your code as typed D
 Each slash command reaches the handler that declared it. Each button click or modal submission reaches the class that declares its `customId`.
 :::
 :::card{label="Rate limits" icon="lucide:gauge"}
-REST requests go through one queue per route. When Discord answers 429, Mineral waits for the given delay, then sends the request again.
+REST requests go through one queue per route, and the bot stays within 50 requests per second in total. When Discord answers 429, Mineral waits for the given delay, then sends the request again.
 :::
 :::card{label="Cache" icon="lucide:database"}
 With the `mineral_cache` package, in memory or in Redis. A read goes through the cache first, and the REST call only happens if the entity is not there.
