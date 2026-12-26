@@ -7,7 +7,7 @@ order: 3
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/domains/events/contracts/common_events.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, packages/core/lib/src/domains/events/contracts/private_events.dart, packages/core/lib/src/domains/events/event_bucket.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/domains/events/buckets/private_bucket.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/channel_delete_packet.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/button_interaction_create_packet.dart, packages/core/lib/src/domains/events/contracts/voice_status_events.dart, packages/core/lib/src/api/guild/channel_info.dart */}
+{/* source: packages/core/lib/src/domains/events/contracts/common_events.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, packages/core/lib/src/domains/events/contracts/private_events.dart, packages/core/lib/src/domains/events/event_bucket.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/domains/events/buckets/private_bucket.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/channel_delete_packet.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/button_interaction_create_packet.dart, packages/core/lib/src/domains/events/contracts/voice_status_events.dart, packages/core/lib/src/api/guild/channel_info.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/thread_members_update_packet.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/thread_update_packet.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/thread_delete_packet.dart */}
 
 {/* Tables generated from the core contract and bucket files: cd tools/snippets && dart run tool/events_table.dart */}
 
@@ -63,7 +63,7 @@ For details on each type, see the [API documentation](https://pub.dev/documentat
 | `GuildMemberAddEvent` | `events.guild.memberAdd` | `Member member, Guild guild` |
 | `GuildMemberChunkEvent` | `events.guild.memberChunk` | `Guild guild, List<Member> members` |
 | `GuildMemberRemoveEvent` | `events.guild.memberRemove` | `User? user, Guild guild` |
-| `GuildMemberUpdateEvent` | `events.guild.memberUpdate` | `Guild guild, Member after, Member before` |
+| `GuildMemberUpdateEvent` | `events.guild.memberUpdate` | `Guild guild, Member? before, Member after` |
 | `GuildMessageCreateEvent` | `events.guild.messageCreate` | `GuildMessage message` |
 | `GuildMessageUpdateEvent` | `events.guild.messageUpdate` | `GuildMessage? before, GuildMessage after` |
 | `GuildMessageDeleteEvent` | `events.guild.messageDelete` | `Guild guild, GuildChannel channel, Snowflake messageId, Message? message` |
@@ -121,6 +121,10 @@ For details on each type, see the [API documentation](https://pub.dev/documentat
 
 For `GuildModalSubmitEvent`, `T` is the type of the modal data, which you choose: for example `GuildModalSubmitEvent<Map<String, dynamic>>` (see [Receive the responses](/en/guides/components/modals#receive-the-responses)).
 
+Since Mineral 5.3.0, `memberUpdate` receives `(guild, before, after)`, like the other update events. It used to be `(guild, after, before)`. `before` is `null` when the member was not cached: Discord only sends the new state. A function without parameter types does not make the compiler report the swap: check the order.
+
+Likewise, `before` is `null` in `channelUpdate` and `threadUpdate`, and `thread` in `threadDelete`, when the channel or thread was not cached. With a cache, `threadUpdate` and `threadDelete` are emitted even then. Before Mineral 5.3.0, they were not emitted for a thread missing from the cache.
+
 ## Voice channel status and thread sync
 
 Three server events come on top of the ones in the table:
@@ -129,7 +133,7 @@ Three server events come on top of the ones in the table:
 - `voiceChannelStartTimeUpdate`: the start time of a voice channel's session changes (`startTime`);
 - `channelInfo` (class `GuildChannelInfoEvent`): the answer to `guild.requestChannelInfo()`, with one `ChannelInfo` per channel (`channelId`, `status`, `voiceStartTime`).
 
-`threadListSync` fires when Discord sends back the list of a server's active threads, and `threadMemberUpdate` when a thread member is updated.
+`threadListSync` fires when Discord sends back the list of a server's active threads, and `threadMemberUpdate` when a thread member is updated. `threadMemberRemove` fires when a member leaves a thread. It was never emitted before Mineral 5.3.0.
 
 <Snippet file="lib/docs_en/events/liste.dart" region="voice_status" />
 

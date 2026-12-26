@@ -7,7 +7,7 @@ order: 0
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/domains/commands/contexts/guild_command_context.dart, packages/core/lib/src/domains/commands/command_context.dart, packages/core/lib/src/api/guild/guild.dart, packages/core/lib/src/api/guild/managers/member_manager.dart, packages/core/lib/src/api/guild/managers/role_manager.dart, packages/core/lib/src/api/guild/managers/channel_manager.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/member_part.dart, packages/core/lib/src/infrastructure/internals/datastore/request_bucket.dart */}
+{/* source: packages/core/lib/src/domains/commands/contexts/guild_command_context.dart, packages/core/lib/src/domains/commands/command_context.dart, packages/core/lib/src/api/guild/guild.dart, packages/core/lib/src/api/guild/managers/member_manager.dart, packages/core/lib/src/api/guild/managers/role_manager.dart, packages/core/lib/src/api/guild/managers/channel_manager.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/member_part.dart, packages/core/lib/src/infrastructure/internals/datastore/request_bucket.dart, packages/core/lib/src/domains/common/utils/not_found.dart, packages/core/lib/src/infrastructure/io/exceptions/http_status_exception.dart */}
 
 # Travailler avec Discord
 
@@ -38,7 +38,7 @@ Si un cache est branché sur le client, les méthodes `get` le lisent d'abord. `
 Sans cache, chaque lecture passe par l'API REST. Voir [Le client](/fr/guides/concepts/client#encodage-cache-et-logger).
 
 :::callout{variant="info"}
-Si Discord répond par une erreur, par exemple un identifiant inconnu, l'appel lève une exception. Il ne renvoie pas `null`.
+Depuis Mineral 5.3.0, `get` renvoie `null` quand Discord répond 404, par exemple pour un identifiant inconnu. Avant, l'appel levait une exception. Cela vaut pour les membres, rôles, emojis, stickers, règles, salons, événements planifiés, messages et emojis d'application. Toute autre erreur lève une `HttpStatusException`, qui donne `statusCode`.
 :::
 
 ## Les guides

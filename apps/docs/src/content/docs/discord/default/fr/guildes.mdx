@@ -49,7 +49,7 @@ Le bot a besoin de la permission `Permission.manageGuilds`. `setSystemChannel`, 
 
 ## Événements planifiés
 
-`guild.scheduledEvents` liste, crée, modifie et supprime les événements planifiés du serveur. L'exemple `scheduled_events` liste les événements dans une sous-commande :
+`guild.scheduledEvents` liste, crée, modifie et supprime les événements planifiés du serveur. `get` renvoie `null` si l'événement n'existe pas. L'exemple `scheduled_events` liste les événements dans une sous-commande :
 
 <Snippet file="lib/docs/discord/guildes.dart" region="scheduled_list" />
 
@@ -78,7 +78,7 @@ L'event `inviteCreate` donne un `Invite`. Une invitation peut être réservée �
 Discord traite les listes volumineuses en tâche de fond : `invite.fetchTargetUsersJobStatus` renvoie l'avancement (`status`, `processedUsers` sur `totalUsers`, `errorMessage` en cas d'échec).
 
 :::callout{variant="info"}
-Mineral 5.2.0 n'a pas de méthode de haut niveau pour créer une invitation. Les paramètres `roleIds` (rôles donnés à l'arrivée) et `targetUserIds` sont acceptés par `create` de la partie `invite` du datastore (`DataStoreContract`), une couche de bas niveau.
+Mineral 5.3.0 n'a pas de méthode de haut niveau pour créer une invitation. Les paramètres `roleIds` (rôles donnés à l'arrivée) et `targetUserIds` sont acceptés par `create` de la partie `invite` du datastore (`DataStoreContract`), une couche de bas niveau.
 :::
 
 ## Exemples

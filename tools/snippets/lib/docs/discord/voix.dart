@@ -106,3 +106,9 @@ void requestChannelInfo(Client client, Guild guild) {
   guild.requestChannelInfo();
   // #endregion
 }
+
+Future<void> voiceChat(GuildVoiceChannel channel) async {
+  // #region channel_send
+  await channel.send(MessageBuilder.text('La session commence.'));
+  // #endregion
+}

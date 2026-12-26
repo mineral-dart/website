@@ -7,7 +7,7 @@ order: 4
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/button_interaction_create_packet.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/select_interaction_create_packet.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/modal_interaction_create_packet.dart, packages/core/lib/src/domains/events/event_listener.dart, packages/core/lib/src/domains/events/types/base_listenable_event.dart, packages/core/lib/src/domains/components/interactives/interactive_component_manager.dart, packages/core/lib/src/domains/components/interactives/components/interactive_component.dart, packages/core/lib/src/domains/components/interactives/components/interactive_button.dart, packages/core/lib/src/domains/components/interactives/components/interactive_modal.dart, packages/core/lib/src/domains/components/interactives/components/interactive_select_menu.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/container.dart, packages/core/lib/contracts.dart */}
+{/* source: packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/button_interaction_create_packet.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/select_interaction_create_packet.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/modal_interaction_create_packet.dart, packages/core/lib/src/domains/events/event_listener.dart, packages/core/lib/src/domains/events/types/base_listenable_event.dart, packages/core/lib/src/domains/components/interactives/interactive_component_manager.dart, packages/core/lib/src/domains/components/interactives/components/interactive_component.dart, packages/core/lib/src/domains/components/interactives/components/interactive_button.dart, packages/core/lib/src/domains/components/interactives/components/interactive_modal.dart, packages/core/lib/src/domains/components/interactives/components/interactive_select_menu.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/container.dart, packages/core/lib/contracts.dart, packages/core/lib/src/domains/components/interactives/components/interactive_select_menu.dart */}
 
 # Routing by customId
 
@@ -83,7 +83,7 @@ For a menu, `SelectMenu.text` returns a `SelectMenu` with no specific type. Impl
 <Snippet file="lib/docs_en/mon_bot/lib/topics/topic_menu.dart" label="lib/topics/topic_menu.dart" />
 
 :::callout{variant="warning"}
-In Mineral 5.1.0, member, role and channel menus pass values of varying types to an interactive menu (lazy `Iterable`s, lists of nullable entities). For these menus, prefer the events from [Select menus](/en/guides/components/select-menus), whose values are typed lists.
+In Mineral 5.3.0, member, role and channel menus pass values of varying types to an interactive menu (lazy `Iterable`s, lists of nullable entities). For these menus, prefer the events from [Select menus](/en/guides/components/select-menus), whose values are typed lists.
 :::
 
 An error thrown in `handle` is caught and written to the logger. The bot keeps running.

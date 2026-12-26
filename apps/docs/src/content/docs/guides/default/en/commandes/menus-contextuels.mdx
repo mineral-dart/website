@@ -20,6 +20,8 @@ A context menu is a command with no input. Members find it in the **Apps** menu 
 The handler receives a `UserCommandContext`:
 
 - **`target`**: the targeted user (`User`).
+- **`user`**: the user who ran the command.
+- **`member`**: the member who ran the command, or `null` outside a server.
 - **`targetMember`**: the matching member in the server, or `null` outside a server.
 - **`guild`**: the server, or `null` outside a server.
 
@@ -27,7 +29,9 @@ The handler receives a `UserCommandContext`:
 
 <Snippet file="lib/docs_en/mon_bot/lib/quote/quote_command.dart" label="lib/quote/quote_command.dart" />
 
-The handler receives a `MessageCommandContext`. `target` is the targeted message (`Message`), and `guild` is the server or `null`.
+The handler receives a `MessageCommandContext`. `target` is the targeted message (`Message`), and `guild` is the server or `null`. As on `UserCommandContext`, `user` and `member` are the person who ran the command.
+
+`user` and `member` exist since Mineral 5.3.0.
 
 ## Name and registration
 

@@ -7,7 +7,7 @@ order: 2
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/infrastructure/internals/environment/app_env.dart, packages/core/lib/src/domains/client/client_builder.dart, packages/core/lib/src/domains/services/logger/log_level.dart, packages/core/lib/src/infrastructure/internals/wss/encoding_strategies/websocket_encoder.dart, packages/core/lib/api.dart, packages/core/pubspec.yaml (env_guard ^1.3.2); paquet env_guard 1.3.3 (lib/src/env.dart, lib/src/env_parser.dart) */}
+{/* source: packages/core/lib/src/infrastructure/internals/environment/app_env.dart, packages/core/lib/src/domains/client/client_builder.dart, packages/core/lib/src/domains/services/logger/log_level.dart, packages/core/lib/src/infrastructure/internals/wss/encoding_strategies/websocket_encoder.dart, packages/core/lib/api.dart, packages/core/pubspec.yaml (env_guard ^1.3.4); paquet env_guard 1.3.4 (lib/src/env.dart, lib/src/env_parser.dart) */}
 
 # Environnement
 
@@ -54,7 +54,7 @@ Une ligne `DART_ENV=production` écrite dans `.env` ne sélectionne donc pas `.e
 Les variables du processus sont lues en plus du fichier, et l'emportent sur lui. Un `TOKEN` défini dans le processus remplace celui de `.env`. Sans fichier `.env`, toutes les variables obligatoires doivent venir du processus. C'est le cas courant dans un conteneur.
 
 :::callout{variant="info"}
-Le paquet `env_guard` lit les fichiers `.env` pour Mineral, et son comportement dépend de la version résolue dans votre `pubspec.lock`. Cette page décrit `env_guard` 1.3.3. Avec la 1.3.2, une variable de Mineral définie dans le processus lève une erreur dès qu'un fichier `.env` existe, et `DART_ENV` doit figurer dans le fichier (voir [#549](https://github.com/mineral-dart/mineral/issues/549)).
+Le paquet `env_guard` lit les fichiers `.env` pour Mineral. Depuis Mineral 5.3.0, `env_guard` 1.3.4 est requis, et un bot qui appelle `validateEnvironmentOf` démarre avec une configuration lue dans les variables du processus, comme dans Docker. Avant, ce bot échouait au démarrage. Sur une version plus ancienne de Mineral, le comportement dépend de la version d'`env_guard` résolue dans votre `pubspec.lock` : avec la 1.3.2, une variable de Mineral définie dans le processus lève une erreur dès qu'un fichier `.env` existe, et `DART_ENV` doit figurer dans le fichier (voir [#549](https://github.com/mineral-dart/mineral/issues/549)).
 :::
 
 ## Lire une variable de Mineral

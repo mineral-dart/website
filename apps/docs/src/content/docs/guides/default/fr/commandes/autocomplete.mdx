@@ -32,6 +32,12 @@ La fonction reçoit un `AutocompleteContext` :
 - **`name`** : le nom de l'option en cours de saisie.
 - **`value`** : le texte déjà tapé. C'est toujours une `String`, même pour une option `integer` ou `double`.
 - **`options`** : les autres options déjà remplies, indexées par nom.
+- **`interactionId`** et **`userId`** : les identifiants de l'interaction et de la personne qui tape, ou `null` si Discord n'en envoie pas.
+- **`member`** : le membre qui tape, ou `null` en dehors d'un serveur.
+- **`user`** : l'utilisateur qui tape, ou `null` sur un serveur. Utilisez `member` sur un serveur.
+- **`guild`** : le serveur, ou `null` en message privé ou si sa lecture échoue.
+
+`interactionId`, `userId`, `member`, `user` et `guild` existent depuis Mineral 5.3.0.
 
 `options` permet d'adapter les suggestions aux autres champs, par exemple proposer les villes du pays choisi :
 

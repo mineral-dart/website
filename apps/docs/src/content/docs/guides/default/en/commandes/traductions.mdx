@@ -19,7 +19,7 @@ Discord shows a command's name and description in the member's language, provide
 
 <Snippet file="lib/docs_en/commandes/traductions.dart" region="inline" />
 
-`setName` reads the `name` key, `setDescription` reads the `description` key. On the main command, Mineral checks translated names against the same rules as the default name, and throws a `CommandNameException` if one of them is invalid.
+`setName` reads the `name` key, `setDescription` reads the `description` key. On the main command, subcommands and groups, Mineral checks translated names against the same rules as the default name, and throws a `CommandNameException` if one of them is invalid. Since Mineral 5.3.0, it sends them to Discord in lowercase.
 
 The `translation` parameter is also available on [subcommands and groups](/en/guides/commands/subcommands) and on the name of [context menus](/en/guides/commands/context-menus).
 

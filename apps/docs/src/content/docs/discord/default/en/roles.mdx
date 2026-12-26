@@ -15,7 +15,7 @@ A server's roles are in `guild.roles`. A member's roles are in `member.roles`. T
 
 ## List roles
 
-`fetch` returns all of the server's roles, keyed by ID. `get` returns a single one:
+`fetch` returns all of the server's roles, keyed by ID. `get` returns a single one, or `null` if it does not exist:
 
 <Snippet file="lib/docs_en/discord/roles.dart" region="list" />
 
@@ -33,7 +33,7 @@ Permissions are the values of the `Permission` enum. `Color` provides a palette 
 
 <Snippet file="lib/docs_en/discord/roles.dart" region="update" />
 
-`setName`, `setColor`, `setHoist`, `setUnicodeEmoji` and `setMentionable` change a single field. Their reason is a positional parameter: `role.setName('Team', null)`.
+`setName`, `setColor`, `setHoist`, `setUnicodeEmoji` and `setMentionable` change a single field. Their reason is the named parameter `reason`: `role.setName('Team', reason: 'Rename')`. Before Mineral 5.3.0, it was positional.
 
 ## Gradient and holographic colors
 

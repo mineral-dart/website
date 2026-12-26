@@ -25,7 +25,7 @@ Vos commandes, vos classes d'events et vos composants, enregistrés sur `bot.cli
 
 ## Installer
 
-Ajoutez le paquet depuis le dépôt GitHub, à côté de `test`. `ref` fixe le commit utilisé ; sans `ref`, vous suivez la branche `main`. Les simulateurs exécutent la version de `mineral` que votre projet résout : prenez Mineral 5.2.0 ou plus récent.
+Ajoutez le paquet depuis le dépôt GitHub, à côté de `test`. `ref` fixe le commit utilisé ; sans `ref`, vous suivez la branche `main`. Les simulateurs exécutent la version de `mineral` que votre projet résout : prenez Mineral 5.3.0 ou plus récent.
 
 <Snippet file="docs/outillage/tests_pubspec.yaml" lang="yaml" label="pubspec.yaml" />
 
@@ -44,11 +44,13 @@ Lancez les tests avec la commande habituelle :
 ## Ce que vous pouvez simuler et vérifier
 
 - **Simuler** : `simulateCommand` (avec `options:` pour les valeurs d'options, et un chemin comme `mod.ban` pour une sous-commande), `simulateButton`, `simulateModalSubmit` (avec `fields:`), `simulateMemberJoin`, et `simulateGateway` pour n'importe quel event brut. `channel:` choisit le salon. Le DSL `whenCommand`, `whenButton`, `whenModalSubmit` et `whenMemberJoins` enchaîne la simulation et la vérification.
-- **Vérifier** : `bot.actions` liste les effets enregistrés : `sentMessages`, `interactionReplies`, `modals`, `bans`, `roleAssignments`, `roleRemovals`, `messageEdits`, `messageDeletions`, et `all` dans l'ordre chronologique. Les matchers `isMessageSent`, `isInteractionReplied`, `isModalShown`, `isMemberBanned`, `isRoleAssigned` et `isRoleRemoved` les comparent.
+- **Vérifier** : `bot.actions` liste les effets enregistrés : `sentMessages`, `interactionReplies`, `modals`, `bans`, `memberEdits`, `roleAssignments`, `roleRemovals`, `messageEdits`, `messageDeletions`, et `all` dans l'ordre chronologique. Les matchers `isMessageSent`, `isInteractionReplied`, `isModalShown`, `isMemberBanned`, `isRoleAssigned` et `isRoleRemoved` les comparent.
 - **Construire des données** : `TestUserBuilder`, `TestGuildBuilder`, `TestRoleBuilder`, `TestChannelBuilder` et `TestMemberBuilder` créent des données de test. `bot.dataStore.seed` les place dans le stockage en mémoire.
 - **Erreurs** : une exception levée par un handler ne fait pas échouer le test. Elle est rangée dans `bot.errors`. Un paquet que Mineral ne sait pas traiter (un serveur inconnu dans `simulateGateway`, par exemple) fait lever une `StateError` au simulateur.
 
 Les handlers lisent les serveurs, membres, rôles, salons et utilisateurs par le datastore. Ces appels `GET` sont servis par les données que vous avez placées avec `bot.dataStore.seed` ; un identifiant inconnu répond `404`, comme Discord. Les simulateurs fournissent d'eux-mêmes l'utilisateur, son membre, le serveur et un salon : n'ajoutez que ce que votre test vérifie.
+
+Le datastore applique aussi les actions enregistrées au membre placé avec `seed` : un `MemberEdited` met à jour son pseudo, ses flags, ses états mute et deafen et son exclusion. `member.edit`, `member.exclude` et les autres méthodes qui modifient un membre fonctionnent dans un test, et `bot.dataStore.member(id, in_: guild)` relit le résultat.
 
 ## Listeners de test
 

@@ -7,7 +7,7 @@ order: 5
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/api/guild/managers/channel_manager.dart, packages/core/lib/src/api/common/builder/channel_builder.dart, packages/core/lib/src/api/guild/channels/guild_channel.dart, packages/core/lib/src/api/common/channel_flag.dart, packages/core/lib/src/api/common/channel_properties.dart, packages/core/lib/src/api/private/user.dart, packages/core/lib/src/api/guild/channels/guild_text_channel.dart, packages/core/lib/src/api/guild/channels/guild_voice_channel.dart, packages/core/lib/src/api/guild/channels/guild_category_channel.dart, packages/core/lib/src/api/guild/channels/guild_announcement_channel.dart, packages/core/lib/src/api/common/channel_methods.dart, packages/core/lib/src/api/private/channels/private_channel.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/channel_part.dart, packages/core/lib/src/infrastructure/internals/marshaller/serializers/channel_serializer.dart, packages/core/lib/src/infrastructure/internals/marshaller/factories/channels/ */}
+{/* source: packages/core/lib/src/api/guild/managers/channel_manager.dart, packages/core/lib/src/api/common/builder/channel_builder.dart, packages/core/lib/src/api/guild/channels/guild_channel.dart, packages/core/lib/src/api/common/channel_flag.dart, packages/core/lib/src/api/common/channel_properties.dart, packages/core/lib/src/api/private/user.dart, packages/core/lib/src/api/guild/channels/guild_text_channel.dart, packages/core/lib/src/api/guild/channels/guild_voice_channel.dart, packages/core/lib/src/api/guild/channels/guild_category_channel.dart, packages/core/lib/src/api/guild/channels/guild_announcement_channel.dart, packages/core/lib/src/api/common/channel_methods.dart, packages/core/lib/src/api/private/channels/private_channel.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/channel_part.dart, packages/core/lib/src/infrastructure/internals/marshaller/serializers/channel_serializer.dart, packages/core/lib/src/infrastructure/internals/marshaller/factories/channels/, packages/core/lib/src/api/common/message_channel.dart */}
 
 # Salons
 
@@ -15,7 +15,7 @@ Chaque type de salon a sa classe : `GuildTextChannel`, `GuildVoiceChannel`, `Gui
 
 ## Retrouver un salon
 
-`guild.channels.get` prend le type attendu et l'identifiant. `fetch` renvoie tous les salons du serveur :
+`guild.channels.get` prend le type attendu et l'identifiant, et renvoie `null` si le salon n'existe pas. `fetch` renvoie tous les salons du serveur :
 
 <Snippet file="lib/docs/discord/salons.dart" region="get" />
 

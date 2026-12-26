@@ -32,6 +32,12 @@ The function receives an `AutocompleteContext`:
 - **`name`**: the name of the option being typed.
 - **`value`**: the text typed so far. It is always a `String`, even for an `integer` or `double` option.
 - **`options`**: the other options already filled in, keyed by name.
+- **`interactionId`** and **`userId`**: the ids of the interaction and of the person typing, or `null` when Discord does not send them.
+- **`member`**: the member who is typing, or `null` outside a server.
+- **`user`**: the user who is typing, or `null` in a server. Use `member` in a server.
+- **`guild`**: the server, or `null` in a direct message or when the lookup fails.
+
+`interactionId`, `userId`, `member`, `user` and `guild` exist since Mineral 5.3.0.
 
 Use `options` to tailor suggestions to the other fields, for example to suggest cities in the selected country:
 

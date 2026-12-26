@@ -30,7 +30,10 @@ Future<void> sendInThread(GuildTextChannel channel) async {
           ..setName('Ideas for v2'),
       );
 
-  await thread.send(MessageBuilder.text('Share your ideas here.'));
+  final message = await thread.send(
+    MessageBuilder.text('Share your ideas here.'),
+  );
+  await message.reactions.add(PartialEmoji.fromUnicode('💡'));
   // #endregion
 }
 
@@ -75,5 +78,12 @@ void syncThreads(Client client) {
   client.events.guild.threadListSync((threads, guild) async {
     client.logger.info('${threads.length} threads synced on ${guild.name}');
   });
+  // #endregion
+}
+
+Future<void> closeThread(PublicThreadChannel thread) async {
+  // #region archive
+  await thread.setLocked(true, reason: 'Topic closed');
+  await thread.setArchived(true, reason: 'Topic closed');
   // #endregion
 }

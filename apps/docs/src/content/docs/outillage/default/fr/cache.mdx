@@ -7,11 +7,13 @@ order: 5
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/cache/README.md, packages/cache/CHANGELOG.md, packages/cache/lib/providers/memory.dart, packages/cache/lib/providers/redis.dart, packages/cache/lib/src/providers/memory/memory_provider.dart, packages/cache/lib/src/providers/redis/redis_provider.dart, packages/cache/lib/src/providers/redis/redis_env_keys.dart, packages/cache/lib/src/providers/redis/redis_transport.dart, packages/core/lib/src/domains/services/cache/cache_config.dart, packages/core/lib/src/domains/services/cache/cache_ttl_policy.dart, packages/core/lib/src/domains/services/cache/cache_provider_contract.dart, packages/core/lib/src/domains/client/client_builder.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/ready_packet.dart */}
+{/* source: packages/cache/README.md, packages/cache/CHANGELOG.md, packages/cache/lib/providers/memory.dart, packages/cache/lib/providers/redis.dart, packages/cache/lib/src/providers/memory/memory_provider.dart, packages/cache/lib/src/providers/redis/redis_provider.dart, packages/cache/lib/src/providers/redis/redis_env_keys.dart, packages/cache/lib/src/providers/redis/redis_transport.dart, packages/core/lib/src/domains/services/cache/cache_config.dart, packages/core/lib/src/domains/services/cache/cache_ttl_policy.dart, packages/core/lib/src/domains/services/cache/cache_provider_contract.dart, packages/core/lib/src/domains/client/client_builder.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/ready_packet.dart, packages/core/lib/src/infrastructure/internals/packets/packet_listener.dart, packages/core/lib/src/infrastructure/internals/packets/listenable_packet.dart, packages/core/lib/src/infrastructure/internals/packets/cache_listeners/thread_delete_cache_listener.dart, packages/core/lib/src/infrastructure/internals/packets/cache_listeners/guild_scheduled_event_delete_cache_listener.dart, packages/core/lib/src/domains/services/cache/cache_invalidation.dart */}
 
 # Cache
 
 Sans cache, Mineral interroge l'API REST de Discord à chaque lecture d'un serveur, d'un membre ou d'un salon. Avec un cache, il garde les entités reçues de Discord et les relit d'abord dans le cache. Voir [Cache et `force`](/fr/discord#cache-et-force).
+
+Depuis Mineral 5.3.0, le cache est tenu à jour par des listeners dédiés, qui lisent le contenu du paquet reçu de la gateway et le cache, sans requête REST. Ils s'exécutent même quand aucun handler n'écoute l'event correspondant. Un paquet sans handler ne complète donc plus le cache par des requêtes REST.
 
 Certaines fonctions ont besoin d'un cache : les [events vocaux](/fr/discord/voix#events-vocaux) comparent le nouvel état d'un membre à l'état précédent, lu dans le cache.
 
@@ -77,7 +79,7 @@ Une règle qui commence par `/` s'applique aux clés qui contiennent ce segment,
 `CacheConfig` a aussi ces réglages :
 
 - **`clearOnReady`** (`true` par défaut) vide le cache au premier `READY`.
-- **`invalidationEnabled`** (`true` par défaut) retire du cache les entités que Discord signale comme supprimées : un message, un salon, un rôle, un membre qui quitte le serveur.
+- **`invalidationEnabled`** (`true` par défaut) retire du cache les entités que Discord signale comme supprimées : un message, un salon, un fil, un rôle, un événement planifié, un membre qui quitte le serveur.
 - **`sweeperInterval`** (une minute par défaut) fixe la fréquence à laquelle `MemoryProvider` supprime les entrées expirées. `Duration.zero` désactive ce nettoyage. Redis gère lui-même l'expiration.
 
 `CacheConfig.legacy()` désactive tout : pas d'expiration, pas de vidage au démarrage, pas d'invalidation.

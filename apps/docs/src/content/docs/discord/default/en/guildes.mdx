@@ -78,7 +78,7 @@ The `inviteCreate` event gives an `Invite`. An invite can be restricted to certa
 Discord processes large lists in the background: `invite.fetchTargetUsersJobStatus` returns the progress (`status`, `processedUsers` out of `totalUsers`, `errorMessage` on failure).
 
 :::callout{variant="info"}
-Mineral 5.2.0 has no high-level method to create an invite. The `roleIds` parameter (roles granted on joining) and `targetUserIds` are accepted by `create` on the `invite` part of the datastore (`DataStoreContract`), a low-level layer.
+Mineral 5.3.0 has no high-level method to create an invite. The `roleIds` parameter (roles granted on joining) and `targetUserIds` are accepted by `create` on the `invite` part of the datastore (`DataStoreContract`), a low-level layer.
 :::
 
 ## Examples

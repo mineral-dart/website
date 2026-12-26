@@ -7,7 +7,7 @@ order: 1
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/api/common/components/builder/message_builder.dart, packages/core/lib/src/api/common/components/container.dart, packages/core/lib/src/api/common/components/section.dart, packages/core/lib/src/api/common/components/message_thumbnail.dart, packages/core/lib/src/api/common/components/media_item.dart, packages/core/lib/src/api/common/components/attached_file.dart, packages/core/lib/src/api/common/components/separator.dart, packages/core/lib/src/api/common/message.dart, packages/core/lib/src/api/common/attachment.dart, packages/core/lib/src/api/common/attachment_update.dart, packages/core/lib/src/api/common/message_pin.dart, packages/core/lib/src/api/common/embed/message_embed_type.dart, packages/core/lib/src/api/common/managers/message_manager.dart, packages/core/lib/src/api/common/managers/reaction_manager.dart, packages/core/lib/src/api/common/channel_methods.dart, packages/core/lib/src/api/guild/channels/guild_text_channel.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/message_part.dart, packages/core/lib/src/api/common/intent.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, https://docs.discord.com/developers/resources/message, https://docs.discord.com/developers/components/reference */}
+{/* source: packages/core/lib/src/api/common/components/builder/message_builder.dart, packages/core/lib/src/api/common/components/container.dart, packages/core/lib/src/api/common/components/section.dart, packages/core/lib/src/api/common/components/message_thumbnail.dart, packages/core/lib/src/api/common/components/media_item.dart, packages/core/lib/src/api/common/components/attached_file.dart, packages/core/lib/src/api/common/components/separator.dart, packages/core/lib/src/api/common/message.dart, packages/core/lib/src/api/common/attachment.dart, packages/core/lib/src/api/common/attachment_update.dart, packages/core/lib/src/api/common/message_pin.dart, packages/core/lib/src/api/common/embed/message_embed_type.dart, packages/core/lib/src/api/common/managers/message_manager.dart, packages/core/lib/src/api/common/managers/reaction_manager.dart, packages/core/lib/src/api/common/channel_methods.dart, packages/core/lib/src/api/guild/channels/guild_text_channel.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/message_part.dart, packages/core/lib/src/api/common/intent.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, https://docs.discord.com/developers/resources/message, https://docs.discord.com/developers/components/reference, packages/core/lib/src/api/common/allowed_mentions.dart, packages/core/lib/src/api/common/message_channel.dart, packages/core/lib/src/domains/common/utils/attachment.dart */}
 
 # Messages
 
@@ -19,7 +19,11 @@ Get the channel, then call `send`:
 
 <Snippet file="lib/docs_en/discord/messages.dart" region="send" />
 
-`send` exists on `GuildTextChannel`, `GuildAnnouncementChannel` and public threads. To reply to a command, use `ctx.interaction.reply`: see [Slash commands](/en/guides/commands/slash-commands#the-handler).
+`send` exists on every channel that has messages: text, announcement, voice, stage, threads and direct messages. They share the `MessageChannel` type, and `message.resolveChannel<MessageChannel>()` returns a message's channel whatever its type. Before Mineral 5.3.0, `send` did not exist on voice and stage channels.
+
+<Snippet file="lib/docs_en/discord/messages.dart" region="message_channel" />
+
+To reply to a command, use `ctx.interaction.reply`: see [Slash commands](/en/guides/commands/slash-commands#the-handler).
 
 ## Format
 
@@ -33,7 +37,7 @@ Mineral sends messages in Discord's Components V2 format. A message is a sequenc
 
 <Snippet file="lib/docs_en/discord/messages.dart" region="container" />
 
-A container cannot contain another container.
+A container cannot contain another container. Since Mineral 5.3.0, a file placed in a container or used as a section thumbnail is sent with the message.
 
 ## Images and files
 
@@ -46,8 +50,14 @@ A container cannot contain another container.
 For buttons and select menus, see [Buttons](/en/guides/components/buttons) and [Select menus](/en/guides/components/select-menus).
 
 :::callout{variant="warning"}
-In Mineral 5.2.0, you still cannot send an embed. `MessageBuilder` only produces components, and Discord rejects embeds in a Components V2 message (see [#533](https://github.com/mineral-dart/mineral/issues/533)). For a similar look, use `addContainer`. You can read the embeds of a received message with `message.embeds`. Their `type` (`MessageEmbedType`) can be `rich`, `image`, `video`, `gifv`, `article`, `link`, `audio` or `components`.
+In Mineral 5.3.0, you still cannot send an embed. `MessageBuilder` only produces components, and Discord rejects embeds in a Components V2 message (see [#533](https://github.com/mineral-dart/mineral/issues/533)). For a similar look, use `addContainer`. You can read the embeds of a received message with `message.embeds`. Their `type` (`MessageEmbedType`) can be `rich`, `image`, `video`, `gifv`, `article`, `link`, `audio` or `components`.
 :::
+
+## Choose who is mentioned
+
+`MessageBuilder.allowedMentions` chooses who the message notifies. A mention that is not allowed stays displayed but notifies nobody. `AllowedMentions.none()` notifies nobody. `AllowedMentions(users: ..., roles: ..., repliedUser: ...)` lists the users and roles allowed, 100 at most each. Only the top-level builder is read.
+
+<Snippet file="lib/docs_en/discord/messages.dart" region="mentions" />
 
 ## Receive messages
 
@@ -69,7 +79,13 @@ Events give you a `GuildMessage`. `pin`, `unpin`, `delete`, `crosspost` and `cre
 
 <Snippet file="lib/docs_en/discord/messages.dart" region="actions" />
 
-`reactions` also provides `remove`, `removeAll`, `removeForEmoji`, `removeForUser` and `getUsersForEmoji`.
+`reactions` also provides `remove`, `removeAll`, `removeForEmoji`, `removeForUser` and `getUsersForEmoji`. Its type is `ReactionManager`; `ReactionManger` is deprecated.
+
+Since Mineral 5.3.0, `guildId` can be read on messages returned by `send`, `sendPoll`, `reply`, `forward`, `updateAttachments`, `messages.get`, `messages.fetch`, `messages.fetchPins` and the message search. Before, it threw.
+
+`message.components` returns the message's components as typed objects (`Container`, `TextDisplay`, `Button`…), and `message.rawComponents` the maps Discord sent. `MessageBuilder.fromComponents` rebuilds a builder from them, to edit a message of the bot:
+
+<Snippet file="lib/docs_en/discord/messages.dart" region="rebuild" />
 
 ## Attachments
 
@@ -91,7 +107,7 @@ When a message is triggered by a user who is not its author, `message.actorId` g
 
 ## Read messages
 
-`messages.get` reads a message by its ID. `messages.fetch` reads the channel's recent messages.
+`messages.get` reads a message by its ID, or returns `null` if it does not exist. `messages.getOrFail` throws a `StateError` instead. `messages.fetch` reads the channel's recent messages.
 
 <Snippet file="lib/docs_en/discord/messages.dart" region="fetch" />
 

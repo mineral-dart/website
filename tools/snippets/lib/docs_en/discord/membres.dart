@@ -15,7 +15,7 @@ Future<void> getMember(Guild guild) async {
 
 Future<void> nickname(Member member) async {
   // #region nickname
-  await member.setNickname('Captain', 'Requested change');
+  await member.setNickname('Captain', reason: 'Requested change');
   // #endregion
 }
 
@@ -89,5 +89,22 @@ Future<void> guildTag(Message message) async {
   if (tag != null && tag.isEnabled == true) {
     print('${user.username} [${tag.tag}], server ${tag.guildId}');
   }
+  // #endregion
+}
+
+Future<void> directMessage(Member member) async {
+  // #region dm
+  final dm = await member.createDm();
+  await dm.send(MessageBuilder.text('Hello!'));
+
+  final user = await member.resolveUser();
+  // #endregion
+  print(user);
+}
+
+Future<void> bypassVerification(Member member) async {
+  // #region flags
+  await member.flags.allowBypassVerification(reason: 'Trusted member');
+  await member.flags.disallowBypassVerification();
   // #endregion
 }

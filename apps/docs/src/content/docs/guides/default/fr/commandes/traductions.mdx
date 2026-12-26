@@ -19,7 +19,7 @@ Discord affiche le nom et la description d'une commande dans la langue du membre
 
 <Snippet file="lib/docs/commandes/traductions.dart" region="inline" />
 
-`setName` lit la clé `name`, `setDescription` lit la clé `description`. Sur la commande principale, Mineral vérifie les noms traduits avec les mêmes règles que le nom par défaut, et lève une `CommandNameException` si l'un d'eux est invalide.
+`setName` lit la clé `name`, `setDescription` lit la clé `description`. Sur la commande principale, les sous-commandes et les groupes, Mineral vérifie les noms traduits avec les mêmes règles que le nom par défaut, et lève une `CommandNameException` si l'un d'eux est invalide. Depuis Mineral 5.3.0, il les envoie à Discord en minuscules.
 
 Le paramètre `translation` existe aussi sur les [sous-commandes et groupes](/fr/guides/commandes/sous-commandes) et sur le nom des [menus contextuels](/fr/guides/commandes/menus-contextuels).
 

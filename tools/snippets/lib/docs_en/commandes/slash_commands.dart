@@ -77,3 +77,57 @@ void registerContexts(Client client) {
   });
   // #endregion
 }
+
+void registerChannelPermissions(Client client) {
+  // #region channel_permissions
+  client.commands.declare((command) {
+    command
+      ..setName('announce')
+      ..setDescription('Post an announcement')
+      ..addOption(
+        Option.channel(
+          name: 'channel',
+          description: 'Where to post',
+          required: true,
+          channels: [ChannelType.guildText],
+        ),
+      )
+      ..setHandle((GuildCommandContext ctx, CommandOptions options) async {
+        final channel = options.require<GuildTextChannel>('channel');
+        final permissions = ctx.channelPermissions[channel.id];
+
+        if (!(permissions?.bot?.has(Permission.sendMessages) ?? false)) {
+          await ctx.interaction.reply(
+            builder: MessageBuilder.text('I cannot write in ${channel.name}.'),
+            ephemeral: true,
+          );
+          return;
+        }
+
+        await channel.send(MessageBuilder.text('Announcement'));
+        await ctx.interaction.reply(
+          builder: MessageBuilder.text('Posted.'),
+          ephemeral: true,
+        );
+      });
+  });
+  // #endregion
+}
+
+void registerFollowup(Client client) {
+  // #region followup
+  client.commands.declare((command) {
+    command
+      ..setName('report')
+      ..setDescription('Build a report')
+      ..setHandle((GuildCommandContext ctx, CommandOptions options) async {
+        await ctx.interaction.reply(builder: MessageBuilder.text('Working...'));
+
+        await ctx.interaction.followup(builder: MessageBuilder.text('Step 1'));
+        await ctx.interaction.editFollowup(
+          builder: MessageBuilder.text('Report ready.'),
+        );
+      });
+  });
+  // #endregion
+}

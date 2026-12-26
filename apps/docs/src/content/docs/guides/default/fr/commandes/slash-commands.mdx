@@ -7,7 +7,7 @@ order: 1
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/api/common/commands/command_declaration.dart, packages/core/lib/src/api/common/commands/builder/command_declaration_builder.dart, packages/core/lib/src/api/common/commands/command_helper.dart, packages/core/lib/src/api/common/commands/command_context_type.dart, packages/core/lib/src/api/common/commands/application_integration_type.dart, packages/core/lib/src/api/common/commands/interaction_context_type.dart, packages/core/lib/src/domains/commands/command_declaration_bucket.dart, packages/core/lib/src/domains/commands/command_handler.dart, packages/core/lib/src/domains/commands/command_context.dart, packages/core/lib/src/domains/commands/contexts/guild_command_context.dart, packages/core/lib/src/domains/commands/contexts/global_command_context.dart, packages/core/lib/src/domains/commands/command_interaction_dispatcher.dart, packages/core/lib/src/domains/commands/command_interaction_manager.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/ready_packet.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/guild_create_packet.dart */}
+{/* source: packages/core/lib/src/api/common/commands/command_declaration.dart, packages/core/lib/src/api/common/commands/builder/command_declaration_builder.dart, packages/core/lib/src/api/common/commands/command_helper.dart, packages/core/lib/src/api/common/commands/command_context_type.dart, packages/core/lib/src/api/common/commands/application_integration_type.dart, packages/core/lib/src/api/common/commands/interaction_context_type.dart, packages/core/lib/src/domains/commands/command_declaration_bucket.dart, packages/core/lib/src/domains/commands/command_handler.dart, packages/core/lib/src/domains/commands/command_context.dart, packages/core/lib/src/domains/commands/contexts/guild_command_context.dart, packages/core/lib/src/domains/commands/contexts/global_command_context.dart, packages/core/lib/src/domains/commands/command_interaction_dispatcher.dart, packages/core/lib/src/domains/commands/command_interaction_manager.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/ready_packet.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/guild_create_packet.dart, packages/core/lib/src/api/common/channel_permissions.dart, packages/core/lib/src/api/common/commands/command_helper.dart, packages/core/lib/src/domains/services/interactions/interaction_contract.dart, packages/core/lib/src/infrastructure/internals/interactions/interaction.dart */}
 
 # Commandes slash
 
@@ -19,7 +19,7 @@ La classe implémente `CommandDeclaration`. Sa méthode `build()` renvoie un `Co
 
 <Snippet file="lib/docs/mon_bot/lib/ping/ping_command.dart" label="lib/ping/ping_command.dart" />
 
-- **`setName`** fixe le nom tapé après `/`. Mineral le met en minuscules et vérifie qu'il respecte les règles de Discord : 1 à 32 caractères, lettres minuscules, chiffres, `-`, `_` et `'`, ainsi que les caractères devanagari et thaïs. Un nom invalide lève une `CommandNameException`.
+- **`setName`** fixe le nom tapé après `/`. Mineral le met en minuscules et vérifie qu'il respecte les règles de Discord : 1 à 32 caractères, lettres, chiffres, `-` et `_`, ainsi que les caractères devanagari et thaïs. Les lettres accentuées sont acceptées depuis Mineral 5.3.0 (`échanger`). Un nom invalide lève une `CommandNameException`.
 - **`setDescription`** est obligatoire. Sans description, l'envoi de la commande à Discord échoue avec une `MissingPropertyException`.
 - **`setHandle`** reçoit la fonction appelée quand un membre utilise la commande.
 
@@ -48,11 +48,21 @@ Le type du contexte dépend de l'endroit où la commande est utilisée. Sur un s
 
 Pour répondre, appelez `ctx.interaction.reply`. Le paramètre `ephemeral: true` rend la réponse visible du seul membre qui a lancé la commande.
 
+Pour envoyer d'autres messages après la réponse, appelez `ctx.interaction.followup`. `editFollowup` et `deleteFollowup` agissent sur le dernier message de suivi et lèvent une `StateError` s'il n'y en a pas. Avant Mineral 5.3.0, ils visaient le mauvais message.
+
+<Snippet file="lib/docs/commandes/slash_commands.dart" region="followup" />
+
+Une option de salon donne aussi les permissions du bot et de la personne qui a lancé la commande dans ce salon. `ctx.channelPermissions` les indexe par identifiant de salon, et `bot` ou `user` vaut `null` si Discord ne les envoie pas. Discord les envoie avec l'interaction : aucune requête n'est faite. `channelPermissions` existe depuis Mineral 5.3.0.
+
+<Snippet file="lib/docs/commandes/slash_commands.dart" region="channel_permissions" />
+
 ## Commandes de serveur et commandes globales
 
 Par défaut, une commande est une commande de serveur (`CommandContextType.guild`). Mineral l'envoie à Discord pour chaque serveur du bot, à la réception de l'event `GUILD_CREATE`. Si la liste des commandes n'a pas changé pour un serveur, Mineral ne la renvoie pas tant que le processus tourne.
 
 Une commande globale (`CommandContextType.global`) est envoyée une seule fois, à la réception de l'event `READY`. Elle peut être utilisée sur un serveur comme en message privé. Son handler peut donc recevoir un `GuildCommandContext` ou un `GlobalCommandContext` : typez-le avec `CommandContext` et distinguez les cas.
+
+Si l'envoi des commandes globales échoue, Mineral journalise l'erreur et émet quand même `ready`. Le `READY` suivant réessaie.
 
 <Snippet file="lib/docs/commandes/slash_commands.dart" region="global" />
 
@@ -65,7 +75,7 @@ Si le handler d'une commande globale est typé `GuildCommandContext`, son appel 
 <Snippet file="lib/docs/commandes/slash_commands.dart" region="contexts" before="global" />
 
 :::callout{variant="warning"}
-Avec `ApplicationIntegrationType.userInstall`, un membre peut utiliser la commande sur un serveur où le bot n'est pas. L'interaction porte alors un serveur, et Mineral prépare un `GuildCommandContext` en lisant le membre et le serveur. Cette lecture risque d'échouer pour un serveur que le bot n'a pas rejoint : le handler n'est alors pas appelé. Testez ce cas avant de vous y fier.
+Avec `ApplicationIntegrationType.userInstall`, un membre peut utiliser la commande sur un serveur où le bot n'est pas. L'interaction porte alors un serveur, et Mineral prépare un `GuildCommandContext` en lisant le serveur. Cette lecture risque d'échouer pour un serveur que le bot n'a pas rejoint : le handler n'est alors pas appelé. Testez ce cas avant de vous y fier.
 :::
 
 Pour la liste complète des membres, voir [CommandDeclarationBuilder](https://pub.dev/documentation/mineral/latest/mineral/CommandDeclarationBuilder-class.html) sur pub.dev.
