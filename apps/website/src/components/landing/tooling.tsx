@@ -14,7 +14,7 @@ type Vote = 'yes' | 'no' | 'res'
 const LOG_LEVELS: Level[] = ['trace', 'info', 'warn', 'error']
 
 const LOG_LINES: LogLine[] = [
-  { level: 'info', time: '11:41:27', source: 'mineral', message: 'Core version: 5.1.0' },
+  { level: 'info', time: '11:41:27', source: 'mineral', message: 'Core version: 5.3.0' },
   { level: 'trace', time: '11:41:27', source: 'mineral', message: 'shard 0 connecting' },
   { level: 'info', time: '11:41:29', source: 'mineral', message: 'Mineral Bot is ready!' },
   { level: 'trace', time: '11:41:58', source: 'mineral', message: 'command /poll received' },
@@ -97,7 +97,7 @@ function HmrPanel({ code }: { code: ReactNode }) {
           </div>
           <div>Hello 🔥</div>
           <div>
-            <span className="text-term-muted">11:42:02</span> <span className="text-term-blue">[mineral] info</span>: Core version: 5.1.0
+            <span className="text-term-muted">11:42:02</span> <span className="text-term-blue">[mineral] info</span>: Core version: 5.3.0
           </div>
         </div>
       </Visual>

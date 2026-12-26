@@ -7,7 +7,7 @@ order: 3
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/api/guild/member.dart, packages/core/lib/src/api/guild/member_assets.dart, packages/core/lib/src/api/common/image_asset.dart, packages/core/lib/src/api/common/primary_guild.dart, packages/core/lib/src/api/common/permissions.dart, packages/core/lib/src/api/guild/managers/member_manager.dart, packages/core/lib/src/api/guild/builders/member_builder.dart, packages/core/lib/src/api/private/user.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/member_part.dart, packages/core/lib/src/infrastructure/internals/wss/websocket_orchestrator.dart, packages/core/lib/src/api/common/intent.dart, packages/core/example/welcome/, https://docs.discord.com/developers/resources/guild */}
+{/* source: packages/core/lib/src/api/guild/member.dart, packages/core/lib/src/api/guild/member_assets.dart, packages/core/lib/src/api/common/image_asset.dart, packages/core/lib/src/api/common/primary_guild.dart, packages/core/lib/src/api/common/permissions.dart, packages/core/lib/src/api/guild/managers/member_manager.dart, packages/core/lib/src/api/guild/builders/member_builder.dart, packages/core/lib/src/api/private/user.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/member_part.dart, packages/core/lib/src/infrastructure/internals/wss/websocket_orchestrator.dart, packages/core/lib/src/api/common/intent.dart, packages/core/example/welcome/, https://docs.discord.com/developers/resources/guild, packages/core/lib/src/api/guild/member_flags.dart, packages/core/lib/src/domains/common/utils/not_found.dart */}
 
 # Membres
 
@@ -15,7 +15,7 @@ Un `Member` est un utilisateur dans un serveur donné. Il porte les données pro
 
 ## Retrouver un membre
 
-Dans une commande de serveur, `ctx.member` est le membre qui l'a lancée. Pour un autre membre, utilisez `guild.members.get` avec son identifiant :
+Dans une commande de serveur, `ctx.member` est le membre qui l'a lancée. Pour un autre membre, utilisez `guild.members.get` avec son identifiant. Il renvoie `null` si le membre n'existe pas :
 
 <Snippet file="lib/docs/discord/membres.dart" region="get" />
 
@@ -29,7 +29,7 @@ Depuis un `User`, `toMember` renvoie le membre correspondant dans un serveur :
 
 ## Changer le pseudo
 
-`setNickname` prend le nouveau pseudo et une raison pour le journal d'audit (ou `null`) :
+`setNickname` prend le nouveau pseudo et, en paramètre nommé, une `reason` pour le journal d'audit. Avant Mineral 5.3.0, la raison était positionnelle :
 
 <Snippet file="lib/docs/discord/membres.dart" region="nickname" />
 
@@ -50,6 +50,18 @@ Le bot a besoin de la permission `Permission.managerUsernames` (le bit `MANAGE_N
 `member.permissions` donne les permissions enregistrées du membre. `fetchPermissions` demande à Discord celles qu'il calcule pour le membre dans le serveur, et `fetchPermissionsIn` celles du membre dans un salon. Les deux renvoient un `Permissions` : `has` teste une permission, `list` les donne toutes.
 
 <Snippet file="lib/docs/discord/membres.dart" region="permissions" />
+
+## Écrire à un membre
+
+`member.createDm()` ouvre (ou retrouve) la conversation privée avec le membre, et `member.resolveUser()` renvoie son `User`.
+
+<Snippet file="lib/docs/discord/membres.dart" region="dm" />
+
+## Contourner la vérification
+
+`member.flags.allowBypassVerification` et `disallowBypassVerification` ajoutent ou retirent le drapeau qui dispense le membre de la vérification du serveur, sans toucher aux autres drapeaux. `member.flags.sync` remplace tous les drapeaux par la liste donnée. Avant Mineral 5.3.0, ces trois méthodes levaient une erreur à chaque appel.
+
+<Snippet file="lib/docs/discord/membres.dart" region="flags" />
 
 ## Rôles et sanctions
 

@@ -138,3 +138,26 @@ Future<void> listPins(GuildTextChannel channel) async {
   }
   // #endregion
 }
+
+Future<void> sendAnywhere(GuildMessage received) async {
+  // #region message_channel
+  final channel = await received.resolveChannel<MessageChannel>();
+  await channel.send(MessageBuilder.text('Bien reçu.'));
+  // #endregion
+}
+
+MessageBuilder silentMention() {
+  // #region mentions
+  final message = MessageBuilder.text('Bonjour <@1091121140090535956>')
+    ..allowedMentions = AllowedMentions.none();
+  // #endregion
+  return message;
+}
+
+Future<void> editComponents(GuildMessage sent) async {
+  // #region rebuild
+  final builder = MessageBuilder.fromComponents(sent.components)
+    ..addText('-# Modifié');
+  await sent.edit(builder);
+  // #endregion
+}

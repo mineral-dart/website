@@ -7,7 +7,7 @@ order: 1
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/domains/events/contracts/common_events.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, packages/core/lib/src/domains/events/contracts/private_events.dart, packages/core/lib/src/domains/events/types/base_listenable_event.dart, packages/core/lib/src/domains/events/event_bucket.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/domains/events/buckets/private_bucket.dart, packages/core/lib/src/domains/events/event_listener.dart, packages/core/lib/src/domains/events/event_dispatcher.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/button_interaction_create_packet.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/select_interaction_create_packet.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/modal_interaction_create_packet.dart, packages/core/lib/src/api/common/intent.dart, packages/core/lib/events.dart, packages/core/example/welcome/member_join.dart, packages/core/example/scheduled_events/ */}
+{/* source: packages/core/lib/src/domains/events/contracts/common_events.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, packages/core/lib/src/domains/events/contracts/private_events.dart, packages/core/lib/src/domains/events/types/base_listenable_event.dart, packages/core/lib/src/domains/events/event_bucket.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/domains/events/buckets/private_bucket.dart, packages/core/lib/src/domains/events/event_listener.dart, packages/core/lib/src/domains/events/event_dispatcher.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/button_interaction_create_packet.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/select_interaction_create_packet.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/modal_interaction_create_packet.dart, packages/core/lib/src/api/common/intent.dart, packages/core/lib/events.dart, packages/core/example/welcome/member_join.dart, packages/core/example/scheduled_events/, packages/core/lib/src/infrastructure/internals/packets/packet_listener.dart */}
 
 # Écouter un event
 
@@ -52,6 +52,10 @@ Sans classe, `client.events.make` accepte n'importe quel event. Il prend la vale
 ## Plusieurs handlers pour un event
 
 Vous pouvez enregistrer plusieurs handlers pour le même event, en classe comme en fonction. Mineral les appelle tous.
+
+## Events sans handler
+
+Depuis Mineral 5.3.0, un event que personne n'écoute ne coûte rien : Mineral ne le construit pas et ne fait pas les requêtes qui l'accompagnent. Un handler ajouté ou retiré pendant l'exécution compte à partir du paquet suivant. Le cache configuré reste à jour sans handler.
 
 ## Filtrer par customId
 

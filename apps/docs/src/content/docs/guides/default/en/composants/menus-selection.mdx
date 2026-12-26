@@ -7,7 +7,7 @@ order: 2
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/api/common/components/select_menu.dart, packages/core/lib/src/api/common/components/builder/message_builder.dart, packages/core/lib/src/domains/components/selects/select_context_base.dart, packages/core/lib/src/domains/components/selects/contexts/guild_select_context.dart, packages/core/lib/src/domains/components/selects/contexts/private_select_context.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, packages/core/lib/src/domains/events/contracts/private_events.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/domains/events/buckets/private_bucket.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/select_interaction_create_packet.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/interaction_part.dart */}
+{/* source: packages/core/lib/src/api/common/components/select_menu.dart, packages/core/lib/src/api/common/components/builder/message_builder.dart, packages/core/lib/src/domains/components/selects/select_context_base.dart, packages/core/lib/src/domains/components/selects/contexts/guild_select_context.dart, packages/core/lib/src/domains/components/selects/contexts/private_select_context.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, packages/core/lib/src/domains/events/contracts/private_events.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/domains/events/buckets/private_bucket.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/select_interaction_create_packet.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/interaction_part.dart, packages/core/lib/src/domains/common/interaction_payload.dart, packages/core/lib/src/api/common/channel_permissions.dart, packages/core/lib/src/api/common/permissions.dart */}
 
 # Select menus
 
@@ -75,6 +75,12 @@ In a server, the handler receives a `GuildSelectContext`. Besides `customId`, it
 `resolveMessage()` returns the message that carries the menu.
 
 As with buttons, `ctx.interaction.reply` responds to the interaction. `wait()` and `noReply()` are available too: see [Buttons](/en/guides/components/buttons#the-click-context).
+
+### Permissions in a picked channel
+
+Since Mineral 5.3.0, `ctx.channelPermissions` maps the id of each picked channel to its `ChannelPermissions`: `bot` holds the permissions of the bot, `user` those of the member who made the selection. Discord sends them with the interaction, so no request is made. A value is `null` when Discord does not send it.
+
+<Snippet file="lib/docs_en/composants/menus_selection.dart" region="channel_permissions" />
 
 ## In direct messages
 

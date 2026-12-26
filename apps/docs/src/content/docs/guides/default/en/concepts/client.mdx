@@ -7,7 +7,7 @@ order: 1
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/domains/client/client_builder.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/domains/common/kernel.dart, packages/core/lib/src/infrastructure/internals/environment/app_env.dart, packages/core/lib/src/infrastructure/internals/wss/encoding_strategies/websocket_encoder.dart, packages/core/lib/src/api/common/intent.dart, packages/core/lib/src/domains/services/logger/logger_contract.dart, packages/core/lib/src/domains/common/utils/helper.dart, packages/cache/lib/src/providers/memory/memory_provider.dart, env_guard 1.3.2 lib/src/env.dart */}
+{/* source: packages/core/lib/src/domains/client/client_builder.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/domains/common/kernel.dart, packages/core/lib/src/infrastructure/internals/environment/app_env.dart, packages/core/lib/src/infrastructure/internals/wss/encoding_strategies/websocket_encoder.dart, packages/core/lib/src/api/common/intent.dart, packages/core/lib/src/domains/services/logger/logger_contract.dart, packages/core/lib/src/domains/common/utils/helper.dart, packages/cache/lib/src/providers/memory/memory_provider.dart, env_guard 1.3.4 lib/src/env.dart */}
 
 # The client
 
@@ -17,7 +17,7 @@ The client is the central object of your bot. You build it with `ClientBuilder`,
 
 ## Configuration comes from the .env file
 
-`build()` reads and validates the environment. Mineral looks in the current directory for `.env.<DART_ENV>` (for example `.env.production`), and falls back to `.env`. Process environment variables are read on top of the file and take precedence over it; without a file, they must provide everything. This behavior depends on the `env_guard` version (see [#549](https://github.com/mineral-dart/mineral/issues/549)). See [Process variables](/en/tooling/environment#process-variables). These keys are required: `TOKEN`, `LOG_LEVEL`, `INTENT`, `DISCORD_REST_API_VERSION` and `DISCORD_WS_VERSION`. If one is missing, `build()` throws an error that names the key. `DISCORD_WS_ENCODING` is optional, and `DART_ENV` defaults to `development`.
+`build()` reads and validates the environment. Mineral looks in the current directory for `.env.<DART_ENV>` (for example `.env.production`), and falls back to `.env`. Process environment variables are read on top of the file and take precedence over it; without a file, they must provide everything. See [Process variables](/en/tooling/environment#process-variables). These keys are required: `TOKEN`, `LOG_LEVEL`, `INTENT`, `DISCORD_REST_API_VERSION` and `DISCORD_WS_VERSION`. If one is missing, `build()` throws an error that names the key. `DISCORD_WS_ENCODING` is optional, and `DART_ENV` defaults to `development`.
 
 The [Quickstart](/en/discover/quickstart) has a complete `.env` file. The [Environment](/en/tooling/environment) page covers each variable.
 

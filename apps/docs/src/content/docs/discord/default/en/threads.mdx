@@ -7,7 +7,7 @@ order: 6
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/api/guild/managers/threads_manager.dart, packages/core/lib/src/api/guild/channels/public_thread_channel.dart, packages/core/lib/src/api/guild/channels/private_thread_channel.dart, packages/core/lib/src/api/guild/threads/thread_result.dart, packages/core/lib/src/api/common/builder/channel_builder.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/api/common/message.dart, packages/core/lib/src/api/guild/managers/threads_manager.dart, packages/core/lib/src/api/guild/threads/thread_channel.dart, packages/core/lib/src/api/guild/threads/thread_result.dart, packages/core/lib/src/api/guild/channels/public_thread_channel.dart, packages/core/lib/src/api/common/builder/channel_builder.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/thread_part.dart, packages/core/lib/src/infrastructure/services/http/response.dart, packages/core/lib/src/infrastructure/internals/marshaller/serializers/channel_serializer.dart, packages/core/lib/api.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, https://docs.discord.com/developers/resources/channel, https://docs.discord.com/developers/resources/guild, https://docs.discord.com/developers/topics/threads */}
+{/* source: packages/core/lib/src/api/guild/managers/threads_manager.dart, packages/core/lib/src/api/guild/channels/public_thread_channel.dart, packages/core/lib/src/api/guild/channels/private_thread_channel.dart, packages/core/lib/src/api/guild/threads/thread_result.dart, packages/core/lib/src/api/common/builder/channel_builder.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/api/common/message.dart, packages/core/lib/src/api/guild/managers/threads_manager.dart, packages/core/lib/src/api/guild/threads/thread_channel.dart, packages/core/lib/src/api/guild/threads/thread_result.dart, packages/core/lib/src/api/guild/channels/public_thread_channel.dart, packages/core/lib/src/api/common/builder/channel_builder.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/thread_part.dart, packages/core/lib/src/infrastructure/services/http/response.dart, packages/core/lib/src/infrastructure/internals/marshaller/serializers/channel_serializer.dart, packages/core/lib/api.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, https://docs.discord.com/developers/resources/channel, https://docs.discord.com/developers/resources/guild, https://docs.discord.com/developers/topics/threads, packages/core/lib/src/api/common/channel_methods.dart, packages/core/lib/src/api/common/builder/channel_builder.dart */}
 
 # Threads
 
@@ -37,7 +37,7 @@ For a private thread, pass `ChannelType.guildPrivateThread` to the builder and a
 
 ## Write in a thread
 
-`createWithoutMessage` is generic: give the type of thread you expect, `PublicThreadChannel` or `PrivateThreadChannel`. Both have a `send` method.
+`createWithoutMessage` is generic: give the type of thread you expect, `PublicThreadChannel` or `PrivateThreadChannel`. Both have a `send` method, which returns the sent message.
 
 <Snippet file="lib/docs_en/discord/threads.dart" region="send" />
 
@@ -46,6 +46,12 @@ To reply in an existing thread, reply to the messages posted in it:
 <Snippet file="lib/docs_en/discord/threads.dart" region="reply_in_thread" />
 
 A command run in a thread can also reply with `ctx.interaction.reply`.
+
+## Archive and lock
+
+`setArchived` and `setLocked` archive or lock a `PublicThreadChannel` or a `PrivateThreadChannel`. A locked thread can only be unarchived by a member with `Permission.manageThreads`. A thread's builder has the same two methods.
+
+<Snippet file="lib/docs_en/discord/threads.dart" region="archive" />
 
 ## React to a new thread
 

@@ -16,7 +16,7 @@ export function CommunityContent({ githubUrl, discordUrl, pubUrl }: CommunityCon
   const cells = [
     { name: 'GitHub', body: t('community.github'), href: githubUrl, label: 'mineral-dart/mineral →' },
     { name: 'Discord', body: t('community.discord'), href: discordUrl, label: 'discord.gg/fH9UQDMZSn →' },
-    { name: 'pub.dev', body: t('community.pub'), href: pubUrl, label: 'mineral 5.1.0 →' },
+    { name: 'pub.dev', body: t('community.pub'), href: pubUrl, label: 'mineral 5.3.0 →' },
   ]
 
   return (

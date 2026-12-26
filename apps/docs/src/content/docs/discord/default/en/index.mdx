@@ -7,7 +7,7 @@ order: 0
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/domains/commands/contexts/guild_command_context.dart, packages/core/lib/src/domains/commands/command_context.dart, packages/core/lib/src/api/guild/guild.dart, packages/core/lib/src/api/guild/managers/member_manager.dart, packages/core/lib/src/api/guild/managers/role_manager.dart, packages/core/lib/src/api/guild/managers/channel_manager.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/member_part.dart, packages/core/lib/src/infrastructure/internals/datastore/request_bucket.dart */}
+{/* source: packages/core/lib/src/domains/commands/contexts/guild_command_context.dart, packages/core/lib/src/domains/commands/command_context.dart, packages/core/lib/src/api/guild/guild.dart, packages/core/lib/src/api/guild/managers/member_manager.dart, packages/core/lib/src/api/guild/managers/role_manager.dart, packages/core/lib/src/api/guild/managers/channel_manager.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/member_part.dart, packages/core/lib/src/infrastructure/internals/datastore/request_bucket.dart, packages/core/lib/src/domains/common/utils/not_found.dart, packages/core/lib/src/infrastructure/io/exceptions/http_status_exception.dart */}
 
 # Working with Discord
 
@@ -38,7 +38,7 @@ If a cache is plugged into the client, the `get` methods read it first. `force: 
 Without a cache, every read goes through the REST API. See [The client](/en/guides/concepts/client#encoding-cache-and-logger).
 
 :::callout{variant="info"}
-If Discord responds with an error, for example an unknown ID, the call throws an exception. It does not return `null`.
+Since Mineral 5.3.0, `get` returns `null` when Discord answers 404, for example for an unknown ID. Before, the call threw an exception. This applies to members, roles, emojis, stickers, rules, channels, scheduled events, messages and application emojis. Any other error throws an `HttpStatusException`, which gives `statusCode`.
 :::
 
 ## The guides

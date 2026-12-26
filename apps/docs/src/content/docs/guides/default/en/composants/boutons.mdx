@@ -7,7 +7,7 @@ order: 1
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/api/common/components/button.dart, packages/core/lib/src/api/common/components/builder/message_builder.dart, packages/core/lib/src/api/common/components/section.dart, packages/core/lib/src/api/common/partial_emoji.dart, packages/core/lib/src/domains/components/buttons/button_context_base.dart, packages/core/lib/src/domains/components/buttons/contexts/guild_button_context.dart, packages/core/lib/src/domains/components/buttons/contexts/private_button_context.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/domains/events/buckets/private_bucket.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/button_interaction_create_packet.dart, packages/core/lib/src/domains/services/interactions/interaction_contract.dart, packages/core/example/poll/, packages/core/example/feedback/, packages/core/lib/src/infrastructure/internals/datastore/parts/interaction_part.dart */}
+{/* source: packages/core/lib/src/api/common/components/button.dart, packages/core/lib/src/api/common/components/builder/message_builder.dart, packages/core/lib/src/api/common/components/section.dart, packages/core/lib/src/api/common/partial_emoji.dart, packages/core/lib/src/domains/components/buttons/button_context_base.dart, packages/core/lib/src/domains/components/buttons/contexts/guild_button_context.dart, packages/core/lib/src/domains/components/buttons/contexts/private_button_context.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/domains/events/buckets/private_bucket.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/button_interaction_create_packet.dart, packages/core/lib/src/domains/services/interactions/interaction_contract.dart, packages/core/example/poll/, packages/core/example/feedback/, packages/core/lib/src/infrastructure/internals/datastore/parts/interaction_part.dart, packages/core/lib/src/api/common/message.dart, packages/core/lib/src/api/common/components/message_component_parser.dart */}
 
 # Buttons
 
@@ -62,9 +62,11 @@ The handler receives a `GuildButtonContext`. It provides `customId`, `channelId`
 
 `ctx.interaction` responds to the interaction: `reply` sends a message, and `ephemeral: true` makes it visible only to the member who clicked. To open a form, use `ctx.interaction.modal`: see [Modals](/en/guides/components/modals).
 
-Two methods acknowledge the interaction without sending a message right away: `ctx.interaction.wait()` shows "the bot is thinking" (visible only to whoever clicked), and you then respond with `followUp`; `ctx.interaction.noReply()` acknowledges silently, leaving the message unchanged.
+Two methods acknowledge the interaction without sending a message right away: `ctx.interaction.wait()` shows "the bot is thinking" (visible only to whoever clicked), and you then respond with `ctx.interaction.followup`; `ctx.interaction.noReply()` acknowledges silently, leaving the message unchanged.
 
-`GuildButtonContext` does not give you the member who clicked. In a direct message, `PrivateButtonContext` adds `authorId` and `resolveAuthor()`.
+Since Mineral 5.3.0, `GuildButtonContext` also provides `member`, the member who clicked, and `guildId`. The member comes from the interaction: reading it makes no request. In a direct message, `PrivateButtonContext` adds `authorId` and `resolveAuthor()`, and its `guildId` is `null`.
+
+`message.components` returns the message's components as typed classes (`Container`, `TextDisplay`, `Button`...), and `message.rawComponents` the maps Discord sent. `MessageBuilder.fromComponents(message.components)` rebuilds a message that you then edit with `message.edit`.
 
 ## Buttons in direct messages
 

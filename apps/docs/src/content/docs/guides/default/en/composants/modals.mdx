@@ -7,7 +7,7 @@ order: 3
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/api/common/components/builder/modal_builder.dart, packages/core/lib/src/api/common/components/text_input.dart, packages/core/lib/src/api/common/components/label.dart, packages/core/lib/src/api/common/components/select_menu.dart, packages/core/lib/src/domains/services/interactions/interaction_contract.dart, packages/core/lib/src/domains/components/modal/contexts/guild_modal_context.dart, packages/core/lib/src/domains/components/modal/contexts/private_modal_context.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, packages/core/lib/src/domains/events/contracts/private_events.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/domains/events/buckets/private_bucket.dart, packages/core/lib/src/domains/events/event_listener.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/modal_interaction_create_packet.dart, packages/core/lib/src/api/common/components/radio_group.dart, packages/core/lib/src/api/common/components/checkbox_group.dart, packages/core/lib/src/api/common/components/checkbox.dart, packages/core/lib/src/api/common/components/file_upload.dart, packages/core/lib/src/api/common/attachment.dart, packages/core/example/feedback/ */}
+{/* source: packages/core/lib/src/api/common/components/builder/modal_builder.dart, packages/core/lib/src/api/common/components/text_input.dart, packages/core/lib/src/api/common/components/label.dart, packages/core/lib/src/api/common/components/select_menu.dart, packages/core/lib/src/domains/services/interactions/interaction_contract.dart, packages/core/lib/src/domains/components/modal/contexts/guild_modal_context.dart, packages/core/lib/src/domains/components/modal/contexts/private_modal_context.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, packages/core/lib/src/domains/events/contracts/private_events.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/domains/events/buckets/private_bucket.dart, packages/core/lib/src/domains/events/event_listener.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/modal_interaction_create_packet.dart, packages/core/lib/src/api/common/components/radio_group.dart, packages/core/lib/src/api/common/components/checkbox_group.dart, packages/core/lib/src/api/common/components/checkbox.dart, packages/core/lib/src/api/common/components/file_upload.dart, packages/core/lib/src/api/common/attachment.dart, packages/core/example/feedback/, packages/core/lib/src/domains/common/interaction_payload.dart, packages/core/lib/src/api/common/channel_permissions.dart */}
 
 # Modals
 
@@ -79,6 +79,8 @@ Declare the map as `Map<String, dynamic>` as soon as the modal holds anything ot
 :::
 
 The handler receives a `GuildModalContext`, which gives you the member in `ctx.member`. Respond with `ctx.interaction.reply`.
+
+Since Mineral 5.3.0, `ctx.channelPermissions` gives the permissions of the bot and of the member in each channel picked in a channel menu of the modal. See [Select menus](/en/guides/components/select-menus#permissions-in-a-picked-channel).
 
 :::callout{variant="info"}
 Unlike buttons and menus, a modal handler without a `customId` receives every submitted modal.

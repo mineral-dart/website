@@ -7,7 +7,7 @@ order: 3
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/api/guild/member.dart, packages/core/lib/src/api/guild/member_assets.dart, packages/core/lib/src/api/common/image_asset.dart, packages/core/lib/src/api/common/primary_guild.dart, packages/core/lib/src/api/common/permissions.dart, packages/core/lib/src/api/guild/managers/member_manager.dart, packages/core/lib/src/api/guild/builders/member_builder.dart, packages/core/lib/src/api/private/user.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/member_part.dart, packages/core/lib/src/infrastructure/internals/wss/websocket_orchestrator.dart, packages/core/lib/src/api/common/intent.dart, packages/core/example/welcome/, https://docs.discord.com/developers/resources/guild */}
+{/* source: packages/core/lib/src/api/guild/member.dart, packages/core/lib/src/api/guild/member_assets.dart, packages/core/lib/src/api/common/image_asset.dart, packages/core/lib/src/api/common/primary_guild.dart, packages/core/lib/src/api/common/permissions.dart, packages/core/lib/src/api/guild/managers/member_manager.dart, packages/core/lib/src/api/guild/builders/member_builder.dart, packages/core/lib/src/api/private/user.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/member_part.dart, packages/core/lib/src/infrastructure/internals/wss/websocket_orchestrator.dart, packages/core/lib/src/api/common/intent.dart, packages/core/example/welcome/, https://docs.discord.com/developers/resources/guild, packages/core/lib/src/api/guild/member_flags.dart, packages/core/lib/src/domains/common/utils/not_found.dart */}
 
 # Members
 
@@ -15,7 +15,7 @@ A `Member` is a user within a given server. It carries the data specific to that
 
 ## Find a member
 
-In a server command, `ctx.member` is the member who ran it. For another member, use `guild.members.get` with their ID:
+In a server command, `ctx.member` is the member who ran it. For another member, use `guild.members.get` with their ID. It returns `null` if the member does not exist:
 
 <Snippet file="lib/docs_en/discord/membres.dart" region="get" />
 
@@ -29,7 +29,7 @@ From a `User`, `toMember` returns the matching member in a server:
 
 ## Change the nickname
 
-`setNickname` takes the new nickname and a reason for the audit log (or `null`):
+`setNickname` takes the new nickname and, as a named parameter, a `reason` for the audit log. Before Mineral 5.3.0, the reason was positional:
 
 <Snippet file="lib/docs_en/discord/membres.dart" region="nickname" />
 
@@ -50,6 +50,18 @@ The bot needs the `Permission.managerUsernames` permission (Discord's `MANAGE_NI
 `member.permissions` gives the member's stored permissions. `fetchPermissions` asks Discord for the ones it computes for the member in the server, and `fetchPermissionsIn` for the member's permissions in a channel. Both return a `Permissions`: `has` tests one permission, `list` gives them all.
 
 <Snippet file="lib/docs_en/discord/membres.dart" region="permissions" />
+
+## Write to a member
+
+`member.createDm()` opens (or retrieves) the private conversation with the member, and `member.resolveUser()` returns their `User`.
+
+<Snippet file="lib/docs_en/discord/membres.dart" region="dm" />
+
+## Bypass verification
+
+`member.flags.allowBypassVerification` and `disallowBypassVerification` add or remove the flag that exempts the member from the server's verification, without touching the other flags. `member.flags.sync` replaces all the flags with the given list. Before Mineral 5.3.0, these three methods threw on every call.
+
+<Snippet file="lib/docs_en/discord/membres.dart" region="flags" />
 
 ## Roles and sanctions
 

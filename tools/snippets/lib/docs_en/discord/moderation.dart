@@ -22,11 +22,22 @@ Future<void> timeout(Member member) async {
 
   final guild = await member.resolveServer();
   final updated = await guild.members.get(member.id.value, force: true);
-  if (updated != null && updated.timeout.isTimeout) {
-    print('Timed out until ${updated.timeout.duration}');
+  if (updated != null && updated.isExcluded) {
+    print('Timed out until ${updated.excludedUntil}');
   }
 
   await member.unExclude(reason: 'Timeout lifted');
+  // #endregion
+}
+
+Future<void> excludeWithBuilder(Member member) async {
+  // #region exclusion
+  await member.edit(
+    MemberBuilder(exclude: Exclusion.set(duration: const Duration(hours: 1))),
+    reason: 'Forced break',
+  );
+
+  await member.edit(MemberBuilder(exclude: Exclusion.remove));
   // #endregion
 }
 

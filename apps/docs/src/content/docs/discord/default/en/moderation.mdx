@@ -7,7 +7,7 @@ order: 8
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/api/guild/audit_log/audit_log.dart, packages/core/lib/src/api/guild/moderation/enums/trigger_type.dart, packages/core/lib/src/api/guild/managers/rules_manager.dart, packages/core/lib/src/api/guild/member.dart, packages/core/lib/src/api/guild/member_timeout.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/member_part.dart, packages/core/lib/src/api/guild/guild_settings.dart, packages/core/lib/src/api/guild/managers/rules_manager.dart, packages/core/lib/src/api/guild/moderation/auto_moderation_rule.dart, packages/core/lib/src/api/guild/moderation/rule_execution.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/rules_part.dart, packages/core/lib/src/api/guild/audit_log/audit_log.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/api/common/intent.dart, packages/core/lib/api.dart, https://docs.discord.com/developers/resources/guild, https://docs.discord.com/developers/resources/audit-log */}
+{/* source: packages/core/lib/src/api/guild/audit_log/audit_log.dart, packages/core/lib/src/api/guild/moderation/enums/trigger_type.dart, packages/core/lib/src/api/guild/managers/rules_manager.dart, packages/core/lib/src/api/guild/member.dart, packages/core/lib/src/api/guild/member_timeout.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/member_part.dart, packages/core/lib/src/api/guild/guild_settings.dart, packages/core/lib/src/api/guild/managers/rules_manager.dart, packages/core/lib/src/api/guild/moderation/auto_moderation_rule.dart, packages/core/lib/src/api/guild/moderation/rule_execution.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/rules_part.dart, packages/core/lib/src/api/guild/audit_log/audit_log.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/api/common/intent.dart, packages/core/lib/api.dart, https://docs.discord.com/developers/resources/guild, https://docs.discord.com/developers/resources/audit-log, packages/core/lib/src/api/guild/exclusion.dart, packages/core/lib/src/api/guild/builders/member_builder.dart */}
 
 # Moderation
 
@@ -35,7 +35,11 @@ The `ban` reason is passed to Discord and appears in the audit log since Mineral
 
 <Snippet file="lib/docs_en/discord/moderation.dart" region="timeout" />
 
-`member.timeout` holds the end of the timeout as of when the `Member` was loaded: after `exclude`, read the member again with `force: true` to see the new value. Without `duration`, `exclude` sets the end of the timeout to the current instant: the member is not timed out.
+`member.isExcluded` tells whether the member is timed out, and `member.excludedUntil` gives the end of the timeout (`null` otherwise). They read the state of the `Member` as of when it was loaded: after `exclude`, read the member again with `force: true` to see the new value. `member.timeout` is deprecated: it could still report a timeout after its end. Without `duration`, `exclude` times the member out for 28 days, the longest Discord accepts. Before Mineral 5.3.0, that call had no effect.
+
+`member.edit` also times out, with the `exclude` parameter of `MemberBuilder`: `Exclusion.set(duration: ...)` times the member out, `Exclusion.remove` lifts the timeout. `MemberBuilder.isExcluded` and `MemberBuilder.exclude()` are deprecated: they never had an effect.
+
+<Snippet file="lib/docs_en/discord/moderation.dart" region="exclusion" />
 
 ## Track bans
 
@@ -61,7 +65,7 @@ In a class, the `audit` parameter is of type `AuditLog`, exported by `package:mi
 
 ## AutoMod
 
-The server's AutoMod rules are in `guild.settings.rulesManager`. `fetch` lists them, `get` reads one:
+The server's AutoMod rules are in `guild.settings.rulesManager`. `fetch` lists them, `get` reads one or returns `null` if it does not exist:
 
 <Snippet file="lib/docs_en/discord/moderation.dart" region="rules" />
 

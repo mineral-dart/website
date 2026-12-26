@@ -7,11 +7,11 @@ order: 9
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/api/guild/member.dart, packages/core/lib/src/domains/events/contracts/voice_status_events.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/api/guild/channel_info.dart, packages/core/lib/src/api/common/permission.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/voice_channel_status_update_packet.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/channel_info_packet.dart, packages/core/lib/src/api/guild/managers/member_voice_manager.dart, packages/core/lib/src/api/guild/voice_state.dart, packages/core/lib/src/api/guild/channels/guild_voice_channel.dart, packages/core/lib/src/infrastructure/internals/marshaller/factories/channels/guild_voice_channel_factory.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/voice_state_update_packet.dart, packages/core/lib/src/domains/events/event_bucket.dart, packages/core/lib/src/api/guild/managers/soundboard_manager.dart, packages/core/lib/src/api/guild/soundboard_sound.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/soundboard_part.dart, packages/core/lib/src/domains/services/wss/constants/op_code.dart, packages/core/example/soundboard/, https://docs.discord.com/developers/resources/soundboard, https://docs.discord.com/developers/resources/guild */}
+{/* source: packages/core/lib/src/api/guild/member.dart, packages/core/lib/src/domains/events/contracts/voice_status_events.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/api/guild/channel_info.dart, packages/core/lib/src/api/common/permission.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/voice_channel_status_update_packet.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/channel_info_packet.dart, packages/core/lib/src/api/guild/managers/member_voice_manager.dart, packages/core/lib/src/api/guild/voice_state.dart, packages/core/lib/src/api/guild/channels/guild_voice_channel.dart, packages/core/lib/src/infrastructure/internals/marshaller/factories/channels/guild_voice_channel_factory.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/voice_state_update_packet.dart, packages/core/lib/src/domains/events/event_bucket.dart, packages/core/lib/src/api/guild/managers/soundboard_manager.dart, packages/core/lib/src/api/guild/soundboard_sound.dart, packages/core/lib/src/infrastructure/internals/datastore/parts/soundboard_part.dart, packages/core/lib/src/domains/services/wss/constants/op_code.dart, packages/core/example/soundboard/, https://docs.discord.com/developers/resources/soundboard, https://docs.discord.com/developers/resources/guild, packages/core/lib/src/api/common/message_channel.dart */}
 
 # Voix
 
-Mineral lit et modifie l'état vocal des membres : salon, micro coupé, son coupé. Il gère aussi les sons de la soundboard du serveur. Il ne transmet pas d'audio : Mineral 5.2.0 n'a pas de méthode pour connecter le bot à un salon vocal (voir [#547](https://github.com/mineral-dart/mineral/issues/547)).
+Mineral lit et modifie l'état vocal des membres : salon, micro coupé, son coupé. Il gère aussi les sons de la soundboard du serveur. Il ne transmet pas d'audio : Mineral 5.3.0 n'a pas de méthode pour connecter le bot à un salon vocal (voir [#547](https://github.com/mineral-dart/mineral/issues/547)).
 
 ## Agir sur un membre en vocal
 
@@ -59,6 +59,10 @@ Ces events comparent le nouvel état à l'état précédent, lu dans le cache. S
 
 `members` est rempli à partir du cache : sans cache, la liste est vide.
 
+Depuis Mineral 5.3.0, un salon vocal (ou de scène) a aussi `messages` et `send`, comme un salon texte :
+
+<Snippet file="lib/docs/discord/voix.dart" region="channel_send" />
+
 ## Statut d'un salon vocal
 
 Un salon vocal peut afficher un statut : une courte phrase visible dans la liste des salons. `setStatus` le définit, `setStatus(null)` l'efface. Le statut fait 500 caractères au plus : au-delà, `setStatus` lève une `ArgumentError`. Le bot a besoin de la permission `Permission.setVoiceChannelStatus`.
@@ -92,7 +96,7 @@ Pour lire le statut et la date de début des salons vocaux déjà actifs, demand
 `fetchDefault` renvoie les sons fournis par Discord. Pour ajouter un son, le bot a besoin de `Permission.createGuildExpressions` (le bit `CREATE_GUILD_EXPRESSIONS` de Discord). Pour modifier ou supprimer un son ajouté par quelqu'un d'autre, il faut `Permission.manageEmojisAndStickers` (le bit `MANAGE_GUILD_EXPRESSIONS` de Discord).
 
 :::callout{variant="warning"}
-`GuildVoiceChannel.sendSoundboardSound` existe, mais Discord exige que l'auteur de la requête soit connecté au salon vocal. Mineral 5.2.0 ne sait pas connecter le bot à un salon vocal : cet appel échoue (voir [#547](https://github.com/mineral-dart/mineral/issues/547)).
+`GuildVoiceChannel.sendSoundboardSound` existe, mais Discord exige que l'auteur de la requête soit connecté au salon vocal. Mineral 5.3.0 ne sait pas connecter le bot à un salon vocal : cet appel échoue (voir [#547](https://github.com/mineral-dart/mineral/issues/547)).
 :::
 
 Les events `soundboardSoundCreate`, `soundboardSoundUpdate`, `soundboardSoundDelete` et `voiceChannelEffectSend` (un membre joue un son ou envoie une réaction dans un salon vocal) sont dans la [liste des events](/fr/guides/events/liste).

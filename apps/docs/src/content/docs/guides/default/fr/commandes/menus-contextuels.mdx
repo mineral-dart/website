@@ -20,6 +20,8 @@ Un menu contextuel est une commande sans saisie. Le membre la trouve dans le men
 Le handler reçoit un `UserCommandContext` :
 
 - **`target`** : l'utilisateur ciblé (`User`).
+- **`user`** : l'utilisateur qui a lancé la commande.
+- **`member`** : le membre qui a lancé la commande, ou `null` en dehors d'un serveur.
 - **`targetMember`** : le membre correspondant sur le serveur, ou `null` en dehors d'un serveur.
 - **`guild`** : le serveur, ou `null` en dehors d'un serveur.
 
@@ -27,7 +29,9 @@ Le handler reçoit un `UserCommandContext` :
 
 <Snippet file="lib/docs/mon_bot/lib/quote/quote_command.dart" label="lib/quote/quote_command.dart" />
 
-Le handler reçoit un `MessageCommandContext`. `target` est le message ciblé (`Message`), `guild` le serveur ou `null`.
+Le handler reçoit un `MessageCommandContext`. `target` est le message ciblé (`Message`), `guild` le serveur ou `null`. Comme sur `UserCommandContext`, `user` et `member` désignent la personne qui a lancé la commande.
+
+`user` et `member` existent depuis Mineral 5.3.0.
 
 ## Nom et enregistrement
 

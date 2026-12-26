@@ -7,7 +7,7 @@ order: 3
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/api/common/commands/builder/command_declaration_builder.dart, packages/core/lib/src/api/common/commands/builder/sub_command_builder.dart, packages/core/lib/src/api/common/commands/builder/command_group_builder.dart, packages/core/lib/src/api/common/commands/sub_command_declaration.dart, packages/core/lib/src/api/common/commands/builder/command_definition_builder.dart, packages/core/lib/src/domains/commands/command_interaction_dispatcher.dart */}
+{/* source: packages/core/lib/src/api/common/commands/builder/command_declaration_builder.dart, packages/core/lib/src/api/common/commands/builder/sub_command_builder.dart, packages/core/lib/src/api/common/commands/builder/command_group_builder.dart, packages/core/lib/src/api/common/commands/sub_command_declaration.dart, packages/core/lib/src/api/common/commands/builder/command_definition_builder.dart, packages/core/lib/src/domains/commands/command_interaction_dispatcher.dart, packages/core/lib/src/api/common/commands/command_helper.dart */}
 
 # Sous-commandes
 
@@ -21,6 +21,8 @@ Une sous-commande range plusieurs actions sous un même nom : `/admin status`, `
 - **`createGroup`** ajoute un groupe. Sa fonction reçoit un `CommandGroupBuilder` : un nom, une description, et ses sous-commandes avec `addSubCommand`.
 
 La commande principale n'a pas de handler : chaque sous-commande a le sien, et reçoit ses propres options. Une sous-commande sans handler fait échouer l'enregistrement de la commande.
+
+Depuis Mineral 5.3.0, les noms de sous-commandes et de groupes sont vérifiés comme ceux des commandes, avec les [mêmes règles](/fr/guides/commandes/slash-commands#avec-une-classe) : une `CommandNameException` signale un nom invalide, et le nom est envoyé en minuscules.
 
 ## Une sous-commande par classe
 

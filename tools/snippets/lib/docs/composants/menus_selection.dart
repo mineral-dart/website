@@ -57,3 +57,22 @@ void registerFunctional(Client client) {
   // #endregion
 }
 
+void registerChannelPermissions(Client client) {
+  // #region channel_permissions
+  client.events.guild.selectChannel((ctx, channels) async {
+    final channel = channels.first;
+    final canSend =
+        ctx.channelPermissions[channel.id]?.bot?.has(Permission.sendMessages) ??
+        false;
+
+    await ctx.interaction.reply(
+      builder: MessageBuilder.text(
+        canSend
+            ? 'Je peux écrire dans ${channel.name}.'
+            : 'Je ne peux pas écrire dans ${channel.name}.',
+      ),
+      ephemeral: true,
+    );
+  }, customId: 'pick_channel');
+  // #endregion
+}
