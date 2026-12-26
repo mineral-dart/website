@@ -2,8 +2,6 @@ services:
   bot:
     image: registry.example.com/my-bot:1.0.0
     environment:
-      DISCORD_REST_API_VERSION: "10"
-      DISCORD_WS_VERSION: "10"
       INTENT: "53575421"
       LOG_LEVEL: WARN
     secrets:

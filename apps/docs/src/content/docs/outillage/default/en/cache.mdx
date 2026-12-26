@@ -79,7 +79,7 @@ A rule that starts with `/` applies to keys that contain that segment, for examp
 `CacheConfig` also has these settings:
 
 - **`clearOnReady`** (`true` by default) clears the cache on the first `READY`.
-- **`invalidationEnabled`** (`true` by default) removes entities from the cache when Discord reports them deleted: a message, a channel, a thread, a role, a scheduled event, a member who leaves the server.
+- **`invalidationEnabled`** (`true` by default) removes entities from the cache when Discord reports them deleted: a message, a channel, a thread, a role, a scheduled event, a member who leaves the server. A server made unavailable by a Discord outage stays in the cache.
 - **`sweeperInterval`** (one minute by default) sets how often `MemoryProvider` deletes expired entries. `Duration.zero` turns this cleanup off. Redis handles expiration itself.
 
 `CacheConfig.legacy()` turns everything off: no expiration, no clearing on startup, no invalidation.

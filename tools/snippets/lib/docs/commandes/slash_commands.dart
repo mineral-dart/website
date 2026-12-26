@@ -131,3 +131,21 @@ void registerFollowup(Client client) {
   });
   // #endregion
 }
+
+void registerDeferred(Client client) {
+  // #region deferred
+  client.commands.declare((command) {
+    command
+      ..setName('roles')
+      ..setDescription('Compter les rôles du serveur')
+      ..setHandle((GuildCommandContext ctx, CommandOptions options) async {
+        await ctx.interaction.wait(ephemeral: false);
+
+        final roles = await ctx.guild.roles.fetch();
+        await ctx.interaction.editReply(
+          builder: MessageBuilder.text('Ce serveur a ${roles.length} rôles.'),
+        );
+      });
+  });
+  // #endregion
+}

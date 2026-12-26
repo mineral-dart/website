@@ -29,6 +29,8 @@ Depuis un serveur, les managers retrouvent une entité par son identifiant :
 
 `guild.channels.get` prend le type de salon attendu en paramètre. Si le salon a un autre type, l'appel lève une `SerializationException`.
 
+Un identifiant Discord ne contient que des chiffres. Une méthode qui reçoit autre chose lève une `ArgumentError`, sans envoyer de requête.
+
 ## Cache et `force`
 
 Si un cache est branché sur le client, les méthodes `get` le lisent d'abord. `force: true` ignore le cache et interroge l'API de Discord :

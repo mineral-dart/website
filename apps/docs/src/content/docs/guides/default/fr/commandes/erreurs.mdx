@@ -11,7 +11,7 @@ import Snippet from '@/components/snippet.astro'
 
 # Erreurs
 
-Quand un handler de commande lève une `Exception` ou une `Error`, Mineral l'attrape : le bot continue de tourner. Un autre objet levé (une `String`, par exemple) n'est pas attrapé. L'erreur est journalisée, puis transmise à `client.onCommandError` si vous l'avez défini.
+Quand un handler de commande lève une `Exception` ou une `Error`, Mineral l'attrape : le bot continue de tourner. Un autre objet levé (une `String`, par exemple) n'est pas attrapé. L'erreur est journalisée, puis transmise à `client.onCommandError` si vous l'avez défini. Les erreurs levées avant l'appel du handler suivent le même chemin.
 
 ## onCommandError
 
@@ -22,18 +22,20 @@ Quand un handler de commande lève une `Exception` ou une `Error`, Mineral l'att
 `CommandFailure` contient :
 
 - **`commandName`** : le nom de la commande. Pour une sous-commande, les noms sont joints par un point, par exemple `admin.members.kick`.
-- **`error`** : l'objet levé, une `Exception` ou une `Error`.
+- **`error`** : l'objet levé, une `Exception` ou une `Error`. Si une option obligatoire manque dans l'interaction, c'est une `MissingPropertyException`, et le handler n'est pas appelé.
 - **`stackTrace`** : la pile d'appels.
 
 Sans `onCommandError`, l'erreur est seulement journalisée : le message au niveau `error`, la pile d'appels au niveau `trace`.
 
 ## Ce que onCommandError ne reçoit pas
 
-`onCommandError` ne couvre que l'exécution du handler. Ne passent pas par lui :
+`onCommandError` ne couvre que les commandes. Ne passent pas par lui :
 
-- une option obligatoire absente de l'interaction : Mineral journalise une erreur et n'appelle pas le handler ;
-- une erreur levée pendant la préparation du contexte, avant l'appel du handler ;
+- une erreur levée par un handler d'event, y compris un clic, une sélection ou une modale reçus par un event : elle va dans `client.onEventError` ;
+- une erreur levée par un [composant interactif](/fr/guides/composants/routage#composants-interactifs) : elle va dans `client.onComponentError` ;
 - une erreur levée par une fonction d'[autocomplétion](/fr/guides/commandes/autocomplete).
+
+Voir [Recevoir les erreurs](/fr/guides/concepts/client#recevoir-les-erreurs) pour toutes ces fonctions.
 
 ## Répondre au membre
 

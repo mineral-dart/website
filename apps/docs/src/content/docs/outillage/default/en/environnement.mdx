@@ -29,13 +29,13 @@ This file contains your bot's token. Add `.env` and `.env.*` to your `.gitignore
 | --- | --- | --- |
 | `TOKEN` | yes | The bot token, copied from the Discord developer portal. |
 | `DART_ENV` | no (`development` by default) | `development` or `production`. See [One file per environment](#one-file-per-environment). |
-| `LOG_LEVEL` | yes | `TRACE`, `INFO`, `WARN`, `ERROR`, `FATAL` or `unknown`. See [Logger](/en/tooling/logger). |
+| `LOG_LEVEL` | no (`INFO` by default) | `TRACE`, `INFO`, `WARN`, `ERROR`, `FATAL` or `unknown`. See [Logger](/en/tooling/logger). |
 | `INTENT` | yes | The intents requested from Discord, as an integer. |
-| `DISCORD_REST_API_VERSION` | yes | The Discord REST API version, for example `10`. |
-| `DISCORD_WS_VERSION` | yes | The Discord gateway version, for example `10`. |
+| `DISCORD_REST_API_VERSION` | no (`10` by default) | The Discord REST API version. |
+| `DISCORD_WS_VERSION` | no (`10` by default) | The Discord gateway version. |
 | `DISCORD_WS_ENCODING` | no | `json` or `etf`. Without this variable, Mineral uses the encoding passed to `setEncoder`, `json` by default. |
 
-`TOKEN`, `INTENT` and the two Discord versions are required, unless you call the matching `ClientBuilder` method (`setToken`, `setIntent`, `setDiscordRestHttpVersion`, `setDiscordWssVersion`): the method's value then takes precedence over `.env`, and the key becomes optional. To compute the value of `INTENT`, see [The client](/en/guides/concepts/client#intents).
+`TOKEN` and `INTENT` are required, unless you call `setToken` or `setIntent` on `ClientBuilder`. `setDiscordRestHttpVersion` and `setDiscordWssVersion` set the two Discord versions. A value passed to one of these methods takes precedence over `.env`. To compute the value of `INTENT`, see [The client](/en/guides/concepts/client#intents).
 
 ## One file per environment
 

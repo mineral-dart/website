@@ -59,6 +59,10 @@ In Mineral 5.3.0, you still cannot send an embed. `MessageBuilder` only produces
 
 <Snippet file="lib/docs_en/discord/messages.dart" region="mentions" />
 
+To set a default, pass `AllowedMentions` to `ClientBuilder.setAllowedMentions`. It applies to messages, replies, followup messages and webhooks. `MessageBuilder.allowedMentions` replaces it for one message. Without this setting, Discord notifies every mention in the text.
+
+<Snippet file="lib/docs_en/discord/messages.dart" region="default_mentions" before="minimal" beforeFile="lib/docs_en/concepts/client.dart" />
+
 ## Receive messages
 
 The `messageCreate` event receives every message posted in a server:
@@ -75,7 +79,7 @@ The event also requires the `Intent.guildMessages` intent.
 
 A received message lets you reply (`reply`), edit (`edit`), react (`reactions.add`) and forward to another channel (`forward`). `edit` only works on a message sent by the bot: the example edits the bot's reply, not the received message.
 
-Events give you a `GuildMessage`. `pin`, `unpin`, `delete`, `crosspost` and `createThread` are declared on the `Message` class: check the type with `is Message` to reach them.
+`pin`, `unpin` and `delete` exist on every message. A `GuildMessage`, received in a server, also has `crosspost` and `createThread`.
 
 <Snippet file="lib/docs_en/discord/messages.dart" region="actions" />
 

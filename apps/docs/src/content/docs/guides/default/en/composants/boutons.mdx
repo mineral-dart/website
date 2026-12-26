@@ -62,7 +62,7 @@ The handler receives a `GuildButtonContext`. It provides `customId`, `channelId`
 
 `ctx.interaction` responds to the interaction: `reply` sends a message, and `ephemeral: true` makes it visible only to the member who clicked. To open a form, use `ctx.interaction.modal`: see [Modals](/en/guides/components/modals).
 
-Two methods acknowledge the interaction without sending a message right away: `ctx.interaction.wait()` shows "the bot is thinking" (visible only to whoever clicked), and you then respond with `ctx.interaction.followup`; `ctx.interaction.noReply()` acknowledges silently, leaving the message unchanged.
+Two methods acknowledge the interaction without sending a message right away: `ctx.interaction.wait()` shows "the bot is thinking", and you then respond with `ctx.interaction.editReply`; `ctx.interaction.noReply()` acknowledges silently, leaving the message unchanged. The reply announced by `wait()` is visible only to whoever clicked; `wait(ephemeral: false)` makes it visible to everyone.
 
 Since Mineral 5.3.0, `GuildButtonContext` also provides `member`, the member who clicked, and `guildId`. The member comes from the interaction: reading it makes no request. In a direct message, `PrivateButtonContext` adds `authorId` and `resolveAuthor()`, and its `guildId` is `null`.
 

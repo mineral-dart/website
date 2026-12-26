@@ -33,4 +33,4 @@ The JSON payload becomes a Dart object: a `Member`, a `Guild`, a command context
 
 ## Replying
 
-Your handler replies by calling methods on the objects it received, such as `ctx.interaction.reply`. Each method sends a request to the REST API. Mineral queues these requests per route and waits when Discord reports a rate limit. If a command handler throws an error, it is passed to `client.onCommandError` and the bot keeps running.
+Your handler replies by calling methods on the objects it received, such as `ctx.interaction.reply`. Each method sends a request to the REST API. Mineral queues these requests per route, separately for each channel and each server, and waits when Discord reports a rate limit. If a command handler throws an error, it is passed to `client.onCommandError` and the bot keeps running.
