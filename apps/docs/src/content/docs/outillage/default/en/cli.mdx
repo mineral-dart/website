@@ -49,31 +49,81 @@ The project requests the non-privileged intents. To read message content or foll
 
 ## Generate a class
 
-Run these commands from the project root. The CLI asks its questions, then asks which directory of `lib` to write the file in. It never replaces an existing file.
+Run the `make` commands from the project root.
 
 | Command | Generates |
 | --- | --- |
-| `mineral make:command` | a [slash command](/en/guides/commands/slash-commands), with its subcommands and groups, or a command loaded from a [file](/en/guides/commands/file-definitions) |
-| `mineral make:event` | the class of an [event](/en/guides/events/list) picked from the list |
-| `mineral make:provider` | a [provider](/en/guides/concepts/providers) |
-| `mineral make:state` | a [global state](/en/guides/concepts/global-states) and its contract |
+| [`make:command`](#a-slash-command) | a slash command |
+| [`make:event`](#an-event) | the class of an event |
+| [`make:provider`](#a-provider) | a provider |
+| [`make:state`](#a-global-state) | a global state and its contract |
 
-The name can follow the command: `mineral make:provider ticket` creates `TicketProvider` in `ticket_provider.dart`.
+They all work the same way:
 
-For example, this command, with `GuildMemberAddEvent` picked:
+1. The file name can follow the command. Otherwise, the CLI asks for it.
+2. If `lib` has subdirectories, the CLI asks where to write the file. It never replaces an existing file.
+3. At the end, it prints the line that registers the class. Copy it into your `main` or into a provider: the CLI does not change your code.
 
-<Snippet file="docs_en/outillage/cli_make.sh" lang="sh" />
+### A slash command
 
-writes this file:
+<Snippet file="docs_en/outillage/cli_make_command.sh" lang="sh" />
+
+The CLI asks for the type of command. Pick `CommandType.declaration` to describe the command in code. Then give its name and description, and pick an action:
+
+- **`Add subcommand`** adds a subcommand. If there is a group, the CLI asks whether the subcommand belongs to it.
+- **`Add command group`** adds a group.
+- **`Generate command`** writes the file.
+
+With a `list` subcommand and a `color` group that contains `set`, you get:
+
+<Snippet file="lib/docs_en/outillage/cli_command.dart" label="lib/commands/role_command.dart" />
+
+Register it with `client.register(RoleCommand.new);`.
+
+The CLI lowercases names and replaces spaces with hyphens, as Discord requires. It does not ask for options: add them with `addOption`. See [Options](/en/guides/commands/options) and [Subcommands](/en/guides/commands/subcommands).
+
+### A command from a file
+
+First write the file that describes the command, for example `commands/greet.json`. Its format is described in [File definitions](/en/guides/commands/file-definitions). Then run:
+
+<Snippet file="docs_en/outillage/cli_make_definition.sh" lang="sh" />
+
+Pick `CommandType.definition`, then the file. The CLI offers the `.json`, `.yaml` and `.yml` files of the `commands` and `lib` directories, and creates one handler per key found under `commands`:
+
+<Snippet file="lib/docs_en/outillage/cli_definition.dart" label="lib/commands/greet_command.dart" />
+
+### An event
+
+<Snippet file="docs_en/outillage/cli_make_event.sh" lang="sh" />
+
+Pick the event from the list: type part of its name to filter it. The CLI suggests a file name, here `on_guild_member_add` for `GuildMemberAddEvent`, and writes a handler with the right parameters:
 
 <Snippet file="lib/docs_en/outillage/cli_event.dart" label="lib/events/on_guild_member_add.dart" />
 
-You still have to register the class. The CLI prints the line to copy, here `client.register(OnGuildMemberAdd.new);`.
+Register it with `client.register(OnGuildMemberAdd.new);`. Also enable the intent of the event. This one needs `Intent.guildMembers`, a privileged intent that the generated project does not enable: see [Intents](/en/guides/events/listening#intents). Every event is in the [event list](/en/guides/events/list).
 
 :::callout{variant="info"}
 For a button or select menu event, add a `customId` to the generated class: without it, the handler is never called. See [Routing by customId](/en/guides/components/routing).
 :::
 
-## A command from a file
+### A provider
 
-`make:command`, with the "Definition" choice, looks for `.json`, `.yaml` and `.yml` files in the `commands` and `lib` directories. It creates one handler per key found under `commands`. Write the file before you run the command: its format is described in [File definitions](/en/guides/commands/file-definitions).
+<Snippet file="docs_en/outillage/cli_make_provider.sh" lang="sh" />
+
+The CLI adds `Provider` to the class name and `_provider` to the file name:
+
+<Snippet file="lib/docs_en/outillage/cli_provider.dart" label="lib/ticket_provider.dart" />
+
+Register the commands, events and components of the feature in its constructor. Then add the provider to your client with `registerProvider(TicketProvider.new)`, before `build()`. See [Providers](/en/guides/concepts/providers).
+
+### A global state
+
+<Snippet file="docs_en/outillage/cli_make_state.sh" lang="sh" />
+
+The CLI asks for the type of the value, here `int`, and generates a contract and its class:
+
+<Snippet file="lib/docs_en/outillage/cli_state.dart" label="lib/counter_state.dart" />
+
+Register it with `client.register<CounterStateContract>(CounterState.new);`.
+
+Simple types, lists, sets, maps and nullable types get a starting value. For other types, the field is `late`: give it a value before you read it. The contract only lets you read `state`. Add your own methods to it to change the value: see [Global states](/en/guides/concepts/global-states).
