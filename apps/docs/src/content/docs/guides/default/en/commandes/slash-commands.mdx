@@ -7,7 +7,7 @@ order: 1
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/api/common/commands/command_declaration.dart, packages/core/lib/src/api/common/commands/builder/command_declaration_builder.dart, packages/core/lib/src/api/common/commands/command_helper.dart, packages/core/lib/src/api/common/commands/command_context_type.dart, packages/core/lib/src/api/common/commands/application_integration_type.dart, packages/core/lib/src/api/common/commands/interaction_context_type.dart, packages/core/lib/src/domains/commands/command_declaration_bucket.dart, packages/core/lib/src/domains/commands/command_handler.dart, packages/core/lib/src/domains/commands/command_context.dart, packages/core/lib/src/domains/commands/contexts/guild_command_context.dart, packages/core/lib/src/domains/commands/contexts/global_command_context.dart, packages/core/lib/src/domains/commands/command_interaction_dispatcher.dart, packages/core/lib/src/domains/commands/command_interaction_manager.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/ready_packet.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/guild_create_packet.dart, packages/core/lib/src/api/common/channel_permissions.dart, packages/core/lib/src/api/common/commands/command_helper.dart, packages/core/lib/src/domains/services/interactions/interaction_contract.dart, packages/core/lib/src/infrastructure/internals/interactions/interaction.dart */}
+{/* source: packages/core/lib/src/domains/commands/command_validator.dart, packages/core/lib/src/api/common/commands/command_declaration.dart, packages/core/lib/src/api/common/commands/builder/command_declaration_builder.dart, packages/core/lib/src/api/common/commands/command_helper.dart, packages/core/lib/src/api/common/commands/command_context_type.dart, packages/core/lib/src/api/common/commands/application_integration_type.dart, packages/core/lib/src/api/common/commands/interaction_context_type.dart, packages/core/lib/src/domains/commands/command_declaration_bucket.dart, packages/core/lib/src/domains/commands/command_handler.dart, packages/core/lib/src/domains/commands/command_context.dart, packages/core/lib/src/domains/commands/contexts/guild_command_context.dart, packages/core/lib/src/domains/commands/contexts/global_command_context.dart, packages/core/lib/src/domains/commands/command_interaction_dispatcher.dart, packages/core/lib/src/domains/commands/command_interaction_manager.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/ready_packet.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/guild_create_packet.dart, packages/core/lib/src/api/common/channel_permissions.dart, packages/core/lib/src/api/common/commands/command_helper.dart, packages/core/lib/src/domains/services/interactions/interaction_contract.dart, packages/core/lib/src/infrastructure/internals/interactions/interaction.dart */}
 
 # Slash commands
 
@@ -20,7 +20,7 @@ The class implements `CommandDeclaration`. Its `build()` method returns a `Comma
 <Snippet file="lib/docs_en/mon_bot/lib/ping/ping_command.dart" label="lib/ping/ping_command.dart" />
 
 - **`setName`** sets the name typed after `/`. Mineral lowercases it and checks it against Discord's rules: 1 to 32 characters, letters, digits, `-` and `_`, plus Devanagari and Thai characters. Accented letters are accepted since Mineral 5.3.0 (`échanger`). An invalid name throws a `CommandNameException`.
-- **`setDescription`** is required. Without a description, sending the command to Discord fails with a `MissingPropertyException`.
+- **`setDescription`** is required. Without a description, registration throws a `MissingPropertyException`.
 - **`setHandle`** takes the function called when a member uses the command.
 
 Then register the class on the client, directly or from a [provider](/en/guides/concepts/providers):
@@ -37,6 +37,25 @@ Then register the class on the client, directly or from a [provider](/en/guides/
 Always type the handler parameters: `(GuildCommandContext ctx, CommandOptions options)`. Without types, Dart does not infer `GuildCommandContext`: the analyzer treats `ctx` as possibly `null` and rejects `ctx.interaction`.
 :::
 
+## Checks at registration
+
+Discord refuses the whole list of commands when a single one is invalid. Mineral therefore checks each command as soon as you call `client.register` or `client.commands.declare`, and throws an error that names the command and the field to fix:
+
+- **`MissingPropertyException`**: the name or the description is missing.
+- **`MissingMethodException`**: a slash command or a subcommand has no handler.
+- **`InvalidCommandException`**: a Discord limit is exceeded, or the command is already registered.
+
+The limits checked:
+
+- a description is 1 to 100 characters long;
+- a command has at most 25 options or subcommands, and an option at most 25 choices;
+- an option name follows the same rules as a command name, and is written in lowercase;
+- two options of the same command have different names;
+- required options come before optional ones;
+- a command has options or subcommands, not both.
+
+Discord also limits a command to 8,000 characters in total. Mineral does not check that limit.
+
 ## The handler
 
 A handler receives two arguments:
@@ -47,6 +66,10 @@ A handler receives two arguments:
 The context type depends on where the command is used. In a server, Mineral passes a `GuildCommandContext`, which also provides `ctx.member` and `ctx.guild`. Outside a server, it passes a `GlobalCommandContext`, which provides `ctx.user`.
 
 To reply, call `ctx.interaction.reply`. With `ephemeral: true`, only the member who ran the command sees the reply.
+
+Discord expects a reply within 3 seconds. If the handler needs more time, call `ctx.interaction.wait()` first, then send the reply with `ctx.interaction.editReply`. The reply is ephemeral by default; pass `ephemeral: false` to `wait` to make it visible to everyone. This choice is final: `editReply` does not change it.
+
+<Snippet file="lib/docs_en/commandes/slash_commands.dart" region="deferred" />
 
 To send more messages after the reply, call `ctx.interaction.followup`. `editFollowup` and `deleteFollowup` act on the last followup message and throw a `StateError` when there is none. Before Mineral 5.3.0, they targeted the wrong message.
 
@@ -75,7 +98,7 @@ If a global command's handler is typed `GuildCommandContext`, the call fails whe
 <Snippet file="lib/docs_en/commandes/slash_commands.dart" region="contexts" before="global" />
 
 :::callout{variant="warning"}
-With `ApplicationIntegrationType.userInstall`, a member can use the command in a server the bot is not in. The interaction then carries a server, and Mineral builds a `GuildCommandContext` by fetching the server. That fetch may fail for a server the bot has not joined, in which case the handler is not called. Test this case before relying on it.
+With `ApplicationIntegrationType.userInstall`, a member can use the command in a server the bot is not in. The interaction then carries a server, and Mineral builds a `GuildCommandContext` by fetching the server. That fetch may fail for a server the bot has not joined, in which case the handler is not called and the error reaches `onCommandError`. Test this case before relying on it.
 :::
 
 For the full list of members, see [CommandDeclarationBuilder](https://pub.dev/documentation/mineral/latest/mineral/CommandDeclarationBuilder-class.html) on pub.dev.

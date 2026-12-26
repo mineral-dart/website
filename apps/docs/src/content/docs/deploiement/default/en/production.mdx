@@ -13,7 +13,7 @@ import Snippet from '@/components/snippet.astro'
 
 ## Configure the environment
 
-Create a `.env.production` file next to your development `.env`. It holds the same keys, with production values:
+Create a `.env.production` file next to your development `.env`. It holds the production values:
 
 <Snippet file="docs_en/deploiement/production.env" lang="ini" label=".env.production" />
 
@@ -52,7 +52,7 @@ Mineral does not listen to process signals. A service manager or a container sto
 
 <Snippet file="lib/docs_en/deploiement/shutdown.dart" region="shutdown" before="minimal" beforeFile="lib/docs_en/concepts/client.dart" />
 
-`dispose()` closes the gateway connections, then calls `dispose()` on each provider. See [Providers](/en/guides/concepts/providers#when-dispose-is-called).
+`dispose()` closes the gateway connections and stops reconnections, calls `dispose()` on each provider, then closes the cache. See [Providers](/en/guides/concepts/providers#when-dispose-is-called).
 
 :::callout{variant="info"}
 On Windows, Dart cannot listen to `SIGTERM`. On that system, only listen to `SIGINT`.

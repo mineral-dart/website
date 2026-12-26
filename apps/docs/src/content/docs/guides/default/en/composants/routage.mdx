@@ -30,7 +30,7 @@ If an event and an interactive component share the same `customId`, both are cal
 
 The comparison is strict equality: no prefixes, no patterns. A `customId` that contains variable data, such as `ticket:42`, can only be received by a handler declared with `ticket:42`. Use one fixed `customId` per action, like the [poll](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/poll) example does with `poll_vote:yes` and `poll_vote:no`.
 
-Several handlers can listen to the same `customId`: all of them are called. An error thrown in one is written to the logger, and the others keep running.
+Several handlers can listen to the same `customId`: all of them are called. An error thrown in one is written to the logger and passed to `client.onEventError`, and the others keep running.
 
 You override `customId` in a class (`String? get customId => '…'`) or pass it as a parameter to the `client.events` methods. See [Filter by customId](/en/guides/events/listening#filter-by-customid).
 
@@ -68,7 +68,15 @@ If no component has this `customId`, `get` throws an `InvalidComponentException`
 
 ### The context you receive
 
-`handle` receives the shared interface (`ButtonContext`, `SelectContext`, `ModalContext`), which provides `customId` and `interaction`. For methods specific to servers or direct messages, check the type:
+`handle` receives the shared interface (`ButtonContext`, `SelectContext`, `ModalContext`), which provides `customId` and `interaction`. It also provides, without checking the type:
+
+| Context | Members |
+| --- | --- |
+| `ButtonContext` | `channelId`, `messageId`, `guildId`, `member` |
+| `SelectContext` | `channelId`, `messageId`, `guildId`, `memberId`, `resolveMessage()`, `resolveMember()` |
+| `ModalContext` | `guildId`, `member` |
+
+In a direct message, `guildId`, `member`, `memberId` and the result of `resolveMember()` are `null`. For methods specific to servers or direct messages, check the type:
 
 <Snippet file="lib/docs_en/mon_bot/lib/locate/locate_button.dart" label="lib/locate/locate_button.dart" />
 
@@ -86,4 +94,4 @@ For a menu, `SelectMenu.text` returns a `SelectMenu` with no specific type. Impl
 In Mineral 5.3.0, member, role and channel menus pass values of varying types to an interactive menu (lazy `Iterable`s, lists of nullable entities). For these menus, prefer the events from [Select menus](/en/guides/components/select-menus), whose values are typed lists.
 :::
 
-An error thrown in `handle` is caught and written to the logger. The bot keeps running.
+An error thrown in `handle` is caught, written to the logger, then passed to `client.onComponentError` if you have set it, along with the component and the stack trace. The bot keeps running. See [Receive errors](/en/guides/concepts/client#receive-errors).
