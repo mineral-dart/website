@@ -68,7 +68,7 @@ Elles fonctionnent toutes de la même façon :
 
 <Snippet file="docs/outillage/cli_make_command.sh" lang="sh" />
 
-La CLI demande le type de commande. Choisissez `CommandType.declaration` pour décrire la commande dans le code. Donnez ensuite son nom et sa description, puis choisissez une action :
+La CLI demande le type de commande. Choisissez `Declaration` pour décrire la commande dans le code. Donnez ensuite son nom et sa description, puis choisissez une action :
 
 - **`Add subcommand`** ajoute une sous-commande. S'il existe un groupe, la CLI demande si elle en fait partie.
 - **`Add command group`** ajoute un groupe.
@@ -88,7 +88,7 @@ La CLI met les noms en minuscules et remplace les espaces par des tirets, comme 
 
 <Snippet file="docs/outillage/cli_make_definition.sh" lang="sh" />
 
-Choisissez `CommandType.definition`, puis le fichier. La CLI propose les fichiers `.json`, `.yaml` et `.yml` des dossiers `commands` et `lib`, et crée un handler par clé trouvée sous `commands` :
+Choisissez `Definition`, puis le fichier. La CLI propose les fichiers `.json`, `.yaml` et `.yml` des dossiers `commands` et `lib`, et crée un handler par clé trouvée sous `commands` :
 
 <Snippet file="lib/docs/outillage/cli_definition.dart" label="lib/commands/greet_command.dart" />
 

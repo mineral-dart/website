@@ -68,7 +68,7 @@ They all work the same way:
 
 <Snippet file="docs_en/outillage/cli_make_command.sh" lang="sh" />
 
-The CLI asks for the type of command. Pick `CommandType.declaration` to describe the command in code. Then give its name and description, and pick an action:
+The CLI asks for the type of command. Pick `Declaration` to describe the command in code. Then give its name and description, and pick an action:
 
 - **`Add subcommand`** adds a subcommand. If there is a group, the CLI asks whether the subcommand belongs to it.
 - **`Add command group`** adds a group.
@@ -88,7 +88,7 @@ First write the file that describes the command, for example `commands/greet.jso
 
 <Snippet file="docs_en/outillage/cli_make_definition.sh" lang="sh" />
 
-Pick `CommandType.definition`, then the file. The CLI offers the `.json`, `.yaml` and `.yml` files of the `commands` and `lib` directories, and creates one handler per key found under `commands`:
+Pick `Definition`, then the file. The CLI offers the `.json`, `.yaml` and `.yml` files of the `commands` and `lib` directories, and creates one handler per key found under `commands`:
 
 <Snippet file="lib/docs_en/outillage/cli_definition.dart" label="lib/commands/greet_command.dart" />
 
