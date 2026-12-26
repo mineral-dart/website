@@ -11,7 +11,7 @@ import Snippet from '@/components/snippet.astro'
 
 # Errors
 
-When a command handler throws an `Exception` or an `Error`, Mineral catches it and the bot keeps running. Any other thrown object (a `String`, for example) is not caught. The error is logged, then passed to `client.onCommandError` if you have set it.
+When a command handler throws an `Exception` or an `Error`, Mineral catches it and the bot keeps running. Any other thrown object (a `String`, for example) is not caught. The error is logged, then passed to `client.onCommandError` if you have set it. Errors thrown before the handler is called follow the same path.
 
 ## onCommandError
 
@@ -22,18 +22,20 @@ When a command handler throws an `Exception` or an `Error`, Mineral catches it a
 `CommandFailure` contains:
 
 - **`commandName`**: the command name. For a subcommand, the names are joined with dots, for example `admin.members.kick`.
-- **`error`**: the thrown object, an `Exception` or an `Error`.
+- **`error`**: the thrown object, an `Exception` or an `Error`. If a required option is missing from the interaction, it is a `MissingPropertyException`, and the handler is not called.
 - **`stackTrace`**: the stack trace.
 
 Without `onCommandError`, the error is only logged: the message at the `error` level, the stack trace at the `trace` level.
 
 ## What onCommandError does not receive
 
-`onCommandError` only covers the handler's execution. These do not go through it:
+`onCommandError` only covers commands. These do not go through it:
 
-- a required option missing from the interaction: Mineral logs an error and does not call the handler;
-- an error thrown while the context is being prepared, before the handler is called;
+- an error thrown by an event handler, including a click, a selection or a modal received through an event: it goes to `client.onEventError`;
+- an error thrown by an [interactive component](/en/guides/components/routing#interactive-components): it goes to `client.onComponentError`;
 - an error thrown by an [autocomplete](/en/guides/commands/autocomplete) function.
+
+See [Receive errors](/en/guides/concepts/client#receive-errors) for all these functions.
 
 ## Replying to the member
 

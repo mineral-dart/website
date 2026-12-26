@@ -33,4 +33,4 @@ Le payload JSON devient un objet Dart : un `Member`, un `Guild`, un contexte de 
 
 ## Réponse
 
-Votre handler répond en appelant des méthodes sur les objets reçus, comme `ctx.interaction.reply`. Chaque méthode envoie une requête à l'API REST. Mineral met ces requêtes en file par route et attend quand Discord signale une limite de débit. Si le handler d'une commande lève une erreur, elle est transmise à `client.onCommandError` et le bot continue de tourner.
+Votre handler répond en appelant des méthodes sur les objets reçus, comme `ctx.interaction.reply`. Chaque méthode envoie une requête à l'API REST. Mineral met ces requêtes en file par route, séparément pour chaque salon et chaque serveur, et attend quand Discord signale une limite de débit. Si le handler d'une commande lève une erreur, elle est transmise à `client.onCommandError` et le bot continue de tourner.

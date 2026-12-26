@@ -19,7 +19,7 @@ Each option type has its own constructor on `Option`:
 
 <Snippet file="lib/docs_en/commandes/options.dart" region="options" />
 
-They all take `name`, `description` and `required` (`false` by default). The available constructors:
+They all take `name`, `description` and `required` (`false` by default). Declare the required options before the others, otherwise registration throws an `InvalidCommandException`. See [the limits checked](/en/guides/commands/slash-commands#checks-at-registration). The available constructors:
 
 | Constructor | Input in Discord | Value received |
 | --- | --- | --- |
@@ -51,7 +51,7 @@ The handler receives the values in `CommandOptions`, keyed by option name:
 - **`get<T>(name)`** returns `null` if the option is missing. It also throws an `ArgumentError` if the value is not of type `T`.
 - **`has(name)`** tells whether the option was filled in.
 
-If a required option is missing from the incoming interaction, Mineral logs an error and does not call the handler.
+If a required option is missing from the incoming interaction, Mineral does not call the handler and passes a `MissingPropertyException` to [`onCommandError`](/en/guides/commands/errors).
 
 ## Offering choices
 

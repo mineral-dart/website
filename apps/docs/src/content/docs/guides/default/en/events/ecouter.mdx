@@ -7,7 +7,7 @@ order: 1
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/domains/events/contracts/common_events.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, packages/core/lib/src/domains/events/contracts/private_events.dart, packages/core/lib/src/domains/events/types/base_listenable_event.dart, packages/core/lib/src/domains/events/event_bucket.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/domains/events/buckets/private_bucket.dart, packages/core/lib/src/domains/events/event_listener.dart, packages/core/lib/src/domains/events/event_dispatcher.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/button_interaction_create_packet.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/select_interaction_create_packet.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/modal_interaction_create_packet.dart, packages/core/lib/src/api/common/intent.dart, packages/core/lib/events.dart, packages/core/example/welcome/member_join.dart, packages/core/example/scheduled_events/, packages/core/lib/src/infrastructure/internals/packets/packet_listener.dart */}
+{/* source: packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/domains/events/event_listener.dart, packages/core/lib/src/domains/events/contracts/common_events.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, packages/core/lib/src/domains/events/contracts/private_events.dart, packages/core/lib/src/domains/events/types/base_listenable_event.dart, packages/core/lib/src/domains/events/event_bucket.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/domains/events/buckets/private_bucket.dart, packages/core/lib/src/domains/events/event_listener.dart, packages/core/lib/src/domains/events/event_dispatcher.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/button_interaction_create_packet.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/select_interaction_create_packet.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/modal_interaction_create_packet.dart, packages/core/lib/src/api/common/intent.dart, packages/core/lib/events.dart, packages/core/example/welcome/member_join.dart, packages/core/example/scheduled_events/, packages/core/lib/src/infrastructure/internals/packets/packet_listener.dart */}
 
 # Listening to an event
 
@@ -77,7 +77,7 @@ For components routed by their `customId` without going through events, see [Com
 
 ## Errors in a handler
 
-If your handler throws an error, Mineral catches it and writes it to the logger, along with the event name. The bot keeps running and the other handlers are called as usual. These errors do not go through `client.onCommandError`, which is reserved for commands.
+If your handler throws an error, Mineral catches it and writes it to the logger, along with the event name. The bot keeps running and the other handlers are called as usual. The error is also passed to `client.onEventError`, if you have set it, along with the event and the stack trace. It does not go through `client.onCommandError`, which is reserved for commands. See [Receive errors](/en/guides/concepts/client#receive-errors).
 
 ## Intents
 

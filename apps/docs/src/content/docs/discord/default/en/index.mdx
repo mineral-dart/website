@@ -29,6 +29,8 @@ From a server, the managers look up an entity by its ID:
 
 `guild.channels.get` takes the expected channel type as a type parameter. If the channel has a different type, the call throws a `SerializationException`.
 
+A Discord ID contains only digits. A method that receives anything else throws an `ArgumentError`, without sending a request.
+
 ## Cache and `force`
 
 If a cache is plugged into the client, the `get` methods read it first. `force: true` skips the cache and queries the Discord API:

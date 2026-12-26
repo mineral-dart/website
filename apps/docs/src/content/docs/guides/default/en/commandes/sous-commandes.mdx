@@ -20,7 +20,7 @@ A subcommand groups several actions under one name: `/admin status`, `/admin mem
 - **`addSubCommand`** adds a subcommand. Its function receives a `SubCommandBuilder`, which has the same methods as a command: `setName`, `setDescription`, `addOption` and `setHandle`.
 - **`createGroup`** adds a group. Its function receives a `CommandGroupBuilder`: a name, a description, and its subcommands via `addSubCommand`.
 
-The main command has no handler: each subcommand has its own and receives its own options. A subcommand without a handler makes the command's registration fail.
+The main command has no handler: each subcommand has its own and receives its own options. A subcommand without a handler makes registration fail with a `MissingMethodException`. A command does not mix options and subcommands, and one level holds at most 25 of them: otherwise, registration throws an `InvalidCommandException`.
 
 Since Mineral 5.3.0, subcommand and group names are checked like command names, with the [same rules](/en/guides/commands/slash-commands#with-a-class): a `CommandNameException` reports an invalid name, and the name is sent in lowercase.
 

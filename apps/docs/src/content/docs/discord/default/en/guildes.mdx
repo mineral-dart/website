@@ -37,7 +37,7 @@ The `set…` methods change one field at a time. They all accept a `reason` para
 
 <Snippet file="lib/docs_en/discord/guildes.dart" region="update" />
 
-The bot needs the `Permission.manageGuilds` permission. `setSystemChannel`, `setRulesChannel`, `setAfkChannel` and `setPublicUpdatesChannel` live on `guild.channels`.
+The bot needs the `Permission.manageGuilds` permission. If Discord refuses the change, the method throws an `HttpStatusException`. `setSystemChannel`, `setRulesChannel`, `setAfkChannel` and `setPublicUpdatesChannel` live on `guild.channels`.
 
 ## Special channels
 

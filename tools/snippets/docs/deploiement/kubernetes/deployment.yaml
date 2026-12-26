@@ -33,10 +33,6 @@ spec:
                 secretKeyRef:
                   name: mon-bot
                   key: TOKEN
-            - name: DISCORD_REST_API_VERSION
-              value: "10"
-            - name: DISCORD_WS_VERSION
-              value: "10"
             - name: INTENT
               value: "53575421"
             - name: LOG_LEVEL

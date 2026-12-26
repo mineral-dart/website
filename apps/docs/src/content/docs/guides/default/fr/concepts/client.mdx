@@ -17,11 +17,11 @@ Le client est l'objet central de votre bot. Vous le construisez avec `ClientBuil
 
 ## La configuration vient du fichier .env
 
-`build()` lit et valide l'environnement. Mineral cherche, dans le dossier courant, le fichier `.env.<DART_ENV>` (par exemple `.env.production`), et à défaut le fichier `.env`. Les variables d'environnement du processus sont lues en plus du fichier et l'emportent sur lui ; sans fichier, elles doivent tout fournir. Voir [Variables du processus](/fr/outillage/environnement#variables-du-processus). Ces clés sont obligatoires : `TOKEN`, `LOG_LEVEL`, `INTENT`, `DISCORD_REST_API_VERSION` et `DISCORD_WS_VERSION`. Si l'une manque, `build()` lève une erreur qui nomme la clé. `DISCORD_WS_ENCODING` est facultative, et `DART_ENV` vaut `development` par défaut.
+`build()` lit et valide l'environnement. Mineral cherche, dans le dossier courant, le fichier `.env.<DART_ENV>` (par exemple `.env.production`), et à défaut le fichier `.env`. Les variables d'environnement du processus sont lues en plus du fichier et l'emportent sur lui ; sans fichier, elles doivent tout fournir. Voir [Variables du processus](/fr/outillage/environnement#variables-du-processus). Deux clés sont obligatoires : `TOKEN` et `INTENT`. Si l'une manque, `build()` lève une erreur qui nomme la clé. Les autres ont une valeur par défaut.
 
 Le [Démarrage rapide](/fr/decouvrir/demarrage-rapide) donne un fichier `.env` complet. La page [Environnement](/fr/outillage/environnement) détaille chaque variable.
 
-`ClientBuilder` propose aussi `setToken`, `setIntent`, `setDiscordRestHttpVersion` et `setDiscordWssVersion`. Pour chacune de ces valeurs, la méthode l'emporte sur la clé du `.env` et rend cette clé facultative.
+`ClientBuilder` propose aussi `setToken`, `setIntent`, `setDiscordRestHttpVersion` et `setDiscordWssVersion`. Pour chacune de ces valeurs, la méthode l'emporte sur la clé du `.env`. `setToken` et `setIntent` rendent leur clé facultative.
 
 ## Intents
 
@@ -45,6 +45,8 @@ Un intent privilégié doit aussi être activé pour votre application, dans l'o
 - **`setCache`** branche un cache. `MemoryProvider` vient du paquet `mineral_cache`. Sans cache, les lectures passent par l'API REST. Voir [Cache](/fr/outillage/cache).
 - **`setLogger`** remplace le logger par défaut. Il reçoit une fonction qui prend l'`Env` et renvoie un `LoggerContract`. Voir [Logger](/fr/outillage/logger).
 
+`setAllowedMentions` fixe les mentions autorisées par défaut dans les messages du bot. Voir [Choisir qui est mentionné](/fr/discord/messages#choisir-qui-est-mentionné).
+
 Les fonctions passées à `setLogger` et `setCache` reçoivent l'`Env`, mais elles s'exécutent avant que `build()` ne charge le `.env` : à ce moment, l'`Env` ne contient pas encore ses valeurs.
 
 Un logger implémente les cinq méthodes de `LoggerContract` :
@@ -57,8 +59,19 @@ Pour valider vos propres variables au démarrage, passez des classes `DefineEnvi
 
 `client.register` ajoute une commande, un event, un composant ou un état global. Pour grouper ces enregistrements par fonctionnalité, utilisez des [providers](/fr/guides/concepts/providers).
 
-`client.init()` initialise le cache s'il y en a un, appelle `ready()` sur chaque provider, puis ouvre la connexion à la gateway. `client.dispose()` ferme les connexions et libère les providers et le container.
+`client.init()` initialise le cache s'il y en a un, appelle `ready()` sur chaque provider, puis ouvre la connexion à la gateway. `client.dispose()` ferme les connexions, arrête les reconnexions en cours, puis libère les providers, le cache et le container. Un deuxième appel n'a pas d'effet.
 
-`client.onCommandError` reçoit les erreurs levées par vos commandes. Voir [Erreurs](/fr/guides/commandes/erreurs).
+## Recevoir les erreurs
+
+Mineral attrape les erreurs de vos handlers et les écrit dans le logger. Pour les traiter aussi vous-même, par exemple les envoyer à un service de suivi, définissez ces fonctions avant `client.init()` :
+
+<Snippet file="lib/docs/concepts/client.dart" region="errors" before="minimal" />
+
+- **`onCommandError`** : une commande a échoué. Voir [Erreurs](/fr/guides/commandes/erreurs).
+- **`onComponentError`** : le `handle` d'un [composant interactif](/fr/guides/composants/routage#composants-interactifs) a levé une erreur.
+- **`onEventError`** : un handler d'event a levé une erreur.
+- **`onFatalError`** : la connexion à Discord est perdue pour de bon, par exemple parce que Discord refuse un intent ou que le token a été réinitialisé. Le client se libère ensuite lui-même : le bot reste hors ligne jusqu'au démarrage d'un nouveau client.
+
+Un token déjà invalide au démarrage n'appelle pas `onFatalError` : `client.init()` lève une `TokenException`.
 
 Pour la liste complète des membres, voir [ClientBuilder](https://pub.dev/documentation/mineral/latest/mineral/ClientBuilder-class.html) et [Client](https://pub.dev/documentation/mineral/latest/mineral/Client-class.html) sur pub.dev.

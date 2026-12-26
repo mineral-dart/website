@@ -17,11 +17,11 @@ The client is the central object of your bot. You build it with `ClientBuilder`,
 
 ## Configuration comes from the .env file
 
-`build()` reads and validates the environment. Mineral looks in the current directory for `.env.<DART_ENV>` (for example `.env.production`), and falls back to `.env`. Process environment variables are read on top of the file and take precedence over it; without a file, they must provide everything. See [Process variables](/en/tooling/environment#process-variables). These keys are required: `TOKEN`, `LOG_LEVEL`, `INTENT`, `DISCORD_REST_API_VERSION` and `DISCORD_WS_VERSION`. If one is missing, `build()` throws an error that names the key. `DISCORD_WS_ENCODING` is optional, and `DART_ENV` defaults to `development`.
+`build()` reads and validates the environment. Mineral looks in the current directory for `.env.<DART_ENV>` (for example `.env.production`), and falls back to `.env`. Process environment variables are read on top of the file and take precedence over it; without a file, they must provide everything. See [Process variables](/en/tooling/environment#process-variables). Two keys are required: `TOKEN` and `INTENT`. If one is missing, `build()` throws an error that names the key. The others have a default value.
 
 The [Quickstart](/en/discover/quickstart) has a complete `.env` file. The [Environment](/en/tooling/environment) page covers each variable.
 
-`ClientBuilder` also offers `setToken`, `setIntent`, `setDiscordRestHttpVersion` and `setDiscordWssVersion`. For each of these values, the method takes precedence over the `.env` key and makes that key optional.
+`ClientBuilder` also offers `setToken`, `setIntent`, `setDiscordRestHttpVersion` and `setDiscordWssVersion`. For each of these values, the method takes precedence over the `.env` key. `setToken` and `setIntent` make their key optional.
 
 ## Intents
 
@@ -45,6 +45,8 @@ A privileged intent must also be enabled for your application, in the Bot tab of
 - **`setCache`** plugs in a cache. `MemoryProvider` comes from the `mineral_cache` package. Without a cache, reads go through the REST API. See [Cache](/en/tooling/cache).
 - **`setLogger`** replaces the default logger. It takes a function that receives the `Env` and returns a `LoggerContract`. See [Logger](/en/tooling/logger).
 
+`setAllowedMentions` sets the mentions allowed by default in the bot's messages. See [Choose who is mentioned](/en/discord/messages#choose-who-is-mentioned).
+
 The functions passed to `setLogger` and `setCache` receive the `Env`, but they run before `build()` loads the `.env` file: at that point, the `Env` does not hold its values yet.
 
 A logger implements the five methods of `LoggerContract`:
@@ -57,8 +59,19 @@ To validate your own variables at startup, pass `DefineEnvironment` classes to `
 
 `client.register` adds a command, an event, a component or a global state. To group these registrations by feature, use [providers](/en/guides/concepts/providers).
 
-`client.init()` initializes the cache if there is one, calls `ready()` on each provider, then opens the gateway connection. `client.dispose()` closes the connections and disposes of the providers and the container.
+`client.init()` initializes the cache if there is one, calls `ready()` on each provider, then opens the gateway connection. `client.dispose()` closes the connections, stops any reconnection in progress, then disposes of the providers, the cache and the container. A second call has no effect.
 
-`client.onCommandError` receives the errors thrown by your commands. See [Errors](/en/guides/commands/errors).
+## Receive errors
+
+Mineral catches the errors of your handlers and writes them to the logger. To handle them yourself as well, for example to send them to a tracking service, set these functions before `client.init()`:
+
+<Snippet file="lib/docs_en/concepts/client.dart" region="errors" before="minimal" />
+
+- **`onCommandError`**: a command failed. See [Errors](/en/guides/commands/errors).
+- **`onComponentError`**: the `handle` of an [interactive component](/en/guides/components/routing#interactive-components) threw an error.
+- **`onEventError`**: an event handler threw an error.
+- **`onFatalError`**: the connection to Discord is lost for good, for example because Discord refuses an intent or the token was reset. The client then disposes of itself: the bot stays offline until a new client is started.
+
+A token already invalid at startup does not call `onFatalError`: `client.init()` throws a `TokenException`.
 
 For the full list of members, see [ClientBuilder](https://pub.dev/documentation/mineral/latest/mineral/ClientBuilder-class.html) and [Client](https://pub.dev/documentation/mineral/latest/mineral/Client-class.html) on pub.dev.

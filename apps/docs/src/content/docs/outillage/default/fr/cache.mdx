@@ -79,7 +79,7 @@ Une règle qui commence par `/` s'applique aux clés qui contiennent ce segment,
 `CacheConfig` a aussi ces réglages :
 
 - **`clearOnReady`** (`true` par défaut) vide le cache au premier `READY`.
-- **`invalidationEnabled`** (`true` par défaut) retire du cache les entités que Discord signale comme supprimées : un message, un salon, un fil, un rôle, un événement planifié, un membre qui quitte le serveur.
+- **`invalidationEnabled`** (`true` par défaut) retire du cache les entités que Discord signale comme supprimées : un message, un salon, un fil, un rôle, un événement planifié, un membre qui quitte le serveur. Un serveur rendu indisponible par une panne de Discord reste dans le cache.
 - **`sweeperInterval`** (une minute par défaut) fixe la fréquence à laquelle `MemoryProvider` supprime les entrées expirées. `Duration.zero` désactive ce nettoyage. Redis gère lui-même l'expiration.
 
 `CacheConfig.legacy()` désactive tout : pas d'expiration, pas de vidage au démarrage, pas d'invalidation.
