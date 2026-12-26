@@ -50,6 +50,7 @@ export const EN_URL_SLUGS: Readonly<Record<string, string>> = {
   'guides/events/liste': 'list',
   'guides/events/serveur-ou-prive': 'server-or-private',
   'outillage/cache': 'cache',
+  'outillage/cli': 'cli',
   'outillage/environnement': 'environment',
   'outillage/hmr': 'hot-reload',
   'outillage/logger': 'logger',

@@ -1,0 +1,79 @@
+---
+title: Command line
+description: Create a Mineral project and generate commands, events, providers and states with mineral_cli.
+icon: square-terminal
+order: 7
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: mineral_cli 2.0.0 (https://pub.dev/packages/mineral_cli): lib/src/application/commands/create.dart, lib/src/application/commands/project_setups/, lib/src/application/commands/make_*.dart, lib/src/application/generators/ */}
+
+# Command line
+
+`mineral_cli` creates a Mineral project and generates the classes you write often. It is optional: everything it generates can be written by hand, as in the [Quickstart](/en/discover/quickstart).
+
+Version 2.0.0 needs Dart 3.9 or later and generates code for Mineral 5.3 and later 5.x versions.
+
+## Install the CLI
+
+<Snippet file="docs_en/outillage/cli_install.sh" lang="sh" />
+
+If the terminal does not find `mineral`, add to your `PATH` the directory that Dart prints at the end of the installation. `mineral help` lists the commands.
+
+## Create a project
+
+<Snippet file="docs_en/outillage/cli_create.sh" lang="sh" />
+
+The CLI asks for the bot token, whether you want [hot reload](/en/tooling/hot-reload), the log level and a preset:
+
+| Preset | Content |
+| --- | --- |
+| Slim | `bin/main.dart` and an empty `lib` directory |
+| Basic | a `Ready` event in `lib/events`, and the `lib/commands` and `lib/services` directories |
+| Hexagonal | `bin/main.dart` and the `lib/domain`, `lib/application` and `lib/infrastructure` directories |
+
+Each preset adds `mineral` and the in-memory [cache](/en/tooling/cache) of `mineral_cache`, writes the `.env` file and installs the dependencies. If the directory exists and is not empty, the CLI stops without changing anything.
+
+Then run the bot:
+
+<Snippet file="docs_en/outillage/cli_run.sh" lang="sh" />
+
+Without hot reload, the command is `dart run bin/main.dart`.
+
+:::callout{variant="warning"}
+The `.env` file holds the bot token. The generated `.gitignore` keeps it out of Git. The `2.0.0-dev` versions of the CLI did not: in a project created with one of them, add `.env` to `.gitignore`.
+:::
+
+The project requests the non-privileged intents. To read message content or follow members joining, enable the privileged intent in the Discord Developer Portal and change `INTENT` in `.env`. See [Environment](/en/tooling/environment).
+
+## Generate a class
+
+Run these commands from the project root. The CLI asks its questions, then asks which directory of `lib` to write the file in. It never replaces an existing file.
+
+| Command | Generates |
+| --- | --- |
+| `mineral make:command` | a [slash command](/en/guides/commands/slash-commands), with its subcommands and groups, or a command loaded from a [file](/en/guides/commands/file-definitions) |
+| `mineral make:event` | the class of an [event](/en/guides/events/list) picked from the list |
+| `mineral make:provider` | a [provider](/en/guides/concepts/providers) |
+| `mineral make:state` | a [global state](/en/guides/concepts/global-states) and its contract |
+
+The name can follow the command: `mineral make:provider ticket` creates `TicketProvider` in `ticket_provider.dart`.
+
+For example, this command, with `GuildMemberAddEvent` picked:
+
+<Snippet file="docs_en/outillage/cli_make.sh" lang="sh" />
+
+writes this file:
+
+<Snippet file="lib/docs_en/outillage/cli_event.dart" label="lib/events/on_guild_member_add.dart" />
+
+You still have to register the class. The CLI prints the line to copy, here `client.register(OnGuildMemberAdd.new);`.
+
+:::callout{variant="info"}
+For a button or select menu event, add a `customId` to the generated class: without it, the handler is never called. See [Routing by customId](/en/guides/components/routing).
+:::
+
+## A command from a file
+
+`make:command`, with the "Definition" choice, looks for `.json`, `.yaml` and `.yml` files in the `commands` and `lib` directories. It creates one handler per key found under `commands`. Write the file before you run the command: its format is described in [File definitions](/en/guides/commands/file-definitions).

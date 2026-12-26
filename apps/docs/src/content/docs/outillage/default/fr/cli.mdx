@@ -1,0 +1,79 @@
+---
+title: Ligne de commande
+description: Créer un projet Mineral et générer des commandes, des events, des providers et des états avec mineral_cli.
+icon: square-terminal
+order: 7
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: mineral_cli 2.0.0 (https://pub.dev/packages/mineral_cli): lib/src/application/commands/create.dart, lib/src/application/commands/project_setups/, lib/src/application/commands/make_*.dart, lib/src/application/generators/ */}
+
+# Ligne de commande
+
+`mineral_cli` crée un projet Mineral et génère les classes que vous écrivez souvent. Elle est facultative : tout ce qu'elle génère peut s'écrire à la main, comme dans le [Démarrage rapide](/fr/decouvrir/demarrage-rapide).
+
+La version 2.0.0 demande Dart 3.9 ou plus récent et génère du code pour Mineral 5.3 et les versions 5.x suivantes.
+
+## Installer la CLI
+
+<Snippet file="docs/outillage/cli_install.sh" lang="sh" />
+
+Si le terminal ne trouve pas `mineral`, ajoutez à votre `PATH` le dossier que Dart affiche à la fin de l'installation. `mineral help` liste les commandes.
+
+## Créer un projet
+
+<Snippet file="docs/outillage/cli_create.sh" lang="sh" />
+
+La CLI demande le token du bot, si vous voulez le [rechargement à chaud](/fr/outillage/hmr), le niveau de log et un modèle :
+
+| Modèle | Contenu |
+| --- | --- |
+| Slim | `bin/main.dart` et un dossier `lib` vide |
+| Basic | un event `Ready` dans `lib/events`, et les dossiers `lib/commands` et `lib/services` |
+| Hexagonal | `bin/main.dart` et les dossiers `lib/domain`, `lib/application` et `lib/infrastructure` |
+
+Chaque modèle ajoute `mineral` et le [cache](/fr/outillage/cache) en mémoire de `mineral_cache`, écrit le fichier `.env` et installe les dépendances. Si le dossier existe et n'est pas vide, la CLI s'arrête sans rien modifier.
+
+Lancez ensuite le bot :
+
+<Snippet file="docs/outillage/cli_run.sh" lang="sh" />
+
+Sans rechargement à chaud, la commande est `dart run bin/main.dart`.
+
+:::callout{variant="warning"}
+Le `.env` contient le token du bot. Le `.gitignore` généré l'exclut de Git. Les versions `2.0.0-dev` de la CLI ne le faisaient pas : dans un projet créé avec l'une d'elles, ajoutez `.env` à `.gitignore`.
+:::
+
+Le projet demande les intents non privilégiés. Pour lire le contenu des messages ou suivre l'arrivée des membres, activez l'intent privilégié dans le portail développeur de Discord et changez `INTENT` dans `.env`. Voir [Environnement](/fr/outillage/environnement).
+
+## Générer une classe
+
+Lancez ces commandes à la racine du projet. La CLI pose ses questions, puis demande dans quel dossier de `lib` écrire le fichier. Elle ne remplace jamais un fichier existant.
+
+| Commande | Génère |
+| --- | --- |
+| `mineral make:command` | une [commande slash](/fr/guides/commandes/slash-commands), avec ses sous-commandes et ses groupes, ou une commande chargée depuis un [fichier](/fr/guides/commandes/definitions-fichier) |
+| `mineral make:event` | la classe d'un [event](/fr/guides/events/liste) choisi dans la liste |
+| `mineral make:provider` | un [provider](/fr/guides/concepts/providers) |
+| `mineral make:state` | un [état global](/fr/guides/concepts/global-states) et son contrat |
+
+Le nom peut suivre la commande : `mineral make:provider ticket` crée `TicketProvider` dans `ticket_provider.dart`.
+
+Par exemple, cette commande, avec le choix de `GuildMemberAddEvent` :
+
+<Snippet file="docs/outillage/cli_make.sh" lang="sh" />
+
+écrit ce fichier :
+
+<Snippet file="lib/docs/outillage/cli_event.dart" label="lib/events/on_guild_member_add.dart" />
+
+Il reste à enregistrer la classe. La CLI affiche la ligne à copier, ici `client.register(OnGuildMemberAdd.new);`.
+
+:::callout{variant="info"}
+Pour un event de bouton ou de menu de sélection, ajoutez un `customId` à la classe générée : sans lui, le handler n'est jamais appelé. Voir [Routage par customId](/fr/guides/composants/routage).
+:::
+
+## Une commande depuis un fichier
+
+`make:command`, avec le choix « Definition », cherche les fichiers `.json`, `.yaml` et `.yml` dans les dossiers `commands` et `lib`. Elle crée un handler par clé trouvée sous `commands`. Écrivez donc le fichier avant de lancer la commande : son format est décrit dans [Définitions par fichier](/fr/guides/commandes/definitions-fichier).
