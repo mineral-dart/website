@@ -84,3 +84,10 @@ Future<void> closeThread(PublicThreadChannel thread) async {
   await thread.setArchived(true, reason: 'Topic closed');
   // #endregion
 }
+
+Future<void> threadMembers(PrivateThreadChannel thread, Member member) async {
+  // #region members
+  await thread.addMember(member.id);
+  await thread.removeMember(member.id);
+  // #endregion
+}

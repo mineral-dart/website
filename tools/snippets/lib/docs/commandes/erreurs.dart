@@ -65,3 +65,21 @@ Future<void> kick(GuildCommandContext ctx, CommandOptions options) async {
   );
 }
 // #endregion
+
+// #region code
+Future<void> warn(GuildCommandContext ctx, Member target) async {
+  final dm = await target.createDm();
+
+  try {
+    await dm.send(MessageBuilder.text('Warning'));
+  } on HttpStatusException catch (error) {
+    if (error.code != 50007) {
+      rethrow;
+    }
+    await ctx.interaction.reply(
+      builder: MessageBuilder.text('Ce membre refuse les messages privés.'),
+      ephemeral: true,
+    );
+  }
+}
+// #endregion

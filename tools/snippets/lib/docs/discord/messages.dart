@@ -168,3 +168,31 @@ Future<void> defaultMentions() async {
   await client.init();
   // #endregion
 }
+
+Future<void> bulkDelete(GuildTextChannel channel) async {
+  // #region bulk_delete
+  final messages = await channel.messages.fetch(limit: 50);
+  final tooOld = await channel.messages.bulkDelete(messages.keys);
+
+  // Ces messages ont plus de 14 jours.
+  print(tooOld.length);
+  // #endregion
+}
+
+Future<void> history(GuildTextChannel channel) async {
+  // #region history
+  await for (final message in channel.messages.history(limit: 500)) {
+    print('${message.authorName} : ${message.content}');
+  }
+  // #endregion
+}
+
+Future<void> transcript(GuildTextChannel ticket, GuildTextChannel logs) async {
+  // #region transcript
+  final transcript = await ticket.messages.transcript(name: 'ticket.txt');
+
+  await logs.send(
+    MessageBuilder.text('La conversation est jointe.')..addFile(transcript),
+  );
+  // #endregion
+}

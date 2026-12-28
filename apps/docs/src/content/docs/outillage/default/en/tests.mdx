@@ -49,6 +49,13 @@ Run the tests with the usual command:
 - **Errors**: an exception thrown by a handler does not fail the test. It is collected in `bot.errors`. A command whose context or options cannot be built is collected there too. If your bot sets `onCommandError`, `onComponentError` or `onEventError`, it receives those errors instead of `bot.errors`.
 - **Interaction without a handler**: `simulateCommand`, `simulateButton` and `simulateModalSubmit` throw a `StateError` when no handler and no test listener takes the interaction. A typo in a name or a forgotten `in_:` therefore fails the test. A payload Mineral cannot process (an unknown server in `simulateGateway`, for instance) makes the simulator throw a `StateError`.
 
+- **Also simulated**: `simulateSelect` for a select menu. `locale:` and `entitlements:` set the language and the purchases of the user. `TestRoleBuilder.withPermissions` gives its permissions to `ctx.member`.
+- **Also recorded**: `kicks`, `unbans`, `channelCreations`, `channelUpdates`, `channelDeletions`, `channelPermissionChanges` and `threadMemberChanges`. A reply made with `update` has `isUpdate` set to `true`.
+
+`simulateConfirmation` answers `ctx.interaction.confirm`. The handler waits for this click: do not wait for the end of the command first.
+
+<Snippet file="lib/docs_en/mon_bot/test/confirmation_test.dart" region="confirmation" />
+
 Handlers read servers, members, roles, channels and users through the datastore. Those `GET` calls are answered from the data you placed with `bot.dataStore.seed`; an unknown ID answers `404`, as Discord does. Use IDs made of digits: any other value throws an `ArgumentError`. The simulators provide the invoking user, its member, the server and a channel on their own: only add what your test checks.
 
 The datastore also applies the recorded actions to the member you placed with `seed`: a `MemberEdited` updates their nickname, flags, mute, deafen and exclusion. `member.edit`, `member.exclude` and the other methods that change a member work in a test, and `bot.dataStore.member(id, in_: guild)` reads the result back.

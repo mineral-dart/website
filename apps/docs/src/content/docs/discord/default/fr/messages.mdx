@@ -119,6 +119,24 @@ Quand un message est déclenché par un utilisateur qui n'en est pas l'auteur, `
 `fetch` accepte `around`, `before`, `after` (des `Snowflake`) et `limit`, pour lire une autre page que les derniers messages. Ces paramètres sont transmis à Discord depuis Mineral 5.2.0. Avant, ils étaient ignorés et `fetch` renvoyait toujours les derniers messages.
 :::
 
+`messages.history` lit tout le salon, du plus récent au plus ancien, par pages de 100. Les pages sont demandées au fur et à mesure de la lecture :
+
+<Snippet file="lib/docs/discord/messages.dart" region="history" />
+
+`message.authorName` donne le nom de l'auteur sans requête.
+
+## Exporter une conversation
+
+`messages.transcript` écrit les messages dans un fichier texte, du plus ancien au plus récent. Sans `limit`, tout le salon est lu et gardé en mémoire. Sans l'intent `Intent.messageContent`, le texte des membres manque.
+
+<Snippet file="lib/docs/discord/messages.dart" region="transcript" />
+
+## Supprimer plusieurs messages
+
+`messages.bulkDelete` supprime 100 messages par requête. Permission : `Permission.manageMessages`. Discord refuse ici les messages de plus de 14 jours : ils restent en place et la méthode renvoie leurs identifiants.
+
+<Snippet file="lib/docs/discord/messages.dart" region="bulk_delete" />
+
 ## Référence complète
 
 - [`MessageBuilder`](https://pub.dev/documentation/mineral/latest/mineral/MessageBuilder-class.html)

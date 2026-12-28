@@ -37,6 +37,8 @@ Ce programme affiche `33281`. Copiez ce nombre dans `INTENT`.
 Un intent privilégié doit aussi être activé pour votre application, dans l'onglet Bot du [portail développeur de Discord](https://discord.com/developers/applications).
 :::
 
+Au démarrage, Mineral compare vos handlers à `INTENT`. Il écrit un avertissement pour un handler dont l'intent manque, car il ne sera jamais appelé, et une information pour un intent privilégié dont aucun handler n'a besoin.
+
 ## Encodage, cache et logger
 
 <Snippet file="lib/docs/concepts/client.dart" region="builder" before="minimal" />
@@ -44,6 +46,8 @@ Un intent privilégié doit aussi être activé pour votre application, dans l'o
 - **`setEncoder`** choisit le format des messages de la gateway : `WebsocketEncoder.json` (par défaut) ou `WebsocketEncoder.etf`. La clé `DISCORD_WS_ENCODING` du `.env`, si elle est présente, est prioritaire.
 - **`setCache`** branche un cache. `MemoryProvider` vient du paquet `mineral_cache`. Sans cache, les lectures passent par l'API REST. Voir [Cache](/fr/outillage/cache).
 - **`setLogger`** remplace le logger par défaut. Il reçoit une fonction qui prend l'`Env` et renvoie un `LoggerContract`. Voir [Logger](/fr/outillage/logger).
+
+`setStorage` choisit où le bot garde ses [tâches planifiées](/fr/guides/concepts/taches-planifiees) et ses [réglages par serveur](/fr/guides/concepts/reglages-serveur).
 
 `setAllowedMentions` fixe les mentions autorisées par défaut dans les messages du bot. Voir [Choisir qui est mentionné](/fr/discord/messages#choisir-qui-est-mentionné).
 

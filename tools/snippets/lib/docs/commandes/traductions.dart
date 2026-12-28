@@ -39,3 +39,13 @@ void fromFile(Client client) {
 Future<void> greet(GuildCommandContext ctx, CommandOptions options) async {
   await ctx.interaction.reply(builder: MessageBuilder.text('Hello!'));
 }
+
+// #region reply
+Future<void> welcome(GuildCommandContext ctx, CommandOptions options) async {
+  final text = ctx.locale == Lang.fr
+      ? 'Bonjour ${ctx.member.username} !'
+      : 'Hello ${ctx.member.username}!';
+
+  await ctx.interaction.reply(builder: MessageBuilder.text(text));
+}
+// #endregion

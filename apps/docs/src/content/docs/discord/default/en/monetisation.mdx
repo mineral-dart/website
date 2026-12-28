@@ -1,0 +1,38 @@
+---
+title: Monetization
+description: Keep a command for the users who bought your plan, and react to a purchase.
+icon: gem
+order: 10
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/domains/common/interaction_details.dart, packages/core/lib/src/domains/guards/require_premium.dart, packages/core/lib/src/api/common/monetization/entitlement.dart */}
+
+# Monetization
+
+Discord sells your plans (SKUs) and sends the purchases of the user and the server with every interaction: the *entitlements*. You create the SKUs in the [Discord developer portal](https://discord.com/developers/applications).
+
+## Restrict a command
+
+`RequirePremium` lets the buyers through. The others get a message with the purchase button:
+
+<Snippet file="lib/docs_en/discord/monetisation.dart" region="guard" />
+
+The default message is in English. `refusal` replaces it:
+
+<Snippet file="lib/docs_en/discord/monetisation.dart" region="refusal" />
+
+See [Guards and cooldowns](/en/guides/commands/guards) to combine several guards.
+
+## Read the purchases
+
+`ctx.hasEntitlement(skuId)` tells whether the purchase is valid now, without a request. `ctx.entitlements` lists them all.
+
+<Snippet file="lib/docs_en/discord/monetisation.dart" region="read" />
+
+## React to a purchase
+
+<Snippet file="lib/docs_en/discord/monetisation.dart" region="event" />
+
+`entitlementUpdate` and `entitlementDelete` report a change and a removal.

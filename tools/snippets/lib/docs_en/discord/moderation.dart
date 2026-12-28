@@ -74,3 +74,43 @@ void auditReorganization(Client client) {
   });
   // #endregion
 }
+
+Future<void> manageBans(Guild guild, User user) async {
+  // #region bans
+  final ban = await guild.bans.get(user.id);
+  if (ban != null) {
+    print(ban.reason);
+    await guild.bans.remove(user.id, reason: 'Appeal accepted');
+  }
+
+  final bans = await guild.bans.fetch(limit: 100);
+  print(bans.length);
+  // #endregion
+}
+
+Future<void> bulkBan(Guild guild, List<Snowflake> raiders) async {
+  // #region bulk_ban
+  final result = await guild.bans.addAll(
+    raiders,
+    deleteSince: const Duration(hours: 1),
+    reason: 'Raid',
+  );
+  print('${result.banned.length} banned, ${result.failed.length} refused');
+  // #endregion
+}
+
+// #region hierarchy
+Future<void> kick(GuildCommandContext ctx, CommandOptions options) async {
+  final target = options.require<Member>('member');
+
+  if (!await ctx.member.isAbove(target)) {
+    await ctx.interaction.reply(
+      builder: MessageBuilder.text('This member is above you.'),
+      ephemeral: true,
+    );
+    return;
+  }
+
+  await target.kick(reason: 'Repeated spam');
+}
+// #endregion

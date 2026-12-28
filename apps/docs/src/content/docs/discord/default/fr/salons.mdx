@@ -55,6 +55,14 @@ Pour modifier plusieurs réglages en une requête, passez un builder à `update`
 
 <Snippet file="lib/docs/discord/salons.dart" region="update_builder" />
 
+## Donner accès à un salon
+
+`setPermissionOverwrite` règle les permissions d'un rôle ou d'un membre dans un salon existant, sans toucher aux autres. Il remplace le réglage précédent de ce rôle ou de ce membre. Le rôle `@everyone` a l'identifiant du serveur. Permission : `Permission.manageRoles`.
+
+<Snippet file="lib/docs/discord/salons.dart" region="overwrites" />
+
+`channel.permissions` ne change pas sur l'objet que vous avez déjà : relisez le salon.
+
 ## Supprimer un salon
 
 <Snippet file="lib/docs/discord/salons.dart" region="delete" />

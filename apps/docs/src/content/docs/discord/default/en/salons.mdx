@@ -55,6 +55,14 @@ To change several settings in one request, pass a builder to `update`. `ChannelB
 
 <Snippet file="lib/docs_en/discord/salons.dart" region="update_builder" />
 
+## Give access to a channel
+
+`setPermissionOverwrite` sets the permissions of a role or a member in an existing channel, without touching the others. It replaces the previous setting of that role or member. The `@everyone` role has the ID of the server. Permission: `Permission.manageRoles`.
+
+<Snippet file="lib/docs_en/discord/salons.dart" region="overwrites" />
+
+`channel.permissions` does not change on the object you already have: read the channel again.
+
 ## Delete a channel
 
 <Snippet file="lib/docs_en/discord/salons.dart" region="delete" />

@@ -47,8 +47,8 @@ Les events vocaux sont sur `client.events`, pas sur `client.events.guild`. Ils d
 
 `voiceMove` est aussi déclenché quand le membre coupe son micro sans changer de salon. Comparez `before.channelId` et `after.channelId` pour détecter un vrai déplacement.
 
-:::callout{variant="warning"}
-Ces events comparent le nouvel état à l'état précédent, lu dans le cache. Sans cache branché sur le client, aucun état précédent n'existe : `voiceMove`, `voiceLeave` et `voiceDisconnect` ne sont jamais déclenchés, et `voiceConnect` et `voiceJoin` le sont à chaque changement. Branchez un cache avec `setCache` : voir [Le client](/fr/guides/concepts/client#encodage-cache-et-logger).
+:::callout{variant="info"}
+Ces events comparent le nouvel état à l'état précédent, que Mineral garde en mémoire, avec ou sans cache. Il est rempli à la connexion au serveur : sans l'intent `Intent.guildVoiceStates`, il reste vide.
 :::
 
 ## Salons vocaux
@@ -57,7 +57,7 @@ Ces events comparent le nouvel état à l'état précédent, lu dans le cache. S
 
 <Snippet file="lib/docs/discord/voix.dart" region="channel" />
 
-`members` est rempli à partir du cache : sans cache, la liste est vide.
+`members` est rempli à partir de l'état vocal gardé en mémoire : il ne demande pas de cache.
 
 Depuis Mineral 5.3.0, un salon vocal (ou de scène) a aussi `messages` et `send`, comme un salon texte :
 

@@ -48,3 +48,9 @@ For an operation that can fail, catch the exception, reply to the member, then r
 <Snippet file="lib/docs_en/commandes/erreurs.dart" region="catch" />
 
 `options.require` throws an `ArgumentError` if the option is missing or does not have the expected type. That error reaches `onCommandError` like any other. See [Options](/en/guides/commands/options#reading-values).
+
+## Recognise a Discord error
+
+A refused direct message and a missing permission both give a 403 status. `HttpStatusException.code` gives the error code of Discord, which is more precise, or `null` when the response has none. Code 50007 means that the member refuses direct messages:
+
+<Snippet file="lib/docs_en/commandes/erreurs.dart" region="code" />

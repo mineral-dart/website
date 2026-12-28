@@ -49,6 +49,13 @@ Lancez les tests avec la commande habituelle :
 - **Erreurs** : une exception levée par un handler ne fait pas échouer le test. Elle est rangée dans `bot.errors`. Une commande dont le contexte ou les options ne peuvent pas être construits y est rangée aussi. Si votre bot définit `onCommandError`, `onComponentError` ou `onEventError`, il reçoit ces erreurs à la place de `bot.errors`.
 - **Interaction sans handler** : `simulateCommand`, `simulateButton` et `simulateModalSubmit` lèvent une `StateError` si aucun handler ni listener de test ne prend l'interaction. Une faute dans un nom ou un `in_:` oublié fait donc échouer le test. Un paquet que Mineral ne sait pas traiter (un serveur inconnu dans `simulateGateway`, par exemple) fait lever une `StateError` au simulateur.
 
+- **Aussi simulés** : `simulateSelect` pour un menu de sélection. `locale:` et `entitlements:` fixent la langue et les achats de l'utilisateur. `TestRoleBuilder.withPermissions` donne ses permissions à `ctx.member`.
+- **Aussi enregistrés** : `kicks`, `unbans`, `channelCreations`, `channelUpdates`, `channelDeletions`, `channelPermissionChanges` et `threadMemberChanges`. Une réponse faite avec `update` a `isUpdate` à `true`.
+
+`simulateConfirmation` répond à `ctx.interaction.confirm`. Le handler attend ce clic : n'attendez pas la fin de la commande avant.
+
+<Snippet file="lib/docs/mon_bot/test/confirmation_test.dart" region="confirmation" />
+
 Les handlers lisent les serveurs, membres, rôles, salons et utilisateurs par le datastore. Ces appels `GET` sont servis par les données que vous avez placées avec `bot.dataStore.seed` ; un identifiant inconnu répond `404`, comme Discord. Donnez des identifiants composés de chiffres : les autres lèvent une `ArgumentError`. Les simulateurs fournissent d'eux-mêmes l'utilisateur, son membre, le serveur et un salon : n'ajoutez que ce que votre test vérifie.
 
 Le datastore applique aussi les actions enregistrées au membre placé avec `seed` : un `MemberEdited` met à jour son pseudo, ses flags, ses états mute et deafen et son exclusion. `member.edit`, `member.exclude` et les autres méthodes qui modifient un membre fonctionnent dans un test, et `bot.dataStore.member(id, in_: guild)` relit le résultat.

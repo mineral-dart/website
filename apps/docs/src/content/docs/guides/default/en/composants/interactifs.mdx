@@ -1,0 +1,41 @@
+---
+title: Interactive messages
+description: Edit the message of a button, show a list page by page and ask for a confirmation.
+icon: layers
+order: 5
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/domains/components/pagination/paginator.dart, packages/core/lib/src/infrastructure/internals/interactions/interaction.dart */}
+
+# Interactive messages
+
+## Edit the message
+
+`ctx.interaction.update` replaces the message of the button, menu or modal that triggered the interaction. Discord refuses it for a command.
+
+<Snippet file="lib/docs_en/composants/interactifs.dart" region="update" />
+
+## Paginate a list
+
+Extend `Paginator`. `name` identifies the list and `load` builds a page, starting from 0. `hasNext` tells whether another page follows:
+
+<Snippet file="lib/docs_en/mon_bot/lib/leaderboard/leaderboard.dart" label="lib/leaderboard/leaderboard.dart" />
+
+Register the paginator, then send the first page with `open`:
+
+<Snippet file="lib/docs_en/composants/interactifs.dart" region="paginate" />
+
+- `ownerId` keeps the buttons for one user. Without it, everyone can change the page.
+- `argument` is given back to `load` for every page, in `request.argument`: the ID of the member you look at, for example. It cannot contain `:`, `{` or `}`.
+
+The page and the owner are in the `customId` of the buttons: a list opened before a restart still works after it.
+
+## Ask for a confirmation
+
+`ctx.interaction.confirm` asks a question only the user can see, and waits for their click:
+
+<Snippet file="lib/docs_en/composants/interactifs.dart" region="confirm" />
+
+The result is `false` when the user cancels or does not answer before `timeout` (1 minute by default, 14 at most). A restart of the bot ends the wait. Do not call `reply` first: `confirm` is the reply.

@@ -1,0 +1,38 @@
+---
+title: Monétisation
+description: Réservez une commande aux utilisateurs qui ont acheté votre offre, et réagissez à un achat.
+icon: gem
+order: 10
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/domains/common/interaction_details.dart, packages/core/lib/src/domains/guards/require_premium.dart, packages/core/lib/src/api/common/monetization/entitlement.dart */}
+
+# Monétisation
+
+Discord vend vos offres (SKU) et envoie avec chaque interaction les achats de l'utilisateur et du serveur : les *entitlements*. Vous créez les SKU dans le [portail développeur de Discord](https://discord.com/developers/applications).
+
+## Réserver une commande
+
+`RequirePremium` laisse passer les acheteurs. Les autres reçoivent un message avec le bouton d'achat :
+
+<Snippet file="lib/docs/discord/monetisation.dart" region="guard" />
+
+Le message par défaut est en anglais. `refusal` le remplace :
+
+<Snippet file="lib/docs/discord/monetisation.dart" region="refusal" />
+
+Voir [Conditions et cooldowns](/fr/guides/commandes/conditions) pour combiner plusieurs conditions.
+
+## Lire les achats
+
+`ctx.hasEntitlement(skuId)` indique si l'achat est valable maintenant, sans requête. `ctx.entitlements` les liste tous.
+
+<Snippet file="lib/docs/discord/monetisation.dart" region="read" />
+
+## Réagir à un achat
+
+<Snippet file="lib/docs/discord/monetisation.dart" region="event" />
+
+`entitlementUpdate` et `entitlementDelete` signalent une modification et une suppression.

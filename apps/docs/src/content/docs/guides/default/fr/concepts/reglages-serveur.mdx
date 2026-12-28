@@ -1,0 +1,36 @@
+---
+title: Réglages par serveur
+description: "Gardez un réglage typé pour chaque serveur : salon des logs, rôle d'accueil, langue."
+icon: settings
+order: 6
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: packages/core/lib/src/domains/storage/guild_store.dart, packages/core/lib/src/domains/client/client.dart */}
+
+# Réglages par serveur
+
+Un `GuildStore` garde un objet par serveur dans le stockage du bot. Choisissez un stockage qui survit au redémarrage : voir [Choisir le stockage](/fr/guides/concepts/taches-planifiees#choisir-le-stockage).
+
+## Déclarer les réglages
+
+<Snippet file="lib/docs/mon_bot/lib/settings/guild_settings.dart" label="lib/settings/guild_settings.dart" />
+
+<Snippet file="lib/docs/concepts/reglages.dart" region="open" />
+
+Avec `eraseOnLeave`, les réglages d'un serveur sont effacés quand le bot le quitte. Discord ne signale pas un départ qui a lieu pendant que le bot est arrêté.
+
+## Modifier
+
+`update` reçoit les réglages actuels et enregistre ceux que vous renvoyez. Deux modifications simultanées du même serveur s'exécutent l'une après l'autre.
+
+<Snippet file="lib/docs/concepts/reglages.dart" region="update" />
+
+## Lire
+
+`get` renvoie les réglages du serveur, ou ceux de `defaults` si rien n'est enregistré :
+
+<Snippet file="lib/docs/concepts/reglages.dart" region="read" />
+
+`set` remplace les réglages et `delete` les efface.
