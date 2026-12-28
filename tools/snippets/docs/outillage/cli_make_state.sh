@@ -1,0 +1,1 @@
+mineral make:state counter

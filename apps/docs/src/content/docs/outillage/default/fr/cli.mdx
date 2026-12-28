@@ -1,0 +1,129 @@
+---
+title: Ligne de commande
+description: Créer un projet Mineral et générer des commandes, des events, des providers et des états avec mineral_cli.
+icon: square-terminal
+order: 7
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: mineral_cli 2.0.0 (https://pub.dev/packages/mineral_cli): lib/src/application/commands/create.dart, lib/src/application/commands/project_setups/, lib/src/application/commands/make_*.dart, lib/src/application/generators/ */}
+
+# Ligne de commande
+
+`mineral_cli` crée un projet Mineral et génère les classes que vous écrivez souvent. Elle est facultative : tout ce qu'elle génère peut s'écrire à la main, comme dans le [Démarrage rapide](/fr/decouvrir/demarrage-rapide).
+
+La version 2.0.0 demande Dart 3.9 ou plus récent et génère du code pour Mineral 5.3 et les versions 5.x suivantes.
+
+## Installer la CLI
+
+<Snippet file="docs/outillage/cli_install.sh" lang="sh" />
+
+Si le terminal ne trouve pas `mineral`, ajoutez à votre `PATH` le dossier que Dart affiche à la fin de l'installation. `mineral help` liste les commandes.
+
+## Créer un projet
+
+<Snippet file="docs/outillage/cli_create.sh" lang="sh" />
+
+La CLI demande le token du bot, si vous voulez le [rechargement à chaud](/fr/outillage/hmr), le niveau de log et un modèle :
+
+| Modèle | Contenu |
+| --- | --- |
+| Slim | `bin/main.dart` et un dossier `lib` vide |
+| Basic | un event `Ready` dans `lib/events`, et les dossiers `lib/commands` et `lib/services` |
+| Hexagonal | `bin/main.dart` et les dossiers `lib/domain`, `lib/application` et `lib/infrastructure` |
+
+Chaque modèle ajoute `mineral` et le [cache](/fr/outillage/cache) en mémoire de `mineral_cache`, écrit le fichier `.env` et installe les dépendances. Si le dossier existe et n'est pas vide, la CLI s'arrête sans rien modifier.
+
+Lancez ensuite le bot :
+
+<Snippet file="docs/outillage/cli_run.sh" lang="sh" />
+
+Sans rechargement à chaud, la commande est `dart run bin/main.dart`.
+
+:::callout{variant="warning"}
+Le `.env` contient le token du bot. Le `.gitignore` généré l'exclut de Git. Les versions `2.0.0-dev` de la CLI ne le faisaient pas : dans un projet créé avec l'une d'elles, ajoutez `.env` à `.gitignore`.
+:::
+
+Le projet demande les intents non privilégiés. Pour lire le contenu des messages ou suivre l'arrivée des membres, activez l'intent privilégié dans le portail développeur de Discord et changez `INTENT` dans `.env`. Voir [Environnement](/fr/outillage/environnement).
+
+## Générer une classe
+
+Lancez les commandes `make` à la racine du projet.
+
+| Commande | Génère |
+| --- | --- |
+| [`make:command`](#une-commande-slash) | une commande slash |
+| [`make:event`](#un-event) | la classe d'un event |
+| [`make:provider`](#un-provider) | un provider |
+| [`make:state`](#un-état-global) | un état global et son contrat |
+
+Elles fonctionnent toutes de la même façon :
+
+1. Le nom du fichier peut suivre la commande. Sinon, la CLI le demande.
+2. Si `lib` contient des sous-dossiers, la CLI demande où écrire le fichier. Elle ne remplace jamais un fichier existant.
+3. À la fin, elle affiche la ligne qui enregistre la classe. Copiez-la dans votre `main` ou dans un provider : la CLI ne modifie pas votre code.
+
+### Une commande slash
+
+<Snippet file="docs/outillage/cli_make_command.sh" lang="sh" />
+
+La CLI demande le type de commande. Choisissez `Declaration` pour décrire la commande dans le code. Donnez ensuite son nom et sa description, puis choisissez une action :
+
+- **`Add subcommand`** ajoute une sous-commande. S'il existe un groupe, la CLI demande si elle en fait partie.
+- **`Add command group`** ajoute un groupe.
+- **`Generate command`** écrit le fichier.
+
+Avec une sous-commande `list` et un groupe `color` qui contient `set`, vous obtenez :
+
+<Snippet file="lib/docs/outillage/cli_command.dart" label="lib/commands/role_command.dart" />
+
+Enregistrez-la avec `client.register(RoleCommand.new);`.
+
+La CLI met les noms en minuscules et remplace les espaces par des tirets, comme Discord l'impose. Elle ne demande pas les options : ajoutez-les avec `addOption`. Voir [Options](/fr/guides/commandes/options) et [Sous-commandes](/fr/guides/commandes/sous-commandes).
+
+### Une commande depuis un fichier
+
+Écrivez d'abord le fichier qui décrit la commande, par exemple `commands/greet.json`. Son format est décrit dans [Définitions par fichier](/fr/guides/commandes/definitions-fichier). Lancez ensuite :
+
+<Snippet file="docs/outillage/cli_make_definition.sh" lang="sh" />
+
+Choisissez `Definition`, puis le fichier. La CLI propose les fichiers `.json`, `.yaml` et `.yml` des dossiers `commands` et `lib`, et crée un handler par clé trouvée sous `commands` :
+
+<Snippet file="lib/docs/outillage/cli_definition.dart" label="lib/commands/greet_command.dart" />
+
+### Un event
+
+<Snippet file="docs/outillage/cli_make_event.sh" lang="sh" />
+
+Choisissez l'event dans la liste : tapez une partie de son nom pour la filtrer. La CLI propose un nom de fichier, ici `on_guild_member_add` pour `GuildMemberAddEvent`, et écrit un handler avec les bons paramètres :
+
+<Snippet file="lib/docs/outillage/cli_event.dart" label="lib/events/on_guild_member_add.dart" />
+
+Enregistrez-le avec `client.register(OnGuildMemberAdd.new);`. Activez aussi l'intent de l'event. Celui-ci demande `Intent.guildMembers`, un intent privilégié que le projet généré n'active pas : voir [Intents](/fr/guides/events/ecouter#intents). Tous les events sont dans la [liste des events](/fr/guides/events/liste).
+
+:::callout{variant="info"}
+Pour un event de bouton ou de menu de sélection, ajoutez un `customId` à la classe générée : sans lui, le handler n'est jamais appelé. Voir [Routage par customId](/fr/guides/composants/routage).
+:::
+
+### Un provider
+
+<Snippet file="docs/outillage/cli_make_provider.sh" lang="sh" />
+
+La CLI ajoute `Provider` au nom de la classe et `_provider` au nom du fichier :
+
+<Snippet file="lib/docs/outillage/cli_provider.dart" label="lib/ticket_provider.dart" />
+
+Enregistrez dans son constructeur les commandes, les events et les composants de la fonctionnalité. Ajoutez ensuite le provider à votre client avec `registerProvider(TicketProvider.new)`, avant `build()`. Voir [Providers](/fr/guides/concepts/providers).
+
+### Un état global
+
+<Snippet file="docs/outillage/cli_make_state.sh" lang="sh" />
+
+La CLI demande le type de la valeur, ici `int`, et génère un contrat et sa classe :
+
+<Snippet file="lib/docs/outillage/cli_state.dart" label="lib/counter_state.dart" />
+
+Enregistrez-le avec `client.register<CounterStateContract>(CounterState.new);`.
+
+Les types simples, les listes, les ensembles, les maps et les types nullables ont une valeur de départ. Pour les autres types, le champ est `late` : donnez-lui une valeur avant de le lire. Le contrat ne permet que de lire `state`. Ajoutez-y vos propres méthodes pour le modifier : voir [États globaux](/fr/guides/concepts/global-states).
