@@ -7,7 +7,7 @@ order: 1
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/domains/events/contracts/common_events.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, packages/core/lib/src/domains/events/contracts/private_events.dart, packages/core/lib/src/domains/events/types/base_listenable_event.dart, packages/core/lib/src/domains/events/event_bucket.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/domains/events/buckets/private_bucket.dart, packages/core/lib/src/domains/events/event_listener.dart, packages/core/lib/src/domains/events/event_dispatcher.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/button_interaction_create_packet.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/select_interaction_create_packet.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/modal_interaction_create_packet.dart, packages/core/lib/src/api/common/intent.dart, packages/core/lib/events.dart, packages/core/example/welcome/member_join.dart, packages/core/example/scheduled_events/, packages/core/lib/src/infrastructure/internals/packets/packet_listener.dart */}
+{/* source: packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/domains/events/event_listener.dart, packages/core/lib/src/domains/events/contracts/common_events.dart, packages/core/lib/src/domains/events/contracts/guild_events.dart, packages/core/lib/src/domains/events/contracts/private_events.dart, packages/core/lib/src/domains/events/types/base_listenable_event.dart, packages/core/lib/src/domains/events/event_bucket.dart, packages/core/lib/src/domains/events/buckets/guild_bucket.dart, packages/core/lib/src/domains/events/buckets/private_bucket.dart, packages/core/lib/src/domains/events/event_listener.dart, packages/core/lib/src/domains/events/event_dispatcher.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/button_interaction_create_packet.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/select_interaction_create_packet.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/interactions/modal_interaction_create_packet.dart, packages/core/lib/src/api/common/intent.dart, packages/core/lib/events.dart, packages/core/example/welcome/member_join.dart, packages/core/example/scheduled_events/, packages/core/lib/src/infrastructure/internals/packets/packet_listener.dart */}
 
 # Listening to an event
 
@@ -57,9 +57,20 @@ You can register several handlers for the same event, as classes or as functions
 
 Since Mineral 5.3.0, an event that nobody listens to costs nothing: Mineral does not build it and does not make the requests that come with it. A handler added or removed at runtime counts from the next packet. A configured cache stays up to date without a handler.
 
+## Order of events
+
+With a [cache](/en/tooling/cache), Mineral follows Discord's sending order for the packets of the same server, or of the same direct message channel. A packet that changes the cache (member, message, channel, role…) is processed before the next ones. If a member is changed twice in a row, the `before` of the second `memberUpdate` is therefore the state left by the first.
+
+- Servers do not wait for each other.
+- A slow handler does not delay the next events: Mineral does not wait for a handler to finish before calling the next one.
+- Interactions (commands, buttons, menus, modals) never wait.
+- A packet holds back the next ones for 10 seconds at most.
+
+Without a cache, Mineral does not guarantee the order.
+
 ## Filter by customId
 
-Button, select menu and modal events carry the component's `customId`. A handler can receive only the interactions for a given `customId`.
+Button, select menu and modal events carry the component's `customId`. A handler can receive only the interactions for a given `customId`, or for all those that follow a [pattern](/en/guides/components/routing#parameters-in-the-customid) such as `ticket:close:{ticketId}`.
 
 In a class, override `customId`:
 
@@ -77,7 +88,7 @@ For components routed by their `customId` without going through events, see [Com
 
 ## Errors in a handler
 
-If your handler throws an error, Mineral catches it and writes it to the logger, along with the event name. The bot keeps running and the other handlers are called as usual. These errors do not go through `client.onCommandError`, which is reserved for commands.
+If your handler throws an error, Mineral catches it and writes it to the logger, along with the event name. The bot keeps running and the other handlers are called as usual. The error is also passed to `client.onEventError`, if you have set it, along with the event and the stack trace. It does not go through `client.onCommandError`, which is reserved for commands. See [Receive errors](/en/guides/concepts/client#receive-errors).
 
 ## Intents
 

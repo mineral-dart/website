@@ -2,13 +2,10 @@ import 'package:mineral/api.dart';
 
 Future<void> fromMessage(GuildMessage message) async {
   // #region from_message
-  if (message is Message) {
-    final thread = await message.createThread(
-      ChannelBuilder.thread(ChannelType.guildPublicThread)
-        ..setName('Discussion'),
-    );
-    print(thread.id);
-  }
+  final thread = await message.createThread(
+    ChannelBuilder.thread(ChannelType.guildPublicThread)..setName('Discussion'),
+  );
+  print(thread.id);
   // #endregion
 }
 

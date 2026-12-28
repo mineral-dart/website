@@ -15,6 +15,8 @@ Sans cache, Mineral interroge l'API REST de Discord à chaque lecture d'un serve
 
 Depuis Mineral 5.3.0, le cache est tenu à jour par des listeners dédiés, qui lisent le contenu du paquet reçu de la gateway et le cache, sans requête REST. Ils s'exécutent même quand aucun handler n'écoute l'event correspondant. Un paquet sans handler ne complète donc plus le cache par des requêtes REST.
 
+Les paquets d'un même serveur sont appliqués au cache dans l'ordre où Discord les a envoyés : une modification ancienne n'écrase pas une plus récente. Voir [Ordre des events](/fr/guides/events/ecouter#ordre-des-events).
+
 Certaines fonctions ont besoin d'un cache : les [events vocaux](/fr/discord/voix#events-vocaux) comparent le nouvel état d'un membre à l'état précédent, lu dans le cache.
 
 Les deux caches fournis sont dans le paquet `mineral_cache` :
@@ -79,7 +81,7 @@ Une règle qui commence par `/` s'applique aux clés qui contiennent ce segment,
 `CacheConfig` a aussi ces réglages :
 
 - **`clearOnReady`** (`true` par défaut) vide le cache au premier `READY`.
-- **`invalidationEnabled`** (`true` par défaut) retire du cache les entités que Discord signale comme supprimées : un message, un salon, un fil, un rôle, un événement planifié, un membre qui quitte le serveur.
+- **`invalidationEnabled`** (`true` par défaut) retire du cache les entités que Discord signale comme supprimées : un message, un salon, un fil, un rôle, un événement planifié, un membre qui quitte le serveur. Un serveur rendu indisponible par une panne de Discord reste dans le cache.
 - **`sweeperInterval`** (une minute par défaut) fixe la fréquence à laquelle `MemoryProvider` supprime les entrées expirées. `Duration.zero` désactive ce nettoyage. Redis gère lui-même l'expiration.
 
 `CacheConfig.legacy()` désactive tout : pas d'expiration, pas de vidage au démarrage, pas d'invalidation.

@@ -48,7 +48,7 @@ En fonction, passez le `customId` à `client.events.guild.buttonClick` :
 <Snippet file="lib/docs/composants/boutons.dart" region="functional" />
 
 :::callout{variant="warning"}
-Mineral compare le `customId` du handler à celui du bouton cliqué. Un handler de bouton sans `customId` n'est jamais appelé. La comparaison est exacte : `poll_vote:yes` et `poll_vote:no` demandent deux handlers. Voir [Routage par customId](/fr/guides/composants/routage).
+Mineral compare le `customId` du handler à celui du bouton cliqué. Un handler de bouton sans `customId` n'est jamais appelé. `poll_vote:yes` et `poll_vote:no` demandent deux handlers. Pour qu'un seul handler reçoive `ticket:close:42` et `ticket:close:43`, utilisez un `CustomIdPattern` : voir [Paramètres dans le customId](/fr/guides/composants/routage#paramètres-dans-le-customid).
 :::
 
 ## Le contexte du clic
@@ -62,7 +62,7 @@ Le handler reçoit un `GuildButtonContext`. Il donne `customId`, `channelId` et 
 
 `ctx.interaction` répond à l'interaction : `reply` envoie un message, `ephemeral: true` le rend visible du seul auteur du clic. Pour ouvrir un formulaire, utilisez `ctx.interaction.modal` : voir [Modales](/fr/guides/composants/modals).
 
-Deux méthodes acquittent l'interaction sans envoyer de message tout de suite : `ctx.interaction.wait()` affiche « le bot réfléchit » (visible du seul auteur du clic), vous répondez ensuite avec `ctx.interaction.followup`, et `ctx.interaction.noReply()` acquitte en silence, sans rien changer au message.
+Deux méthodes acquittent l'interaction sans envoyer de message tout de suite : `ctx.interaction.wait()` affiche « le bot réfléchit », vous répondez ensuite avec `ctx.interaction.editReply`, et `ctx.interaction.noReply()` acquitte en silence, sans rien changer au message. La réponse annoncée par `wait()` n'est visible que de l'auteur du clic ; `wait(ephemeral: false)` la rend visible de tous.
 
 Depuis Mineral 5.3.0, `GuildButtonContext` donne aussi `member`, le membre qui a cliqué, et `guildId`. Le membre vient de l'interaction : sa lecture ne fait aucune requête. En message privé, `PrivateButtonContext` ajoute `authorId` et `resolveAuthor()`, et son `guildId` vaut `null`.
 

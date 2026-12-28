@@ -78,6 +78,29 @@ void registerContexts(Client client) {
   // #endregion
 }
 
+void registerDefaultPermissions(Client client) {
+  // #region default_permissions
+  client.commands.declare((command) {
+    command
+      ..setName('ban')
+      ..setDescription('Ban a member')
+      ..setDefaultPermissions([Permission.banMembers])
+      ..addOption(
+        Option.user(name: 'member', description: 'Member', required: true),
+      )
+      ..setHandle((GuildCommandContext ctx, CommandOptions options) async {
+        final member = options.require<Member>('member');
+        await member.ban();
+
+        await ctx.interaction.reply(
+          builder: MessageBuilder.text('${member.username} was banned.'),
+          ephemeral: true,
+        );
+      });
+  });
+  // #endregion
+}
+
 void registerChannelPermissions(Client client) {
   // #region channel_permissions
   client.commands.declare((command) {
@@ -126,6 +149,26 @@ void registerFollowup(Client client) {
         await ctx.interaction.followup(builder: MessageBuilder.text('Step 1'));
         await ctx.interaction.editFollowup(
           builder: MessageBuilder.text('Report ready.'),
+        );
+      });
+  });
+  // #endregion
+}
+
+void registerDeferred(Client client) {
+  // #region deferred
+  client.commands.declare((command) {
+    command
+      ..setName('roles')
+      ..setDescription('Count the roles of the server')
+      ..setHandle((GuildCommandContext ctx, CommandOptions options) async {
+        await ctx.interaction.wait(ephemeral: false);
+
+        final roles = await ctx.guild.roles.fetch();
+        await ctx.interaction.editReply(
+          builder: MessageBuilder.text(
+            'This server has ${roles.length} roles.',
+          ),
         );
       });
   });

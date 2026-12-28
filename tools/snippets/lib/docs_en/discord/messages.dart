@@ -76,10 +76,8 @@ Future<void> actions(GuildMessage received) async {
   await received.reactions.add(PartialEmoji.fromUnicode('👍'));
   await received.forward(Snowflake.parse('1091121140090535958'));
 
-  if (received is Message) {
-    await received.pin();
-    await received.delete();
-  }
+  await received.pin();
+  await received.delete();
   // #endregion
 }
 
@@ -157,5 +155,14 @@ Future<void> editComponents(GuildMessage sent) async {
   final builder = MessageBuilder.fromComponents(sent.components)
     ..addText('-# Edited');
   await sent.edit(builder);
+  // #endregion
+}
+
+Future<void> defaultMentions() async {
+  // #region default_mentions
+  final client = ClientBuilder()
+      .setAllowedMentions(const AllowedMentions.none())
+      .build();
+  await client.init();
   // #endregion
 }

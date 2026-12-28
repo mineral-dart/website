@@ -41,6 +41,6 @@ Il n'existe pas d'écriture fonctionnelle : enregistrez les classes avec `client
 
 <Snippet file="lib/docs/commandes/menus_contextuels.dart" region="register" before="minimal" beforeFile="lib/docs/concepts/client.dart" />
 
-Comme une commande slash, un menu contextuel est par défaut une commande de serveur. `setContext`, `setIntegrationTypes` et `setInteractionContexts` fonctionnent comme sur une [commande slash](/fr/guides/commandes/slash-commands#commandes-de-serveur-et-commandes-globales). Sans `setHandle`, l'enregistrement lève une `InvalidCommandException`.
+Comme une commande slash, un menu contextuel est par défaut une commande de serveur. `setContext`, `setIntegrationTypes` et `setInteractionContexts` fonctionnent comme sur une [commande slash](/fr/guides/commandes/slash-commands#commandes-de-serveur-et-commandes-globales), et `setDefaultPermissions` réserve le menu aux membres qui ont [certaines permissions](/fr/guides/commandes/slash-commands#permissions-par-défaut). Sans `setHandle`, l'enregistrement lève une `InvalidCommandException`.
 
 Pour la liste complète des membres, voir [UserCommandContext](https://pub.dev/documentation/mineral/latest/mineral/UserCommandContext-class.html) et [MessageCommandContext](https://pub.dev/documentation/mineral/latest/mineral/MessageCommandContext-class.html) sur pub.dev.

@@ -15,7 +15,7 @@ Un fil (*thread*) est une conversation rattachée à un salon. Mineral crée les
 
 ## Depuis un message
 
-`createThread` ouvre un fil public sous un message. La méthode est déclarée sur `Message` : vérifiez le type d'un `GuildMessage` reçu avec `is Message`.
+`createThread` ouvre un fil public sous un message de serveur (`GuildMessage`).
 
 <Snippet file="lib/docs/discord/threads.dart" region="from_message" />
 
