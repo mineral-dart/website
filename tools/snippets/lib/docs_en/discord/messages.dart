@@ -194,3 +194,52 @@ Future<void> transcript(GuildTextChannel ticket, GuildTextChannel logs) async {
   );
   // #endregion
 }
+
+MessageBuilder collapsibleLayout() {
+  // #region collapsible
+  final message = MessageBuilder()
+    ..addCollapsible([
+      CollapsibleItem(
+        label: 'Rules',
+        builder: MessageBuilder.text('Be kind.'),
+      ),
+      CollapsibleItem(
+        label: 'Channels',
+        description: 'Where to post',
+        isExpanded: true,
+        builder: MessageBuilder.text('Announcements are in <#1091121140090535958>.'),
+      ),
+    ]);
+  // #endregion
+  return message;
+}
+
+MessageBuilder smallThumbnail() {
+  // #region thumbnail_size
+  final message = MessageBuilder()
+    ..addSection(
+      builder: MessageBuilder.text('**Mineral**'),
+      thumbnail: Thumbnail(
+        MediaItem.fromNetwork('https://example.com/logo.png'),
+        size: ThumbnailSize.small,
+      ),
+    );
+  // #endregion
+  return message;
+}
+
+Future<MessageBuilder> downloadedFile() async {
+  // #region download
+  final file = await AttachedFile.fromNetwork(
+    'https://example.com/report.pdf',
+    'report.pdf',
+    timeout: const Duration(seconds: 10),
+    maxBytes: 5 * 1024 * 1024,
+  );
+
+  final message = MessageBuilder()
+    ..addText('Here is the report.')
+    ..addFile(file);
+  // #endregion
+  return message;
+}

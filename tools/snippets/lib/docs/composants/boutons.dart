@@ -58,3 +58,46 @@ void registerFunctional(Client client) {
   // #endregion
 }
 
+
+MessageBuilder ticketMessage() {
+  // #region overflow
+  final message = MessageBuilder.text('Ticket 42')
+    ..addButtons(
+      [Button.success('ticket:take', label: 'Prendre')],
+      overflowMenu: OverflowMenu([
+        MenuActionItem('ticket:rename', label: 'Renommer'),
+        MenuActionItem.danger('ticket:delete', label: 'Supprimer'),
+        MenuActionItem.link('https://example.com/aide', label: 'Aide'),
+      ]),
+    );
+  // #endregion
+  return message;
+}
+
+void registerOverflow(Client client) {
+  // #region overflow_click
+  client.events.guild.buttonClick((ctx) async {
+    await ctx.interaction.reply(
+      builder: MessageBuilder.text('Ticket supprimé.'),
+      ephemeral: true,
+    );
+  }, customId: 'ticket:delete');
+  // #endregion
+}
+
+MessageBuilder groupedMenu() {
+  // #region overflow_groups
+  final message = MessageBuilder.text('Ticket 42')
+    ..addOverflowMenu(
+      OverflowMenu.groups([
+        OverflowMenuGroup(label: 'Édition', [
+          MenuActionItem('ticket:rename', label: 'Renommer'),
+        ]),
+        OverflowMenuGroup([
+          MenuActionItem.danger('ticket:delete', label: 'Supprimer'),
+        ]),
+      ]),
+    );
+  // #endregion
+  return message;
+}

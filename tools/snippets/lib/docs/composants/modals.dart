@@ -108,3 +108,32 @@ void registerValues(Client client) {
   }, customId: 'submit_ticket');
   // #endregion
 }
+
+ModalBuilder modalWithColor() {
+  // #region color_picker
+  final modal = ModalBuilder('theme')
+    ..setTitle('Choisir un thème')
+    ..addColorPicker(
+      customId: 'accent',
+      label: 'Couleur d\'accent',
+      defaultColor: Color.amber_500,
+      isRequired: false,
+    );
+  // #endregion
+  return modal;
+}
+
+void registerColor(Client client) {
+  // #region color_submit
+  client.events.guild.modalSubmit<Map<String, dynamic>>((ctx, data) async {
+    final accent = data['accent'] as Color?;
+
+    await ctx.interaction.reply(
+      builder: MessageBuilder.text(
+        accent == null ? 'Aucune couleur.' : 'Couleur : ${accent.toInt()}',
+      ),
+      ephemeral: true,
+    );
+  }, customId: 'theme');
+  // #endregion
+}

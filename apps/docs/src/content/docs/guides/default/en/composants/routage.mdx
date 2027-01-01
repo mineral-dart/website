@@ -18,7 +18,7 @@ A component interaction goes through two mechanisms:
 1. **Events**: `GuildButtonClickEvent`, `GuildTextSelectEvent`, `GuildModalSubmitEvent` and their private counterparts. See [Buttons](/en/guides/components/buttons), [Select menus](/en/guides/components/select-menus) and [Modals](/en/guides/components/modals).
 2. **Interactive components**: a class that builds the component and handles its interaction. Described below.
 
-If an event and an interactive component share the same `customId`, both are called.
+If an event and an interactive component share the same `customId`, both are called. The event is emitted before the interactive component runs, for buttons, select menus and modals. Before Mineral 5.5.0, a select menu did the opposite.
 
 ## Event matching rules
 
@@ -118,4 +118,4 @@ For a menu, `SelectMenu.text` returns a `SelectMenu` with no specific type. Impl
 In Mineral 5.3.0, member, role and channel menus pass values of varying types to an interactive menu (lazy `Iterable`s, lists of nullable entities). For these menus, prefer the events from [Select menus](/en/guides/components/select-menus), whose values are typed lists.
 :::
 
-An error thrown in `handle` is caught, written to the logger, then passed to `client.onComponentError` if you have set it, along with the component and the stack trace. The bot keeps running. See [Receive errors](/en/guides/concepts/client#receive-errors).
+An error thrown in `handle` is caught, written to the logger, then passed to `client.onComponentError` if you have set it, along with the component and the stack trace. The bot keeps running. Since Mineral 5.5.0, `client.onComponentFailure` also receives the interaction, to answer the member: see [Errors](/en/guides/commands/errors#answer-the-member). See [Receive errors](/en/guides/concepts/client#receive-errors).

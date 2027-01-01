@@ -1,6 +1,6 @@
 ---
 title: Messages interactifs
-description: Modifiez le message d'un bouton, affichez une liste page par page et demandez une confirmation.
+description: Modifiez le message d'un bouton, affichez une liste page par page, demandez une confirmation et attendez un message, un clic ou un choix.
 icon: layers
 order: 5
 ---
@@ -39,3 +39,33 @@ La page et le propriétaire sont dans le `customId` des boutons : une liste ouve
 <Snippet file="lib/docs/composants/interactifs.dart" region="confirm" />
 
 Le résultat est `false` si l'utilisateur annule ou ne répond pas avant `timeout` (1 minute par défaut, 14 au plus). Un redémarrage du bot met fin à l'attente. N'appelez pas `reply` avant : `confirm` est la réponse.
+
+## Attendre une réponse
+
+Depuis Mineral 5.5.0, un handler peut attendre ce que l'utilisateur fait ensuite : `waitForMessage`, `waitForButton` et `waitForSelect` existent sur le contexte d'une commande et sur celui d'un composant. Chacune renvoie `null` après `timeout` (1 minute par défaut). `fromAnyone: true` prend aussi la réponse d'un autre membre.
+
+Répondez d'abord à l'interaction : Discord laisse 3 secondes pour le faire. Le message de réponse reste modifiable pendant 15 minutes. Les attentes sont gardées en mémoire : un redémarrage du bot y met fin.
+
+### Un message
+
+`waitForMessage` attend le prochain message de l'utilisateur dans ce salon. `where` ignore les messages qu'il refuse. Les handlers de `guildMessageCreate` reçoivent aussi le message. Si plusieurs handlers l'attendent, le plus récent le reçoit.
+
+<Snippet file="lib/docs/composants/interactifs.dart" region="wait_message" />
+
+Elle demande `Intent.guildMessages`, ou `Intent.directMessages` en message privé, et lève une `StateError` sans lui. Sans `Intent.messageContent`, le contenu d'un message de serveur est vide. Un bot qui reçoit ses [interactions en HTTP](/fr/deploiement/interactions-http) n'a aucun intent : `waitForMessage` y lève une `StateError`.
+
+### Un bouton
+
+`waitForButton` attend un clic sur un bouton, ou sur un élément d'un [menu de débordement](/fr/guides/composants/boutons#menu-de-débordement), dont le `customId` correspond. Le `customId` peut être un [motif](/fr/guides/composants/routage#paramètres-dans-le-customid). Le résultat est le `ButtonContext` du clic.
+
+<Snippet file="lib/docs/composants/interactifs.dart" region="wait_button" />
+
+Le clic va à cette attente seulement : le composant interactif enregistré et les handlers d'event du clic ne le reçoivent pas. Répondez avec `click.interaction`.
+
+### Un menu de sélection
+
+`waitForSelect<T>` attend un choix dans le menu dont le `customId` correspond. `T` est `String` pour un menu de texte, `Member` ou `User` pour un menu d'utilisateurs, `Role` ou `GuildChannel` pour un menu de rôles ou de salons. Un autre type lève une `TypeError` quand l'utilisateur choisit. Le résultat contient le contexte (`ctx`) et les valeurs (`values`). Le choix va à cette attente seulement, comme un clic.
+
+<Snippet file="lib/docs/composants/interactifs.dart" region="wait_select" />
+
+Pour tester ces attentes, voir [`simulateMessage`](/fr/outillage/tests#attendre-un-message).
