@@ -42,13 +42,14 @@ With `registerProvider(WelcomeProvider.new)` then `registerProvider(PollProvider
 
 ## When dispose() is called
 
-Mineral calls `dispose()` in three cases:
+Mineral calls `dispose()` in four cases:
 
 - you call `client.dispose()`;
+- the process receives `SIGINT` or `SIGTERM` during `client.run()`;
 - the gateway connection fails during `client.init()`;
 - the gateway closes on a fatal error, with no reconnection possible.
 
-Mineral does not listen to process signals. To release your resources when you stop the bot with Ctrl+C, call `client.dispose()` yourself:
+`client.init()` does not listen to process signals. Since Mineral 5.5.0, `client.run()` starts the bot and releases your resources when you stop it with Ctrl+C or `SIGTERM`:
 
 <Snippet file="lib/docs_en/concepts/providers.dart" region="dispose" before="register" />
 

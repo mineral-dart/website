@@ -1,0 +1,75 @@
+---
+title: Interactions over HTTP
+description: Receive commands and components as HTTP requests from Discord, without a gateway connection, with receiveInteractionsOverHttp.
+icon: webhook
+order: 5
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: docs/specs/http-interactions.md, packages/core/lib/src/domains/client/client_builder.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/domains/client/client_health.dart, packages/core/lib/src/infrastructure/internals/http_interactions/interaction_endpoint.dart, packages/core/lib/src/infrastructure/internals/http_interactions/interaction_server.dart */}
+
+# Interactions over HTTP
+
+By default, Mineral receives interactions through the gateway. Since Mineral 5.5.0, a bot that only has commands and components can receive them over HTTP: Discord sends each interaction to an address, and the bot opens no gateway connection. The same handlers receive the interaction.
+
+## Turn it on
+
+`receiveInteractionsOverHttp` replaces the gateway:
+
+<Snippet file="lib/docs_en/deploiement/interactions_http.dart" region="http" />
+
+`port` is 8080 by default. `address` is an `InternetAddress` or a host name; by default, the server listens on all the IPv4 addresses of the machine:
+
+<Snippet file="lib/docs_en/deploiement/interactions_http.dart" region="http_address" />
+
+Only `TOKEN` is required: `INTENT` is not read. Commands, components and [guards](/en/guides/commands/guards) work as they do with the gateway.
+
+## Tell Discord the address
+
+The server speaks HTTP, without TLS. Put it behind a proxy, an ingress or a tunnel that provides HTTPS. Then save the public address of that proxy as the *Interactions Endpoint URL* in the [Discord developer portal](https://discord.com/developers/applications), while the bot runs: Discord checks the address by sending it signed requests.
+
+Discord sends the interactions to the gateway or to this address, never to both. While the address is saved, a bot that connects to the gateway no longer receives its interactions.
+
+The public key that checks the signatures is the one of the application, read at startup: there is nothing to configure.
+
+## At startup
+
+`client.init()` (or `client.run()`) does this, in order:
+
+1. It reads the bot user, the application and its guilds with the token. An invalid token throws a `TokenException`.
+2. It opens the HTTP server.
+3. It registers the global commands and calls the `ready` handlers, as after a gateway connection.
+4. It registers the commands of each guild, without waiting for the end.
+
+`client.health.isReady` is `true` once the server is open. `client.dispose()` closes the port.
+
+## What the server answers
+
+| Request | Response |
+| --- | --- |
+| A method other than `POST` | `405` |
+| Body over 1 MiB | `413` |
+| Body not received within 5 seconds | `408` |
+| Missing or invalid signature | `401` |
+| Valid signature, but the body is not a JSON object | `400` |
+| `PING` | `200`, with `{"type":1}` |
+| Any other interaction | `202`, then the handlers run |
+
+The signature (Ed25519) is checked on the bytes received, before any decoding. A request with a missing or invalid signature reaches no handler. Discord sends invalid signatures on purpose, and removes the address of a server that accepts them.
+
+The bot answers an interaction with a request to the Discord API, as it does with the gateway. The server closes the request of Discord with a `202` and no body: the answer does not go through the HTTP body.
+
+## Limits
+
+- **Only interactions arrive**: commands, components, modals and autocomplete. No other event arrives (messages, members, guilds…). The intents are 0: at startup, Mineral warns about each event handler that will never be called.
+- **What needs the gateway throws an error** that says so, instead of waiting for an answer that will not come. This is the case of `bot.setPresence` and `ctx.waitForMessage` (see [Wait for an answer](/en/guides/components/interactive#wait-for-an-answer)). `client.health.shards` is empty.
+- **No cache**: no event would keep it up to date. `build()` throws a `StateError` if the client has a `setCache`.
+- **No `setShards`**: the bot opens no shard. `build()` throws a `StateError` for this combination.
+- **The guild commands of a guild that adds the bot while it runs** are registered at the next start. Global commands are not concerned.
+- **Platforms that stop the process after the response** do not fit: the handlers run after the `202`.
+- **The webhook events of Discord** are not received.
+
+:::callout{variant="info"}
+A body over 1 MiB is refused before the signature is checked, so that nobody can fill the memory without a valid signature. Someone who already read a request can replay it: the TLS of the proxy prevents this, and Discord accepts one answer per interaction. Mineral does not compare the timestamp with the clock: a wrong clock would refuse every request, and Discord would remove the address.
+:::

@@ -15,11 +15,11 @@ L'image se construit en deux étapes. La première compile le bot avec le SDK Da
 
 ## Le bot
 
-L'exemple reprend le bot du [démarrage rapide](/fr/decouvrir/demarrage-rapide), avec l'[arrêt propre](/fr/deploiement/production#arrêter-proprement) :
+L'exemple reprend le bot du [démarrage rapide](/fr/decouvrir/demarrage-rapide), avec `client.run()`, qui gère l'[arrêt propre](/fr/deploiement/production#arrêter-proprement) :
 
 <Snippet file="lib/docs/deploiement/docker_bot.dart" before="quickstart" beforeFile="lib/docs/introduction/quickstart.dart" label="bin/mon_bot.dart" />
 
-Sans ces deux lignes `watch()`, `docker stop` ne peut pas arrêter le bot proprement. Voir [Arrêter le conteneur](#arrêter-le-conteneur).
+`client.run()` arrête le bot sur `SIGTERM`. Avec `client.init()`, le bot n'écoute pas les signaux : `docker stop` ne peut pas l'arrêter proprement, sauf si vous les écoutez vous-même. Voir [Arrêter le conteneur](#arrêter-le-conteneur).
 
 ## Le Dockerfile
 
@@ -55,7 +55,7 @@ L'image ne contient pas de fichier `.env`. Passez les variables au conteneur ave
 
 Vous pouvez aussi passer chaque variable avec `-e`, par exemple `-e LOG_LEVEL=INFO`. N'entourez pas les valeurs de guillemets dans le fichier : `--env-file` les garde telles quelles.
 
-Le bot n'ouvre aucun port : `-p` est inutile. Pour que Docker relance le bot quand il s'arrête sur une erreur, remplacez `--rm` par `--restart unless-stopped`.
+Le bot n'ouvre aucun port : `-p` est inutile, sauf s'il reçoit ses [interactions en HTTP](/fr/deploiement/interactions-http). Pour que Docker relance le bot quand il s'arrête sur une erreur, remplacez `--rm` par `--restart unless-stopped`.
 
 :::callout{variant="info"}
 L'image n'a pas de shell : `docker exec -it mon-bot sh` échoue. Lisez la sortie du bot avec `docker logs mon-bot`.
@@ -65,7 +65,7 @@ L'image n'a pas de shell : `docker exec -it mon-bot sh` échoue. Lisez la sortie
 
 <Snippet file="docs/deploiement/docker/stop.sh" lang="sh" />
 
-`docker stop` envoie `SIGTERM` au bot. Le bot appelle `client.dispose()` et s'arrête aussitôt, avec le code de sortie 0.
+`docker stop` envoie `SIGTERM` au bot. `client.run()` appelle `client.dispose()` et le bot s'arrête aussitôt, avec le code de sortie 0.
 
 Si le bot n'écoute pas `SIGTERM`, le signal est ignoré : le bot est le processus 1 du conteneur, et ce processus ne s'arrête pas sur un signal qu'il n'écoute pas. Docker attend alors 10 secondes, puis tue le bot avec `SIGKILL` (code de sortie 137).
 

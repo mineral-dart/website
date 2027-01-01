@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:mineral/api.dart';
 
 import 'package:mineral_landing_snippets/docs/mon_bot/lib/poll/poll_provider.dart';
@@ -22,10 +20,6 @@ Future<void> disposeOnSignal() async {
       .registerProvider(PollProvider.new)
       .build();
 
-  ProcessSignal.sigint.watch().listen((_) async {
-    await client.dispose();
-    exit(0);
-  });
-  await client.init();
+  await client.run();
   // #endregion
 }

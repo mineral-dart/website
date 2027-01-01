@@ -19,7 +19,7 @@ Si Swarm n'est pas encore activé, lancez cette commande sur la machine qui sera
 
 ## Une seule réplique
 
-Un processus Mineral ouvre toutes les connexions du bot à la gateway de Discord, une par shard. Mineral ne permet pas de répartir les shards entre plusieurs processus. Avec deux répliques, chacune reçoit tous les events, et le bot répond deux fois à chaque commande. Gardez exactement une réplique, y compris pendant une mise à jour.
+Par défaut, un processus Mineral ouvre toutes les connexions du bot à la gateway de Discord, une par shard. Avec deux répliques qui font la même chose, chacune reçoit tous les events, et le bot répond deux fois à chaque commande. Gardez exactement une réplique, y compris pendant une mise à jour. Pour répartir les shards entre plusieurs processus, voir [Plusieurs processus](/fr/deploiement/plusieurs-processus).
 
 ## Le token dans un secret
 
@@ -49,7 +49,7 @@ Ce comportement vient de la correction de [#520](https://github.com/mineral-dart
 - **`update_config`** : avec `order: stop-first`, Swarm arrête l'ancien bot avant de lancer le nouveau. Avec `start-first`, les deux tourneraient en même temps quelques secondes. Si le nouveau bot s'arrête juste après son démarrage, `failure_action: rollback` remet l'image précédente.
 - **`rollback_config`** : le retour à l'image précédente suit le même ordre.
 
-Le service n'a pas de healthcheck. Le bot n'ouvre aucun port et l'image n'a pas de shell pour lancer une commande de vérification : Swarm surveille seulement le processus.
+Le service n'a pas de healthcheck. Le bot n'ouvre aucun port et l'image n'a pas de shell pour lancer une commande de vérification : Swarm surveille seulement le processus. Pour une vérification, le bot peut servir lui-même une route à partir de `client.health` : voir [État du bot](/fr/guides/concepts/client#état-du-bot).
 
 ## Déployer
 
