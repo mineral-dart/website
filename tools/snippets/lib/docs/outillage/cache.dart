@@ -99,3 +99,24 @@ Future<void> redisTransport() async {
   await client.init();
   // #endregion
 }
+
+Future<void> redisStorage() async {
+  // #region redis_storage
+  final client = ClientBuilder()
+      .setCache(RedisProvider.fromEnvironment)
+      .setStorage(RedisStorage.fromEnvironment)
+      .build();
+  await client.init();
+  // #endregion
+}
+
+Future<void> redisStoragePrefix() async {
+  // #region redis_storage_prefix
+  final client = ClientBuilder()
+      .setStorage(
+        (env) => RedisStorage.fromEnvironment(env, keyPrefix: 'my-bot:'),
+      )
+      .build();
+  await client.init();
+  // #endregion
+}
