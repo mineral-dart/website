@@ -47,3 +47,61 @@ Future<void> ban(GuildCommandContext ctx, CommandOptions options) async {
   );
 }
 // #endregion
+
+// #region wait_message
+Future<void> createEvent(GuildCommandContext ctx, CommandOptions options) async {
+  await ctx.interaction.reply(
+    builder: MessageBuilder.text('What is the name of the event?'),
+  );
+
+  final message = await ctx.waitForMessage(
+    timeout: const Duration(minutes: 2),
+  );
+  if (message == null) {
+    return;
+  }
+
+  await ctx.interaction.editReply(
+    builder: MessageBuilder.text('Event created: ${message.content}'),
+  );
+}
+// #endregion
+
+// #region wait_button
+Future<void> chooseSize(GuildCommandContext ctx, CommandOptions options) async {
+  await ctx.interaction.reply(
+    builder: MessageBuilder.text('Which size?')
+      ..addButtons([
+        Button.primary('size:small', label: 'Small'),
+        Button.primary('size:large', label: 'Large'),
+      ]),
+  );
+
+  final click = await ctx.waitForButton('size:{choice}');
+  if (click == null) {
+    return;
+  }
+
+  await click.interaction.update(
+    builder: MessageBuilder.text('Choice: ${click.customId}'),
+  );
+}
+// #endregion
+
+// #region wait_select
+Future<void> chooseRole(GuildCommandContext ctx, CommandOptions options) async {
+  await ctx.interaction.reply(
+    builder: MessageBuilder.text('Which role to give?')
+      ..addSelectMenu(SelectMenu.role('setup:role')),
+  );
+
+  final choice = await ctx.waitForSelect<Role>('setup:role');
+  if (choice == null) {
+    return;
+  }
+
+  await choice.ctx.interaction.update(
+    builder: MessageBuilder.text('Role: ${choice.values.single.name}'),
+  );
+}
+// #endregion

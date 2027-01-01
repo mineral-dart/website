@@ -39,13 +39,27 @@ Mineral sends messages in Discord's Components V2 format. A message is a sequenc
 
 A container cannot contain another container. Since Mineral 5.3.0, a file placed in a container or used as a section thumbnail is sent with the message.
 
+## Collapsible content
+
+Since Mineral 5.5.0, `addCollapsible` adds 1 to 10 headers that the member opens to read their content. Each `CollapsibleItem` has a `label` (1 to 100 characters), a `builder` and, optionally, a `description` (1 to 100 characters) and `isExpanded: true` so that it is open when the message appears:
+
+<Snippet file="lib/docs_en/discord/messages.dart" region="collapsible" />
+
+The content of an item accepts everything a message does, except a container or another `addCollapsible`. An empty item, or refused content, throws a `FormatException` when the message is sent. Discord sends no interaction when an item opens or closes.
+
 ## Images and files
 
-- `addSection` pairs text with a thumbnail (`thumbnail`) or a button (`button`). Its builder must contain only text.
+- `addSection` pairs text with a thumbnail (`thumbnail`), a button (`button`) or an [overflow menu](/en/guides/components/buttons#overflow-menu) (`overflowMenu`). Its builder must contain only text. Since Mineral 5.5.0, `Thumbnail` has a `size` parameter (`ThumbnailSize`): `largeResponsive` by default, `large`, `mediumResponsive`, `medium` or `small`. The "responsive" sizes shrink on a narrow screen.
 - `addGallery` shows a grid of 1 to 10 images.
 - `addFile` attaches a file. `AttachedFile.fromFile` reads a local file, `AttachedFile.fromNetwork` downloads a URL.
 
 <Snippet file="lib/docs_en/discord/messages.dart" region="media" />
+
+<Snippet file="lib/docs_en/discord/messages.dart" region="thumbnail_size" />
+
+`AttachedFile.fromNetwork` and `AttachedFile.fromMediaItem` accept `timeout` and `maxBytes`. Since Mineral 5.5.0, the whole download must end before `timeout` (30 seconds by default) and weigh at most `maxBytes` (25 MiB by default). Beyond that, the call throws a `TimeoutException` or an `HttpException`. A response that is not 2xx throws an `HttpStatusException`.
+
+<Snippet file="lib/docs_en/discord/messages.dart" region="download" />
 
 For buttons and select menus, see [Buttons](/en/guides/components/buttons) and [Select menus](/en/guides/components/select-menus).
 

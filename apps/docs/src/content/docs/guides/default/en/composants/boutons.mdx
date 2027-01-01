@@ -70,6 +70,26 @@ Since Mineral 5.3.0, `GuildButtonContext` also provides `member`, the member who
 
 `message.components` returns the message's components as typed classes (`Container`, `TextDisplay`, `Button`...), and `message.rawComponents` the maps Discord sent. `MessageBuilder.fromComponents(message.components)` rebuilds a message that you then edit with `message.edit`.
 
+## Overflow menu
+
+Since Mineral 5.5.0, an `OverflowMenu` is a "…" button that opens a menu of 1 to 8 actions. It goes next to buttons with the `overflowMenu:` parameter of `addButtons` (a row holds at most 5 components, the menu included), as the accessory of an `addSection`, or alone with `addOverflowMenu`.
+
+<Snippet file="lib/docs_en/composants/boutons.dart" region="overflow" />
+
+An action is made with one of these `MenuActionItem` constructors. Each one accepts `description`, `emoji` and `isDisabled`, and a `label` of 1 to 80 characters:
+
+- `MenuActionItem(customId, label: ...)`: an ordinary action;
+- `MenuActionItem.danger(customId, label: ...)`: shown in red, for an action that cannot be undone;
+- `MenuActionItem.link(url, label: ...)`: opens an address. The bot does not receive the click.
+
+To separate the actions in groups, use `OverflowMenu.groups`. Each `OverflowMenuGroup` has an optional `label`. The menu holds 8 actions at most, all groups together:
+
+<Snippet file="lib/docs_en/composants/boutons.dart" region="overflow_groups" />
+
+A click on an action is received like a click on a button with the same `customId`: the same handler, or the same interactive component, handles it.
+
+<Snippet file="lib/docs_en/composants/boutons.dart" region="overflow_click" />
+
 ## Buttons in direct messages
 
 `client.events.private.buttonClick` accepts a `customId`, like `client.events.guild.buttonClick`. The class form (`PrivateButtonClickEvent`) and the `client.events.make` form are described in [Server or private](/en/guides/events/server-or-private).

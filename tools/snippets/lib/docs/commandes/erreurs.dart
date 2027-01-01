@@ -83,3 +83,47 @@ Future<void> warn(GuildCommandContext ctx, Member target) async {
   }
 }
 // #endregion
+
+Future<void> answerCommandFailure() async {
+  // #region answer
+  final client = ClientBuilder().build();
+
+  client.onCommandError = (failure) async {
+    client.logger.error('Command "${failure.commandName}": ${failure.error}');
+    await failure.interaction?.reply(
+      builder: MessageBuilder.text('Une erreur est survenue.'),
+      ephemeral: true,
+    );
+  };
+  await client.init();
+  // #endregion
+}
+
+Future<void> answerComponentFailure() async {
+  // #region component
+  final client = ClientBuilder().build();
+
+  client.onComponentFailure = (failure) async {
+    await failure.interaction.followup(
+      builder: MessageBuilder.text('Une erreur est survenue.'),
+      ephemeral: true,
+    );
+  };
+  await client.init();
+  // #endregion
+}
+
+Future<void> autocompleteFailure() async {
+  // #region autocomplete
+  final client = ClientBuilder().build();
+
+  client.onCommandError = (failure) {
+    if (failure.optionName case final option?) {
+      client.logger.warn(
+        'Autocomplete of "$option" in "${failure.commandName}": ${failure.error}',
+      );
+    }
+  };
+  await client.init();
+  // #endregion
+}

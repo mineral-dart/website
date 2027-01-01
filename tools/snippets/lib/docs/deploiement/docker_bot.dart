@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:mineral/api.dart';
 
 final class PingCommand implements CommandDeclaration {
@@ -20,14 +18,7 @@ final class PingCommand implements CommandDeclaration {
 void main() async {
   final client = ClientBuilder().build();
 
-  Future<void> shutdown(ProcessSignal signal) async {
-    await client.dispose();
-    exit(0);
-  }
-
-  ProcessSignal.sigint.watch().listen(shutdown);
-  ProcessSignal.sigterm.watch().listen(shutdown);
   client.register(PingCommand.new);
-  await client.init();
+  await client.run();
 }
 // #endregion

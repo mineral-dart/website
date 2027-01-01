@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:mineral/api.dart';
 import 'package:mineral_cache/providers/memory.dart';
 
@@ -38,5 +40,48 @@ Future<void> errorHooks() async {
     client.logger.error('Bot offline: ${error.message}');
   };
   await client.init();
+  // #endregion
+}
+
+Future<void> run() async {
+  // #region run
+  final client = ClientBuilder().build();
+  await client.run();
+  // #endregion
+}
+
+Future<void> reconnection() async {
+  // #region reconnection
+  final client = ClientBuilder()
+      .setReconnection(maxAttempts: 20, maxDelay: const Duration(minutes: 2))
+      .build();
+  await client.run();
+  // #endregion
+}
+
+Future<void> healthRoute() async {
+  // #region health_route
+  final client = ClientBuilder().build();
+
+  final server = await HttpServer.bind(InternetAddress.anyIPv4, 8080);
+  server.listen((request) {
+    request.response
+      ..statusCode = client.health.isReady ? 200 : 503
+      ..close();
+  });
+  await client.run();
+  // #endregion
+}
+
+void healthDetails(Client client) {
+  // #region health_details
+  final health = client.health;
+
+  for (final MapEntry(:key, :value) in health.shards.entries) {
+    client.logger.info('Shard $key: ${value.state.name}, ${value.latency}');
+  }
+  if (!health.isCacheAvailable) {
+    client.logger.warn('The cache is down');
+  }
   // #endregion
 }

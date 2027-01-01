@@ -14,7 +14,7 @@ import Snippet from '@/components/snippet.astro'
 `mineral_test` starts a bot in memory, with no WebSocket or HTTP. You simulate an interaction, the bot runs your real handlers, then you check what it sent.
 
 :::callout{variant="warning"}
-`mineral_test` is in preview (`0.1.0-dev.1`) and is not published on pub.dev (see [#553](https://github.com/mineral-dart/mineral/issues/553)). Its API may change.
+`mineral_test` is in preview (`0.1.0`) and is not published on pub.dev (see [#553](https://github.com/mineral-dart/mineral/issues/553)). Its API may change.
 :::
 
 ## What the package tests
@@ -25,7 +25,7 @@ Your commands, event classes and components, registered on `bot.client` as in `m
 
 ## Install
 
-Add the package from the GitHub repository, next to `test`. `ref` pins the commit; without `ref`, you follow the `main` branch. The simulators run the `mineral` version your project resolves: use Mineral 5.3.0 or later.
+Add the package from the GitHub repository, next to `test`. `ref` pins the commit; without `ref`, you follow the `main` branch. The simulators run the `mineral` version your project resolves, and use its internals: each minor release of `mineral` has its own release of `mineral_test`. `mineral_test` 0.1.0 needs `mineral` 5.5 (`>=5.5.0 <5.6.0`).
 
 <Snippet file="docs_en/outillage/tests_pubspec.yaml" lang="yaml" label="pubspec.yaml" />
 
@@ -46,10 +46,10 @@ Run the tests with the usual command:
 - **Simulate**: `simulateCommand` (with `options:` for option values, and a path such as `mod.ban` for a subcommand), `simulateButton`, `simulateModalSubmit` (with `fields:`), `simulateMemberJoin`, and `simulateGateway` for any raw event. `channel:` picks the channel. `simulateButton('ticket:close:42')` also reaches a handler declared with a [pattern](/en/guides/components/routing#parameters-in-the-customid). The `whenCommand`, `whenButton`, `whenModalSubmit` and `whenMemberJoins` DSL chains the simulation and the check.
 - **Check**: `bot.actions` lists the recorded effects: `sentMessages`, `interactionReplies`, `modals`, `bans`, `memberEdits`, `roleAssignments`, `roleRemovals`, `messageEdits`, `messageDeletions`, and `all` in chronological order. `interactionReplies` holds the reply, the deferral made by `wait()` (`null` content), the edits made with `editReply` and the followup messages, in order. The `isMessageSent`, `isInteractionReplied`, `isModalShown`, `isMemberBanned`, `isRoleAssigned` and `isRoleRemoved` matchers compare them.
 - **Build data**: `TestUserBuilder`, `TestGuildBuilder`, `TestRoleBuilder`, `TestChannelBuilder` and `TestMemberBuilder` create test data. `bot.dataStore.seed` puts it in the in-memory store.
-- **Errors**: an exception thrown by a handler does not fail the test. It is collected in `bot.errors`. A command whose context or options cannot be built is collected there too. If your bot sets `onCommandError`, `onComponentError` or `onEventError`, it receives those errors instead of `bot.errors`.
+- **Errors**: an exception thrown by a handler does not fail the test. It is collected in `bot.errors`. A command whose context or options cannot be built is collected there too. If your bot sets `onCommandError`, `onComponentError` or `onEventError`, it receives those errors instead of `bot.errors`. See [Read the errors](#read-the-errors).
 - **Interaction without a handler**: `simulateCommand`, `simulateButton` and `simulateModalSubmit` throw a `StateError` when no handler and no test listener takes the interaction. A typo in a name or a forgotten `in_:` therefore fails the test. A payload Mineral cannot process (an unknown server in `simulateGateway`, for instance) makes the simulator throw a `StateError`.
 
-- **Also simulated**: `simulateSelect` for a select menu. `locale:` and `entitlements:` set the language and the purchases of the user. `TestRoleBuilder.withPermissions` gives its permissions to `ctx.member`.
+- **Also simulated**: `simulateMessage` for a message written by a user (see [Wait for a message](#wait-for-a-message)), and `simulateSelect` for a select menu. `locale:` and `entitlements:` set the language and the purchases of the user. `TestRoleBuilder.withPermissions` gives its permissions to `ctx.member`.
 - **Also recorded**: `kicks`, `unbans`, `channelCreations`, `channelUpdates`, `channelDeletions`, `channelPermissionChanges` and `threadMemberChanges`. A reply made with `update` has `isUpdate` set to `true`.
 
 `simulateConfirmation` answers `ctx.interaction.confirm`. The handler waits for this click: do not wait for the end of the command first.
@@ -59,6 +59,26 @@ Run the tests with the usual command:
 Handlers read servers, members, roles, channels and users through the datastore. Those `GET` calls are answered from the data you placed with `bot.dataStore.seed`; an unknown ID answers `404`, as Discord does. Use IDs made of digits: any other value throws an `ArgumentError`. The simulators provide the invoking user, its member, the server and a channel on their own: only add what your test checks.
 
 The datastore also applies the recorded actions to the member you placed with `seed`: a `MemberEdited` updates their nickname, flags, mute, deafen and exclusion. `member.edit`, `member.exclude` and the other methods that change a member work in a test, and `bot.dataStore.member(id, in_: guild)` reads the result back.
+
+## Read the errors
+
+Since `mineral_test` 0.1.0, `bot.dispose()` throws an `UnreadHandlerErrors` when a handler threw an error that the test never read. A test that passes without seeing the exception of the handler therefore fails in its `tearDown`. Reading `bot.errors` marks the errors received so far as read: a test that expects an error checks it.
+
+<Snippet file="lib/docs_en/mon_bot/test/errors_test.dart" region="errors" />
+
+A test that expects no error can also write `expect(bot.errors, isEmpty)`, like the command example above.
+
+## Intents
+
+`TestBot.create(intents: ...)` sets the intents of the bot, like the `INTENT` key in production. Every intent is on by default. Simulating an event whose intent is missing throws a `StateError` instead of calling the handlers: a `messageCreate` handler that receives nothing in production also fails in the test. Interactions (commands, buttons, menus, modals) need no intent.
+
+<Snippet file="lib/docs_en/mon_bot/test/wait_test.dart" region="intents" />
+
+## Wait for a message
+
+`simulateMessage` sends a message as the `from:` user would write it, in the `in_:` guild or in a direct message without `in_`. It calls the `messageCreate` handlers, and answers a handler that waits with [`ctx.waitForMessage`](/en/guides/components/interactive#wait-for-an-answer). `simulateCommand` returns when the handler waits: simulate the message afterwards, without waiting for the end of the command first. The same goes for `waitForButton` and `waitForSelect` with `simulateButton` and `simulateSelect`.
+
+<Snippet file="lib/docs_en/mon_bot/test/wait_test.dart" region="message" />
 
 ## Test listeners
 

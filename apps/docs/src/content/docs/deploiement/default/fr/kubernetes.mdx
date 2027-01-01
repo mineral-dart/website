@@ -15,7 +15,7 @@ Cette page déploie l'image construite dans [Image Docker](/fr/deploiement/image
 
 ## Une seule réplique
 
-Un processus Mineral ouvre toutes les connexions du bot à la gateway de Discord, une par shard. Mineral ne permet pas de répartir les shards entre plusieurs processus. Avec deux pods, chacun reçoit tous les events, et le bot répond deux fois à chaque commande.
+Par défaut, un processus Mineral ouvre toutes les connexions du bot à la gateway de Discord, une par shard. Avec deux pods qui font la même chose, chacun reçoit tous les events, et le bot répond deux fois à chaque commande. Pour répartir les shards entre plusieurs processus, voir [Plusieurs processus](/fr/deploiement/plusieurs-processus).
 
 Le Deployment garde donc `replicas: 1`, avec la stratégie `Recreate` : Kubernetes arrête l'ancien pod avant de créer le nouveau. Avec `RollingUpdate`, la stratégie par défaut, les deux bots tourneraient en même temps pendant la mise à jour.
 
@@ -46,6 +46,8 @@ Le token est écrit en clair dans `secret.yaml`. Ne committez pas ce fichier : p
 - **`automountServiceAccountToken: false`** : le bot n'appelle pas l'API de Kubernetes.
 
 Le Deployment n'a pas de sonde `livenessProbe` ni `readinessProbe`. Le bot n'ouvre aucun port et n'expose pas d'endpoint HTTP, et l'image n'a pas de shell pour une sonde `exec`. Quand le processus s'arrête, le kubelet relance le conteneur : c'est le comportement par défaut d'un pod (`restartPolicy: Always`).
+
+Pour une sonde, le bot peut servir lui-même une route à partir de `client.health` : voir [État du bot](/fr/guides/concepts/client#état-du-bot). `isReady` repasse à `false` pendant la reconnexion d'un shard, que Discord demande plusieurs fois par jour : une `livenessProbe` sur cette valeur relancerait le conteneur sans raison.
 
 ## Déployer
 

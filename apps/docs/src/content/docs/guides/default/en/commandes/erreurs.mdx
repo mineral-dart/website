@@ -11,7 +11,7 @@ import Snippet from '@/components/snippet.astro'
 
 # Errors
 
-When a command handler throws an `Exception` or an `Error`, Mineral catches it and the bot keeps running. Any other thrown object (a `String`, for example) is not caught. The error is logged, then passed to `client.onCommandError` if you have set it. Errors thrown before the handler is called follow the same path.
+When a command handler throws an `Exception` or an `Error`, Mineral catches it and the bot keeps running. Since Mineral 5.5.0, an error thrown by the `onAutocomplete` function of an option follows the same path. Any other thrown object (a `String`, for example) is not caught. The error is logged, then passed to `client.onCommandError` if you have set it. Errors thrown before the handler is called follow the same path.
 
 ## onCommandError
 
@@ -24,6 +24,8 @@ When a command handler throws an `Exception` or an `Error`, Mineral catches it a
 - **`commandName`**: the command name. For a subcommand, the names are joined with dots, for example `admin.members.kick`.
 - **`error`**: the thrown object, an `Exception` or an `Error`. If a required option is missing from the interaction, it is a `MissingPropertyException`, and the handler is not called.
 - **`stackTrace`**: the stack trace.
+- **`interaction`**: the interaction of the command, to answer the member. See [Answer the member](#answer-the-member). It is `null` when the error comes from an autocomplete.
+- **`optionName`**: the name of the option whose autocomplete failed, or `null` when the command itself failed.
 
 Without `onCommandError`, the error is only logged: the message at the `error` level, the stack trace at the `trace` level.
 
@@ -32,14 +34,25 @@ Without `onCommandError`, the error is only logged: the message at the `error` l
 `onCommandError` only covers commands. These do not go through it:
 
 - an error thrown by an event handler, including a click, a selection or a modal received through an event: it goes to `client.onEventError`;
-- an error thrown by an [interactive component](/en/guides/components/routing#interactive-components): it goes to `client.onComponentError`;
-- an error thrown by an [autocomplete](/en/guides/commands/autocomplete) function.
+- an error thrown by an [interactive component](/en/guides/components/routing#interactive-components): it goes to `client.onComponentError` and `client.onComponentFailure`.
 
 See [Receive errors](/en/guides/concepts/client#receive-errors) for all these functions.
 
-## Replying to the member
+## Answer the member
 
-`CommandFailure` does not give access to the interaction: you cannot reply to the member from `onCommandError`. Handle the cases you can anticipate in the handler, and reply directly:
+Since Mineral 5.5.0, `failure.interaction` answers the member when their command failed.
+
+<Snippet file="lib/docs_en/commandes/erreurs.dart" region="answer" before="minimal" beforeFile="lib/docs_en/concepts/client.dart" />
+
+When the handler already answered before it failed, `reply` is refused: use `followup`. `interaction` is `null` for an autocomplete, because Discord accepts no message there: `failure.optionName` then tells the option.
+
+<Snippet file="lib/docs_en/commandes/erreurs.dart" region="autocomplete" before="minimal" beforeFile="lib/docs_en/concepts/client.dart" />
+
+For an [interactive component](/en/guides/components/routing#interactive-components), `client.onComponentFailure` receives a `ComponentFailure` with `component`, `error`, `stackTrace` and `interaction`. Here `interaction` is never `null`. An error thrown by `onComponentFailure` is written to the logger. It is called after `onComponentError`.
+
+<Snippet file="lib/docs_en/commandes/erreurs.dart" region="component" before="minimal" beforeFile="lib/docs_en/concepts/client.dart" />
+
+Also handle the cases you can anticipate in the handler, and reply directly:
 
 <Snippet file="lib/docs_en/commandes/erreurs.dart" region="reply" />
 

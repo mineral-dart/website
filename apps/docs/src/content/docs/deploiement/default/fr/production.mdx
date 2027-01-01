@@ -48,12 +48,18 @@ N'utilisez pas [`hmr`](/fr/outillage/hmr) en production : c'est un outil de dév
 
 ## Arrêter proprement
 
-Mineral n'écoute pas les signaux du processus. Un gestionnaire de services ou un conteneur arrête le bot avec `SIGTERM`, et Ctrl+C envoie `SIGINT`. Écoutez les deux et appelez `client.dispose()` :
+Un gestionnaire de services ou un conteneur arrête le bot avec `SIGTERM`, et Ctrl+C envoie `SIGINT`. Depuis Mineral 5.5.0, `client.run()` démarre le bot puis appelle `client.dispose()` quand le processus reçoit l'un de ces signaux, y compris pendant le démarrage :
 
 <Snippet file="lib/docs/deploiement/shutdown.dart" region="shutdown" before="minimal" beforeFile="lib/docs/concepts/client.dart" />
 
-`dispose()` ferme les connexions à la gateway et arrête les reconnexions, appelle `dispose()` sur chaque provider, puis ferme le cache. Voir [Providers](/fr/guides/concepts/providers#quand-dispose-est-appelée).
+`dispose()` ferme les connexions à la gateway et arrête les reconnexions, appelle `dispose()` sur chaque provider, puis ferme le cache. Voir [Providers](/fr/guides/concepts/providers#quand-dispose-est-appelée). `run()` se termine une fois le client libéré, et le programme s'arrête.
+
+Un second signal arrête le processus sans attendre la fin de `dispose()`.
+
+Quand Discord ferme la gateway pour de bon (un intent refusé, un token réinitialisé), le client se libère et `run()` met le code de sortie à 1, sauf si votre code en a déjà fixé un. Un gestionnaire de services qui relance le bot sur un code différent de 0 voit cet arrêt comme une erreur. Un arrêt par signal garde le code 0. Voir [Le client](/fr/guides/concepts/client#démarrer-et-arrêter).
+
+Avant Mineral 5.5.0, le bot n'écoutait pas les signaux : il fallait écouter `SIGINT` et `SIGTERM` soi-même et appeler `client.dispose()`.
 
 :::callout{variant="info"}
-Sous Windows, Dart ne permet pas d'écouter `SIGTERM`. Sur ce système, n'écoutez que `SIGINT`.
+Sous Windows, Dart ne permet pas d'écouter `SIGTERM`. Sur ce système, `run()` ne gère que Ctrl+C.
 :::

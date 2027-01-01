@@ -1,0 +1,69 @@
+---
+title: Several processes
+description: Split the shards of a bot between several processes with setShards, RedisIdentifyLimiter and one cache per process.
+icon: split
+order: 6
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: docs/specs/shard-processes.md, packages/core/lib/src/domains/client/client_builder.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/domains/scheduler/scheduler.dart, packages/core/lib/src/domains/services/wss/identify_limiter.dart, packages/core/lib/src/infrastructure/internals/wss/websocket_orchestrator.dart, packages/cache/lib/src/providers/redis/redis_identify_limiter.dart, packages/cache/lib/src/providers/redis/redis_storage.dart, packages/cache/README.md */}
+
+# Several processes
+
+By default, one process opens every shard of the bot. With two processes that do the same thing, each one receives every event and the bot answers twice. Since Mineral 5.5.0, `setShards` splits the shards: each process opens its own, and each event reaches one process.
+
+One process is enough for most bots. Discord only requires several shards from 2,500 guilds. Keep one process until you need more: see [Docker Swarm](/en/deployment/docker-swarm#a-single-replica) and [Kubernetes](/en/deployment/kubernetes#a-single-replica).
+
+## Split the shards
+
+`setShards` takes the total number of shards and the ids of the ones this process opens:
+
+<Snippet file="lib/docs_en/deploiement/shards.dart" region="shards" />
+
+Here the bot has 4 shards and two processes. `PROCESS_INDEX` is 0 or 1: process 0 opens shards 0 and 1, process 1 opens shards 2 and 3.
+
+- **`total`** is the same in every process. You write it yourself: the number that Discord recommends can change between the start of two processes, and the routing only holds if every process uses the same one.
+- **`ids`** are the shards of this process. A shard is opened in one process. Mineral does not choose them and does not move them while the bot runs: give them, for example, from the index of the pod.
+- An empty list, a negative id or an id greater than or equal to `total` throws an `ArgumentError`.
+
+Discord sends the events of a guild to the shard `(guild_id >> 22) % total`. The events without a guild (direct messages, entitlements) go to shard 0.
+
+:::callout{variant="warning"}
+Stop every process before you change `total`. While two values of `total` run at once, a guild is served twice and a task can run twice.
+:::
+
+`setShards` cannot be combined with [`receiveInteractionsOverHttp`](/en/deployment/http-interactions): `build()` throws a `StateError`.
+
+## Space the connections
+
+Discord refuses that two shards with the same `shard_id % max_concurrency` start a session less than 5 seconds apart, even in two different processes. It answers *Invalid Session* to the second one.
+
+`identifyLimiter` holds this limit for all the processes. `RedisIdentifyLimiter`, in the `mineral_cache` 3.1.0 package, keeps it in Redis. It reads the same variables as the [cache](/en/tooling/cache#redis).
+
+- A resumed session (`RESUME`) does not go through the limiter.
+- The key lives 6 seconds in Redis: a process that stops blocks nobody.
+- If Redis goes down after startup, the shard connects anyway. A refused `IDENTIFY` is tried again, whereas a shard that waited for Redis would stay offline.
+- Every process uses the same prefix for the limiter. With several bots in one database, give each bot a prefix: see [Key prefix](/en/tooling/cache#key-prefix).
+
+Without `identifyLimiter`, the default limiter only knows its own process: start the processes one after the other. Discord also limits `IDENTIFY` to 1,000 per day for the whole bot. The processes share this limit, and Mineral does not count it.
+
+## What each process does
+
+- **Global commands.** The process of shard 0 registers them. `client.isPrimary` is `true` in this process, and always `true` without `setShards`:
+
+  <Snippet file="lib/docs_en/deploiement/shards.dart" region="primary" />
+
+- **Scheduled tasks.** A task keeps the first shard of the process that created it. It runs in the process that has this shard, modulo `total`: a task is kept when `total` changes. A task saved without a shard belongs to shard 0. Before it runs a task, the process checks that another one did not cancel or replace it. Every process reads the same [storage](/en/guides/concepts/scheduled-tasks#pick-the-storage): use `RedisStorage`.
+- **Recurring jobs.** `every` and `daily` run in the process of shard 0. `everyProcess: true` runs them in each process, for work on the guilds in the cache:
+
+  <Snippet file="lib/docs_en/deploiement/shards.dart" region="every_process" />
+
+- **Global states, waits and presence.** A [global state](/en/guides/concepts/global-states) is an object in memory: each process has its own. What must be shared goes in the storage. The waits (`waitForMessage`, `confirm`) and the presence of the bot (`bot.setPresence`) are not shared either.
+- **Gateway requests.** A gateway request for a guild of another process, such as `member.resolvePresence`, throws a `StateError` that names the shard: Discord would not answer.
+
+## One cache per process
+
+Each process receives the events of its own guilds: each has its own cache. With Redis, give each process its own cache prefix, or the clearing of the cache of one process deletes the keys of the others. The storage and the limiter keep the shared prefix. `RedisProvider.fromEnvironment` takes the prefix as an argument for this reason, as in the example above: `keyPrefix: 'bot:$process:'`.
+
+With `MemoryProvider`, each process already has its own cache.

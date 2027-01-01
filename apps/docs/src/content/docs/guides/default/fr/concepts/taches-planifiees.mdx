@@ -15,11 +15,11 @@ import Snippet from '@/components/snippet.astro'
 
 ## Choisir le stockage
 
-Sans réglage, les tâches sont en mémoire et perdues à l'arrêt. `FileStorage` les garde dans un fichier JSON. Un fichier ne sert qu'à un seul processus.
+Sans réglage, les tâches sont en mémoire et perdues à l'arrêt. `FileStorage` les garde dans un fichier JSON. Un fichier ne sert qu'à un seul processus. Depuis `mineral_cache` 3.1.0, `RedisStorage` les garde dans Redis : voir [Stockage dans Redis](/fr/outillage/cache#stockage-dans-redis).
 
 <Snippet file="lib/docs/concepts/taches.dart" region="storage" />
 
-Pour une base de données, implémentez `StorageContract`.
+Pour une autre base de données, implémentez `StorageContract`.
 
 ## Écrire une tâche
 
@@ -54,3 +54,5 @@ Si le handler lève une erreur, Mineral réessaie après 1, 5, 15 puis 60 minute
 `every` et `daily` exécutent une fonction à intervalle régulier, ou chaque jour à l'heure locale. Elles ne sont pas enregistrées : déclarez-les à chaque démarrage.
 
 <Snippet file="lib/docs/concepts/taches.dart" region="recurring" />
+
+Quand les shards du bot tournent dans [plusieurs processus](/fr/deploiement/plusieurs-processus), ces tâches s'exécutent dans le processus du shard 0. `everyProcess: true` les exécute dans chaque processus.

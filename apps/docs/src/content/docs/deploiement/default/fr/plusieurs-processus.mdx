@@ -1,0 +1,69 @@
+---
+title: Plusieurs processus
+description: Répartir les shards d'un bot entre plusieurs processus avec setShards, RedisIdentifyLimiter et un cache par processus.
+icon: split
+order: 6
+---
+
+import Snippet from '@/components/snippet.astro'
+
+{/* source: docs/specs/shard-processes.md, packages/core/lib/src/domains/client/client_builder.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/domains/scheduler/scheduler.dart, packages/core/lib/src/domains/services/wss/identify_limiter.dart, packages/core/lib/src/infrastructure/internals/wss/websocket_orchestrator.dart, packages/cache/lib/src/providers/redis/redis_identify_limiter.dart, packages/cache/lib/src/providers/redis/redis_storage.dart, packages/cache/README.md */}
+
+# Plusieurs processus
+
+Par défaut, un processus ouvre tous les shards du bot. Avec deux processus qui font la même chose, chacun reçoit tous les events et le bot répond deux fois. Depuis Mineral 5.5.0, `setShards` répartit les shards : chaque processus ouvre les siens, et chaque event arrive dans un seul processus.
+
+Un seul processus suffit pour la plupart des bots. Discord n'impose plusieurs shards qu'à partir de 2 500 serveurs. Gardez un processus tant que vous n'en avez pas besoin : voir [Docker Swarm](/fr/deploiement/docker-swarm#une-seule-réplique) et [Kubernetes](/fr/deploiement/kubernetes#une-seule-réplique).
+
+## Répartir les shards
+
+`setShards` prend le nombre total de shards et les identifiants de ceux que ce processus ouvre :
+
+<Snippet file="lib/docs/deploiement/shards.dart" region="shards" />
+
+Ici, le bot a 4 shards et deux processus. `PROCESS_INDEX` vaut 0 ou 1 : le processus 0 ouvre les shards 0 et 1, le processus 1 les shards 2 et 3.
+
+- **`total`** est le même dans tous les processus. Vous l'écrivez vous-même : le nombre que Discord recommande peut changer entre le démarrage de deux processus, et le routage ne tient que si tous les processus utilisent le même.
+- **`ids`** sont les shards de ce processus. Un shard est ouvert dans un seul processus. Mineral ne les choisit pas et ne les déplace pas pendant que le bot tourne : donnez-les, par exemple, d'après l'index du pod.
+- Une liste vide, un identifiant négatif ou supérieur ou égal à `total` lèvent une `ArgumentError`.
+
+Discord envoie les events d'un serveur au shard `(guild_id >> 22) % total`. Les events sans serveur (messages privés, achats) vont au shard 0.
+
+:::callout{variant="warning"}
+Arrêtez tous les processus avant de changer `total`. Pendant que deux valeurs de `total` tournent en même temps, un serveur est servi deux fois et une tâche peut s'exécuter deux fois.
+:::
+
+`setShards` ne se combine pas avec [`receiveInteractionsOverHttp`](/fr/deploiement/interactions-http) : `build()` lève une `StateError`.
+
+## Espacer les connexions
+
+Discord refuse que deux shards qui ont le même `shard_id % max_concurrency` ouvrent une session à moins de 5 secondes l'un de l'autre, même dans deux processus différents. Il répond *Invalid Session* au second.
+
+`identifyLimiter` tient cette limite pour tous les processus. `RedisIdentifyLimiter`, du paquet `mineral_cache` 3.1.0, la garde dans Redis. Il lit les mêmes variables que le [cache](/fr/outillage/cache#redis).
+
+- Une session reprise (`RESUME`) ne passe pas par le limiteur.
+- La clé a une durée de vie de 6 secondes dans Redis : un processus qui s'arrête ne bloque personne.
+- Si Redis tombe après le démarrage, le shard se connecte quand même. Un `IDENTIFY` refusé est réessayé, alors qu'un shard qui attendrait Redis resterait hors ligne.
+- Tous les processus utilisent le même préfixe pour le limiteur. Avec plusieurs bots dans une même base, donnez un préfixe à chaque bot : voir [Préfixe des clés](/fr/outillage/cache#préfixe-des-clés).
+
+Sans `identifyLimiter`, le limiteur par défaut ne connaît que son propre processus : démarrez les processus l'un après l'autre. Discord limite aussi les `IDENTIFY` à 1 000 par jour pour le bot entier. Les processus se partagent cette limite et Mineral ne la compte pas.
+
+## Ce que fait chaque processus
+
+- **Commandes globales.** Le processus du shard 0 les enregistre. `client.isPrimary` vaut `true` dans ce processus, et toujours `true` sans `setShards` :
+
+  <Snippet file="lib/docs/deploiement/shards.dart" region="primary" />
+
+- **Tâches planifiées.** Une tâche garde le premier shard du processus qui l'a créée. Elle s'exécute dans le processus qui a ce shard, modulo `total` : une tâche est conservée si `total` change. Une tâche enregistrée sans shard appartient au shard 0. Avant d'exécuter une tâche, le processus vérifie qu'un autre ne l'a pas annulée ou remplacée. Tous les processus lisent le même [stockage](/fr/guides/concepts/taches-planifiees#choisir-le-stockage) : prenez `RedisStorage`.
+- **Tâches répétées.** `every` et `daily` s'exécutent dans le processus du shard 0. `everyProcess: true` les exécute dans chaque processus, pour un travail sur les serveurs du cache :
+
+  <Snippet file="lib/docs/deploiement/shards.dart" region="every_process" />
+
+- **États globaux, attentes et présence.** Un [état global](/fr/guides/concepts/global-states) est un objet en mémoire : chaque processus a le sien. Ce qui doit être partagé va dans le stockage. Les attentes (`waitForMessage`, `confirm`) et la présence du bot (`bot.setPresence`) ne sont pas partagées non plus.
+- **Requêtes gateway.** Une requête gateway pour un serveur d'un autre processus, comme `member.resolvePresence`, lève une `StateError` qui nomme le shard : Discord ne répondrait pas.
+
+## Un cache par processus
+
+Chaque processus reçoit les events de ses propres serveurs : chacun a son cache. Avec Redis, donnez à chaque processus son préfixe de cache, sinon le vidage du cache d'un processus supprime les clés des autres. Le stockage et le limiteur gardent le préfixe commun. `RedisProvider.fromEnvironment` prend le préfixe en paramètre pour cette raison, comme dans l'exemple plus haut : `keyPrefix: 'bot:$process:'`.
+
+Si vous utilisez `MemoryProvider`, chaque processus a déjà son cache.

@@ -1,6 +1,6 @@
 ---
 title: Interactive messages
-description: Edit the message of a button, show a list page by page and ask for a confirmation.
+description: Edit the message of a button, show a list page by page, ask for a confirmation and wait for a message, a click or a choice.
 icon: layers
 order: 5
 ---
@@ -39,3 +39,33 @@ The page and the owner are in the `customId` of the buttons: a list opened befor
 <Snippet file="lib/docs_en/composants/interactifs.dart" region="confirm" />
 
 The result is `false` when the user cancels or does not answer before `timeout` (1 minute by default, 14 at most). A restart of the bot ends the wait. Do not call `reply` first: `confirm` is the reply.
+
+## Wait for an answer
+
+Since Mineral 5.5.0, a handler can wait for what the user does next: `waitForMessage`, `waitForButton` and `waitForSelect` exist on the context of a command and on the one of a component. Each one returns `null` after `timeout` (1 minute by default). `fromAnyone: true` also takes the answer of another member.
+
+Answer the interaction first: Discord gives 3 seconds to do it. The reply message can be edited for 15 minutes. The waits are kept in memory: a restart of the bot ends them.
+
+### A message
+
+`waitForMessage` waits for the next message of the user in this channel. `where` skips the messages it refuses. The handlers of `guildMessageCreate` also receive the message. When several handlers wait for it, the most recent one gets it.
+
+<Snippet file="lib/docs_en/composants/interactifs.dart" region="wait_message" />
+
+It needs `Intent.guildMessages`, or `Intent.directMessages` in a direct message, and throws a `StateError` without it. Without `Intent.messageContent`, the content of a guild message is empty. A bot that receives its [interactions over HTTP](/en/deployment/http-interactions) has no intent: `waitForMessage` throws a `StateError` there.
+
+### A button
+
+`waitForButton` waits for a click on a button, or on an item of an [overflow menu](/en/guides/components/buttons#overflow-menu), whose `customId` matches. The `customId` can be a [pattern](/en/guides/components/routing#parameters-in-the-customid). The result is the `ButtonContext` of the click.
+
+<Snippet file="lib/docs_en/composants/interactifs.dart" region="wait_button" />
+
+The click goes to this wait only: the registered interactive component and the click event handlers do not receive it. Answer with `click.interaction`.
+
+### A select menu
+
+`waitForSelect<T>` waits for a choice in the menu whose `customId` matches. `T` is `String` for a text menu, `Member` or `User` for a user menu, `Role` or `GuildChannel` for a role or channel menu. Another type throws a `TypeError` when the user chooses. The result holds the context (`ctx`) and the values (`values`). The choice goes to this wait only, like a click.
+
+<Snippet file="lib/docs_en/composants/interactifs.dart" region="wait_select" />
+
+To test these waits, see [`simulateMessage`](/en/tooling/testing#wait-for-a-message).

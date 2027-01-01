@@ -7,7 +7,7 @@ order: 5
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/cache/README.md, packages/cache/CHANGELOG.md, packages/cache/lib/providers/memory.dart, packages/cache/lib/providers/redis.dart, packages/cache/lib/src/providers/memory/memory_provider.dart, packages/cache/lib/src/providers/redis/redis_provider.dart, packages/cache/lib/src/providers/redis/redis_env_keys.dart, packages/cache/lib/src/providers/redis/redis_transport.dart, packages/core/lib/src/domains/services/cache/cache_config.dart, packages/core/lib/src/domains/services/cache/cache_ttl_policy.dart, packages/core/lib/src/domains/services/cache/cache_provider_contract.dart, packages/core/lib/src/domains/client/client_builder.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/ready_packet.dart, packages/core/lib/src/infrastructure/internals/packets/packet_listener.dart, packages/core/lib/src/infrastructure/internals/packets/listenable_packet.dart, packages/core/lib/src/infrastructure/internals/packets/cache_listeners/thread_delete_cache_listener.dart, packages/core/lib/src/infrastructure/internals/packets/cache_listeners/guild_scheduled_event_delete_cache_listener.dart, packages/core/lib/src/domains/services/cache/cache_invalidation.dart */}
+{/* source: packages/cache/README.md, packages/cache/CHANGELOG.md, packages/cache/lib/providers/memory.dart, packages/cache/lib/providers/redis.dart, packages/cache/lib/src/providers/memory/memory_provider.dart, packages/cache/lib/src/providers/redis/redis_provider.dart, packages/cache/lib/src/providers/redis/redis_session.dart, packages/cache/lib/src/providers/redis/redis_storage.dart, packages/core/lib/src/infrastructure/internals/marshaller/outage_tolerant_cache.dart, packages/cache/lib/src/providers/redis/redis_env_keys.dart, packages/cache/lib/src/providers/redis/redis_transport.dart, packages/core/lib/src/domains/services/cache/cache_config.dart, packages/core/lib/src/domains/services/cache/cache_ttl_policy.dart, packages/core/lib/src/domains/services/cache/cache_provider_contract.dart, packages/core/lib/src/domains/client/client_builder.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/infrastructure/internals/packets/listeners/ready_packet.dart, packages/core/lib/src/infrastructure/internals/packets/packet_listener.dart, packages/core/lib/src/infrastructure/internals/packets/listenable_packet.dart, packages/core/lib/src/infrastructure/internals/packets/cache_listeners/thread_delete_cache_listener.dart, packages/core/lib/src/infrastructure/internals/packets/cache_listeners/guild_scheduled_event_delete_cache_listener.dart, packages/core/lib/src/domains/services/cache/cache_invalidation.dart */}
 
 # Cache
 
@@ -66,7 +66,38 @@ Si la connexion à Redis échoue, `client.init()` lève une exception et le bot 
 
 `RedisProvider` écrit chaque clé sous la forme `<préfixe><clé>`, avec `mineral:` comme préfixe par défaut. Le préfixe ne peut pas être vide. Il permet de partager une base Redis avec d'autres applications : donnez un préfixe différent à chaque bot qui utilise la même base.
 
-Au premier événement `READY`, Mineral vide le cache pour écarter les données devenues fausses pendant l'arrêt. Avec Redis, seules les clés qui portent le préfixe sont supprimées (par `SCAN` puis `DEL`) : le reste de la base n'est pas touché. Pour désactiver ce vidage, voir `clearOnReady` plus bas.
+Depuis `mineral_cache` 3.1.0, un préfixe qui ne finit pas par `:` en reçoit un. `bot1` devient `bot1:` : le vidage du cache de `bot1` ne supprime plus les clés de `bot10`. Le cache de ces bots repart vide une fois, car ses clés changent. Le [stockage](#stockage-dans-redis) garde ses clés.
+
+Au premier événement `READY`, Mineral vide le cache pour écarter les données devenues fausses pendant l'arrêt. Avec Redis, ce vidage prend une seule commande, quel que soit le nombre de clés : il donne aux clés suivantes une nouvelle génération (`<préfixe><génération>:<clé>`), et supprime les anciennes en arrière-plan avec `SCAN` et `UNLINK`, qui demande Redis 4 ou plus récent. Le reste de la base n'est pas touché. Pour désactiver ce vidage, voir `clearOnReady` plus bas.
+
+Un seul processus doit utiliser un préfixe de cache donné. Quand les shards du bot tournent dans [plusieurs processus](/fr/deploiement/plusieurs-processus), donnez un préfixe à chaque processus avec le paramètre `keyPrefix` de `RedisProvider.fromEnvironment`, qui remplace `REDIS_KEY_PREFIX`. Le stockage garde le préfixe commun.
+
+### Quand Redis ne répond plus
+
+Depuis Mineral 5.5.0 et `mineral_cache` 3.1.0, une panne de Redis après le démarrage n'arrête plus le bot. `RedisProvider` rouvre sa connexion quand elle est perdue, et chaque commande a un délai maximal. Avant, le cache échouait jusqu'au redémarrage du bot.
+
+Tant que Redis ne répond pas :
+
+- une lecture ne trouve rien, et une écriture est abandonnée ;
+- les events sont quand même émis, et le bot répond ;
+- le logger écrit une erreur au premier échec, puis une information quand le cache revient ;
+- `client.health.isCacheAvailable` vaut `false`. Voir [État du bot](/fr/guides/concepts/client#état-du-bot).
+
+Une fois Redis revenu, Mineral vide le cache avant de le réutiliser : des écritures ont pu être perdues, et ses entrées peuvent être périmées. Ce comportement vaut pour tous les caches, pas seulement Redis. Une panne au démarrage reste une erreur : `client.init()` lève une exception.
+
+## Stockage dans Redis
+
+`RedisStorage` garde dans Redis ce que `client.scheduler` et `client.guildStore` enregistrent : les [tâches planifiées](/fr/guides/concepts/taches-planifiees) et les [réglages par serveur](/fr/guides/concepts/reglages-serveur). Une tâche planifiée s'exécute encore après le remplacement du conteneur. Il lit les mêmes variables que le cache et se branche avec `setStorage` :
+
+<Snippet file="lib/docs/outillage/cache.dart" region="redis_storage" before="redis_env" />
+
+- Les entrées sont les champs d'un seul hash, `storage:<préfixe>`. Le vidage du cache ne le supprime jamais. Elles n'expirent pas.
+- Plusieurs bots dans une même base ont chacun besoin de leur `REDIS_KEY_PREFIX`, sinon ils partagent leurs tâches. Le paramètre `keyPrefix` de `RedisStorage.fromEnvironment` remplace celui de l'environnement :
+
+  <Snippet file="lib/docs/outillage/cache.dart" region="redis_storage_prefix" />
+
+- Activez la persistance de Redis (RDB ou AOF), et n'utilisez pas de politique d'éviction `allkeys-*` : elle peut supprimer le stockage.
+- La connexion est rouverte quand elle est perdue. Contrairement au cache, une commande envoyée pendant que Redis est en panne lève une exception : le stockage ne passe pas sous silence une écriture perdue.
 
 ## Durée de vie des entrées
 

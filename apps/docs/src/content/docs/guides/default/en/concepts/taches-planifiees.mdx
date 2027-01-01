@@ -15,11 +15,11 @@ import Snippet from '@/components/snippet.astro'
 
 ## Pick the storage
 
-By default, tasks are in memory and lost when the bot stops. `FileStorage` keeps them in a JSON file. Only one process may use a file.
+By default, tasks are in memory and lost when the bot stops. `FileStorage` keeps them in a JSON file. Only one process may use a file. Since `mineral_cache` 3.1.0, `RedisStorage` keeps them in Redis: see [Storage in Redis](/en/tooling/cache#storage-in-redis).
 
 <Snippet file="lib/docs_en/concepts/taches.dart" region="storage" />
 
-For a database, implement `StorageContract`.
+For another database, implement `StorageContract`.
 
 ## Write a task
 
@@ -54,3 +54,5 @@ If the handler throws, Mineral tries again after 1, 5, 15 then 60 minutes, then 
 `every` and `daily` run a function at regular intervals, or every day at a local time. They are not saved: declare them on every start.
 
 <Snippet file="lib/docs_en/concepts/taches.dart" region="recurring" />
+
+When the shards of the bot run in [several processes](/en/deployment/several-processes), these tasks run in the process of shard 0. `everyProcess: true` runs them in each process.

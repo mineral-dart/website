@@ -48,12 +48,18 @@ Do not use [`hmr`](/en/tooling/hot-reload) in production: it is a development to
 
 ## Shut down cleanly
 
-Mineral does not listen to process signals. A service manager or a container stops the bot with `SIGTERM`, and Ctrl+C sends `SIGINT`. Listen to both and call `client.dispose()`:
+A service manager or a container stops the bot with `SIGTERM`, and Ctrl+C sends `SIGINT`. Since Mineral 5.5.0, `client.run()` starts the bot, then calls `client.dispose()` when the process receives one of these signals, also while the bot is starting:
 
 <Snippet file="lib/docs_en/deploiement/shutdown.dart" region="shutdown" before="minimal" beforeFile="lib/docs_en/concepts/client.dart" />
 
-`dispose()` closes the gateway connections and stops reconnections, calls `dispose()` on each provider, then closes the cache. See [Providers](/en/guides/concepts/providers#when-dispose-is-called).
+`dispose()` closes the gateway connections and stops reconnections, calls `dispose()` on each provider, then closes the cache. See [Providers](/en/guides/concepts/providers#when-dispose-is-called). `run()` completes once the client is disposed, and the program ends.
+
+A second signal stops the process without waiting for `dispose()` to end.
+
+When Discord closes the gateway for good (a refused intent, a token reset), the client disposes itself and `run()` sets the exit code to 1, unless your code already set one. A service manager that restarts the bot on a non-zero code sees this stop as a failure. A stop by signal keeps the code 0. See [The client](/en/guides/concepts/client#start-and-stop).
+
+Before Mineral 5.5.0, the bot did not listen to signals: you had to listen to `SIGINT` and `SIGTERM` yourself and call `client.dispose()`.
 
 :::callout{variant="info"}
-On Windows, Dart cannot listen to `SIGTERM`. On that system, only listen to `SIGINT`.
+On Windows, Dart cannot listen to `SIGTERM`. On that system, `run()` only handles Ctrl+C.
 :::

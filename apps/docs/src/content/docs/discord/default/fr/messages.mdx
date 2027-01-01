@@ -39,13 +39,27 @@ Mineral envoie les messages au format Components V2 de Discord. Un message est u
 
 Un conteneur ne peut pas contenir un autre conteneur. Depuis Mineral 5.3.0, un fichier placé dans un conteneur ou utilisé comme vignette d'une section est envoyé avec le message.
 
+## Contenu repliable
+
+Depuis Mineral 5.5.0, `addCollapsible` ajoute de 1 à 10 en-têtes que le membre ouvre pour lire leur contenu. Chaque `CollapsibleItem` a un `label` (1 à 100 caractères), un `builder` et, en facultatif, une `description` (1 à 100 caractères) et `isExpanded: true` pour qu'il soit ouvert à l'arrivée du message :
+
+<Snippet file="lib/docs/discord/messages.dart" region="collapsible" />
+
+Le contenu d'un élément accepte tout ce qu'accepte un message, sauf un conteneur ou un autre `addCollapsible`. Un élément vide, ou un contenu refusé, lève une `FormatException` à l'envoi. Discord n'envoie aucune interaction quand un élément s'ouvre ou se ferme.
+
 ## Images et fichiers
 
-- `addSection` associe du texte à une vignette (`thumbnail`) ou à un bouton (`button`). Son builder ne doit contenir que du texte.
+- `addSection` associe du texte à une vignette (`thumbnail`), à un bouton (`button`) ou à un [menu de débordement](/fr/guides/composants/boutons#menu-de-débordement) (`overflowMenu`). Son builder ne doit contenir que du texte. Depuis Mineral 5.5.0, `Thumbnail` a un paramètre `size` (`ThumbnailSize`) : `largeResponsive` par défaut, `large`, `mediumResponsive`, `medium` ou `small`. Les tailles « responsive » rétrécissent sur un écran étroit.
 - `addGallery` affiche une grille d'images, de 1 à 10.
 - `addFile` joint un fichier. `AttachedFile.fromFile` lit un fichier local, `AttachedFile.fromNetwork` télécharge une URL.
 
 <Snippet file="lib/docs/discord/messages.dart" region="media" />
+
+<Snippet file="lib/docs/discord/messages.dart" region="thumbnail_size" />
+
+`AttachedFile.fromNetwork` et `AttachedFile.fromMediaItem` acceptent `timeout` et `maxBytes`. Depuis Mineral 5.5.0, le téléchargement entier doit finir avant `timeout` (30 secondes par défaut) et peser au plus `maxBytes` (25 Mio par défaut). Au-delà, l'appel lève une `TimeoutException` ou une `HttpException`. Une réponse qui n'est pas 2xx lève une `HttpStatusException`.
+
+<Snippet file="lib/docs/discord/messages.dart" region="download" />
 
 Pour les boutons et menus de sélection, voir [Boutons](/fr/guides/composants/boutons) et [Menus de sélection](/fr/guides/composants/menus-selection).
 

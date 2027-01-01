@@ -19,7 +19,7 @@ If Swarm is not enabled yet, run this command on the machine that will be the ma
 
 ## A single replica
 
-One Mineral process opens all of the bot's connections to the Discord gateway, one per shard. Mineral cannot split shards across several processes. With two replicas, each one receives every event, and the bot replies twice to each command. Keep exactly one replica, including during an update.
+By default, one Mineral process opens all of the bot's connections to the Discord gateway, one per shard. With two replicas that do the same thing, each one receives every event, and the bot replies twice to each command. Keep exactly one replica, including during an update. To split the shards across several processes, see [Several processes](/en/deployment/several-processes).
 
 ## The token in a secret
 
@@ -49,7 +49,7 @@ This behavior comes from the fix for [#520](https://github.com/mineral-dart/mine
 - **`update_config`**: with `order: stop-first`, Swarm stops the old bot before starting the new one. With `start-first`, both would run at the same time for a few seconds. If the new bot exits right after starting, `failure_action: rollback` restores the previous image.
 - **`rollback_config`**: rolling back to the previous image follows the same order.
 
-The service has no healthcheck. The bot opens no port and the image has no shell to run a check command: Swarm only watches the process.
+The service has no healthcheck. The bot opens no port and the image has no shell to run a check command: Swarm only watches the process. For a check, the bot can serve a route of its own from `client.health`: see [Bot health](/en/guides/concepts/client#bot-health).
 
 ## Deploy
 

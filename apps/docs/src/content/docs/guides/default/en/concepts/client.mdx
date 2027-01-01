@@ -7,7 +7,7 @@ order: 1
 
 import Snippet from '@/components/snippet.astro'
 
-{/* source: packages/core/lib/src/domains/client/client_builder.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/domains/common/kernel.dart, packages/core/lib/src/infrastructure/internals/environment/app_env.dart, packages/core/lib/src/infrastructure/internals/wss/encoding_strategies/websocket_encoder.dart, packages/core/lib/src/api/common/intent.dart, packages/core/lib/src/domains/services/logger/logger_contract.dart, packages/core/lib/src/domains/common/utils/helper.dart, packages/cache/lib/src/providers/memory/memory_provider.dart, env_guard 1.3.4 lib/src/env.dart */}
+{/* source: packages/core/lib/src/domains/client/client_builder.dart, packages/core/lib/src/domains/client/client.dart, packages/core/lib/src/domains/common/kernel.dart, packages/core/lib/src/infrastructure/internals/environment/app_env.dart, packages/core/lib/src/infrastructure/internals/wss/encoding_strategies/websocket_encoder.dart, packages/core/lib/src/api/common/intent.dart, packages/core/lib/src/domains/services/logger/logger_contract.dart, packages/core/lib/src/domains/common/utils/helper.dart, packages/cache/lib/src/providers/memory/memory_provider.dart, packages/core/lib/src/domains/client/client_health.dart, packages/core/lib/src/infrastructure/internals/wss/dispatchers/shard_authentication.dart, env_guard 1.3.4 lib/src/env.dart */}
 
 # The client
 
@@ -49,6 +49,8 @@ At startup, Mineral compares your handlers with `INTENT`. It logs a warning for 
 
 `setStorage` picks where the bot keeps its [scheduled tasks](/en/guides/concepts/scheduled-tasks) and its [settings per server](/en/guides/concepts/server-settings).
 
+`receiveInteractionsOverHttp` replaces the gateway for a bot that only has commands and components: see [Interactions over HTTP](/en/deployment/http-interactions). `setShards` splits the shards across several processes: see [Several processes](/en/deployment/several-processes). `setReconnection` sets the reconnections: see [Reconnection](#reconnection).
+
 `setAllowedMentions` sets the mentions allowed by default in the bot's messages. See [Choose who is mentioned](/en/discord/messages#choose-who-is-mentioned).
 
 The functions passed to `setLogger` and `setCache` receive the `Env`, but they run before `build()` loads the `.env` file: at that point, the `Env` does not hold its values yet.
@@ -59,11 +61,43 @@ A logger implements the five methods of `LoggerContract`:
 
 To validate your own variables at startup, pass `DefineEnvironment` classes to `validateEnvironmentOf`: `build()` throws if a key is missing. See [Environment](/en/tooling/environment#declare-your-own-variables). The old `validateEnvironment` method is deprecated and has no effect.
 
-## Register and start
+## Start and stop
 
 `client.register` adds a command, an event, a component or a global state. To group these registrations by feature, use [providers](/en/guides/concepts/providers).
 
 `client.init()` initializes the cache if there is one, calls `ready()` on each provider, then opens the gateway connection. `client.dispose()` closes the connections, stops any reconnection in progress, then disposes of the providers, the cache and the container. A second call has no effect.
+
+Since Mineral 5.5.0, `client.run()` does `init()` then waits for the client to end:
+
+<Snippet file="lib/docs_en/concepts/client.dart" region="run" before="minimal" />
+
+- It calls `dispose()` when the process receives `SIGINT` (Ctrl+C) or `SIGTERM` (`docker stop`, Kubernetes, systemd), also while the bot is starting. A second signal stops the process without waiting. On Windows, only Ctrl+C is handled.
+- It completes when the client is disposed, by a signal, by `client.dispose()` or by a fatal gateway error.
+- After a fatal gateway error, it sets the exit code to 1, unless your code already set one. A stop by signal keeps the code 0.
+
+`client.init()` does not listen to signals: with it, you call `dispose()` yourself. See [Shut down cleanly](/en/deployment/production#shut-down-cleanly).
+
+## Bot health
+
+`client.health` gives the state of the bot at the time you read it. It serves the probes of a container and a status command. Mineral opens no port: the bot serves its own route.
+
+<Snippet file="lib/docs_en/concepts/client.dart" region="health_route" />
+
+- **`isReady`** is `true` when the bot is started and every shard receives events. It goes back to `false` while a shard reconnects, which Discord asks for several times a day.
+- **`shards`** maps the index of each shard to its `ShardHealth`: `state` (`connecting`, `connected` or `stopped`) and `latency`, the time Discord took to acknowledge the last heartbeat. `latency` is `null` until the first heartbeat of the connection, sent within about 40 seconds. `shards` is empty until the first connection opens, and for a bot that receives its [interactions over HTTP](/en/deployment/http-interactions).
+- **`isCacheAvailable`** is `false` when the last command sent to the cache failed, and `true` without a cache. While it is down, the bot runs without its cache and `isReady` does not look at it. See [When Redis does not answer](/en/tooling/cache#when-redis-does-not-answer).
+
+<Snippet file="lib/docs_en/concepts/client.dart" region="health_details" />
+
+## Reconnection
+
+After a network failure, a shard reconnects, waiting longer between two attempts, up to 60 seconds. Since Mineral 5.5.0, it never gives up by default. Before, it stopped the bot after 10 attempts, about six minutes.
+
+`setReconnection` sets a limit, or another maximum delay:
+
+<Snippet file="lib/docs_en/concepts/client.dart" region="reconnection" before="minimal" />
+
+`maxAttempts` (at least 1) is the number of attempts before giving up, `maxDelay` (positive) the maximum delay between two attempts. An invalid value throws an `ArgumentError`. When the shard gives up, the client calls `onFatalError`, disposes of itself, and `run()` sets the exit code to 1. A close code that retrying cannot fix, such as an invalid token, stops the shard at once.
 
 ## Receive errors
 
@@ -71,11 +105,14 @@ Mineral catches the errors of your handlers and writes them to the logger. To ha
 
 <Snippet file="lib/docs_en/concepts/client.dart" region="errors" before="minimal" />
 
-- **`onCommandError`**: a command failed. See [Errors](/en/guides/commands/errors).
+- **`onCommandError`**: a command failed, or the autocomplete of one of its options. See [Errors](/en/guides/commands/errors).
 - **`onComponentError`**: the `handle` of an [interactive component](/en/guides/components/routing#interactive-components) threw an error.
+- **`onComponentFailure`**: the same case, with the interaction to answer the member. See [Errors](/en/guides/commands/errors#answer-the-member).
 - **`onEventError`**: an event handler threw an error.
 - **`onFatalError`**: the connection to Discord is lost for good, for example because Discord refuses an intent or the token was reset. The client then disposes of itself: the bot stays offline until a new client is started.
 
 A token already invalid at startup does not call `onFatalError`: `client.init()` throws a `TokenException`.
+
+An error thrown by `onComponentError`, `onEventError` or `onComponentFailure` is written to the logger: it does not stop the bot.
 
 For the full list of members, see [ClientBuilder](https://pub.dev/documentation/mineral/latest/mineral/ClientBuilder-class.html) and [Client](https://pub.dev/documentation/mineral/latest/mineral/Client-class.html) on pub.dev.

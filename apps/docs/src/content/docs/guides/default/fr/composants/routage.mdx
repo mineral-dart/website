@@ -18,7 +18,7 @@ Une interaction de composant passe par deux mécanismes :
 1. **Les events** : `GuildButtonClickEvent`, `GuildTextSelectEvent`, `GuildModalSubmitEvent` et leurs équivalents privés. Voir [Boutons](/fr/guides/composants/boutons), [Menus de sélection](/fr/guides/composants/menus-selection) et [Modales](/fr/guides/composants/modals).
 2. **Les composants interactifs** : une classe qui construit le composant et traite son interaction. Décrits plus bas.
 
-Si un event et un composant interactif portent le même `customId`, les deux sont appelés.
+Si un event et un composant interactif portent le même `customId`, les deux sont appelés. L'event est émis avant l'exécution du composant interactif, pour les boutons, les menus de sélection et les modales. Avant Mineral 5.5.0, un menu de sélection faisait l'inverse.
 
 ## Règles de correspondance des events
 
@@ -118,4 +118,4 @@ Pour un menu, `SelectMenu.text` renvoie un `SelectMenu` sans type précis. Impl�
 Dans Mineral 5.3.0, les menus de membres, de rôles et de salons transmettent à un menu interactif des valeurs dont le type exact varie (`Iterable` paresseux, listes d'entités nullables). Pour ces menus, préférez les events de [Menus de sélection](/fr/guides/composants/menus-selection), dont les valeurs sont des listes typées.
 :::
 
-Une erreur levée dans `handle` est attrapée, écrite dans le logger, puis transmise à `client.onComponentError` si vous l'avez défini, avec le composant et la pile d'appels. Le bot continue de tourner. Voir [Recevoir les erreurs](/fr/guides/concepts/client#recevoir-les-erreurs).
+Une erreur levée dans `handle` est attrapée, écrite dans le logger, puis transmise à `client.onComponentError` si vous l'avez défini, avec le composant et la pile d'appels. Le bot continue de tourner. Depuis Mineral 5.5.0, `client.onComponentFailure` reçoit aussi l'interaction, pour répondre au membre : voir [Erreurs](/fr/guides/commandes/erreurs#répondre-au-membre). Voir [Recevoir les erreurs](/fr/guides/concepts/client#recevoir-les-erreurs).
