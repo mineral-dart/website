@@ -17,7 +17,7 @@ Future<void> timeout(Member member) async {
     reason: 'Langage inapproprié',
   );
 
-  final guild = await member.resolveServer();
+  final guild = await member.resolveGuild();
   final updated = await guild.members.get(member.id.value, force: true);
   if (updated != null && updated.isExcluded) {
     print('Exclu jusqu\'au ${updated.excludedUntil}');

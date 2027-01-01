@@ -35,7 +35,7 @@ void registerGlobal(Client client) {
       ..setContext(CommandContextType.global)
       ..setHandle((CommandContext ctx, CommandOptions options) async {
         final where = switch (ctx) {
-          GuildCommandContext(:final guildId) => 'on server $guildId',
+          GuildCommandContext(:final guildId) => 'on guild $guildId',
           GlobalCommandContext() => 'in a private message',
           _ => 'here',
         };
@@ -65,7 +65,7 @@ void registerContexts(Client client) {
       ])
       ..setHandle((CommandContext ctx, CommandOptions options) async {
         final where = switch (ctx) {
-          GuildCommandContext(:final guildId) => 'on server $guildId',
+          GuildCommandContext(:final guildId) => 'on guild $guildId',
           GlobalCommandContext() => 'in a private message',
           _ => 'here',
         };
@@ -164,7 +164,7 @@ void registerDeferred(Client client) {
       ..setHandle((GuildCommandContext ctx, CommandOptions options) async {
         await ctx.interaction.wait(ephemeral: false);
 
-        final guild = await ctx.resolveServer();
+        final guild = await ctx.resolveGuild();
         final roles = await guild.roles.fetch();
         await ctx.interaction.editReply(
           builder: MessageBuilder.text('Ce serveur a ${roles.length} rôles.'),

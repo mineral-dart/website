@@ -23,7 +23,7 @@ Discord envoie le même event pour un message publié sur un serveur et pour un 
 
 Les deux types partagent l'essentiel : `content`, `authorIsBot`, `embeds`, `reply`, `edit`, `forward`… Ils diffèrent sur ce qui dépend du contexte :
 
-- **`GuildMessage`** donne `guildId`, `resolveMember()` pour l'auteur en tant que membre, et `resolveServer()` pour le serveur.
+- **`GuildMessage`** donne `guildId`, `resolveMember()` pour l'auteur en tant que membre, et `resolveGuild()` pour le serveur.
 - **`PrivateMessage`** donne `resolveUser()` pour l'auteur.
 
 Sur un serveur :

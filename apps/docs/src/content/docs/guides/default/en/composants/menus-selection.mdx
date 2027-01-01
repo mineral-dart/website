@@ -67,7 +67,7 @@ Mineral compares the handler's `customId` with the menu's. A menu handler withou
 In a server, the handler receives a `GuildSelectContext`. Besides `customId`, it provides `guildId`, `memberId` and `channelId`, and methods to load the entities:
 
 - `resolveMember()`: the member who made the selection;
-- `resolveServer()`: the server;
+- `resolveGuild()`: the server;
 - `resolveChannel<T>()`: the message's channel.
 
 <Snippet file="lib/docs_en/mon_bot/lib/pickers/pick_channel_menu.dart" label="lib/pickers/pick_channel_menu.dart" />

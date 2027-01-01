@@ -11,7 +11,7 @@ final class PickChannelMenu extends GuildChannelSelectEvent {
     List<GuildChannel> channels,
   ) async {
     final member = await ctx.resolveMember();
-    final guild = await ctx.resolveServer();
+    final guild = await ctx.resolveGuild();
 
     await ctx.interaction.reply(
       builder: MessageBuilder.text(

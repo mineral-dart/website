@@ -5,7 +5,7 @@ Future<void> fromCommand(
   CommandOptions options,
 ) async {
   // #region context
-  final guild = await ctx.resolveServer();
+  final guild = await ctx.resolveGuild();
   final member = ctx.member;
   final channel = await ctx.resolveChannel<GuildTextChannel>();
 

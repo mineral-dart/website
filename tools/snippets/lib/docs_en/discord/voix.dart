@@ -40,7 +40,7 @@ Future<void> voiceChannel(GuildVoiceChannel channel) async {
 
 Future<void> listSounds(GuildCommandContext ctx, CommandOptions options) async {
   // #region sounds_list
-  final guild = await ctx.resolveServer();
+  final guild = await ctx.resolveGuild();
   final sounds = await guild.soundboardSounds.fetch();
 
   final lines = sounds.values.map((sound) => '- **${sound.name}**').join('\n');
