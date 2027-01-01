@@ -43,9 +43,19 @@ Use `options` to tailor suggestions to the other fields, for example to suggest 
 
 <Snippet file="lib/docs_en/commandes/autocomplete.dart" region="other_options" />
 
-:::callout{variant="info"}
-Mineral stores autocomplete functions by main command, then by option name. It reads them in a fixed order: the main command's options, then the subcommands' options, then the options of subcommands inside groups. If two autocompleted options of the same command share a name, only the function read last is kept, regardless of declaration order: give them distinct names.
-:::
+## By subcommand
+
+Each subcommand has its own autocomplete functions. Two subcommands can therefore have an autocompleted option of the same name, with different functions:
+
+<Snippet file="lib/docs_en/commandes/autocomplete.dart" region="sub_commands" />
+
+Before Mineral 5.5.0, only the last function read was kept for two options of the same name in a command.
+
+## Guards and errors
+
+The [guards](/en/guides/commands/guards) of the command also run each time Discord asks for choices. When one refuses, Mineral returns an empty list and does not call `onAutocomplete`. A guard that counts uses must let `interaction.isAutocomplete` through: see [During autocomplete](/en/guides/commands/guards#during-autocomplete).
+
+An error thrown by `onAutocomplete` is written to the logger, then passed to `client.onCommandError` with the name of the option in `failure.optionName`. See [Errors](/en/guides/commands/errors#answer-the-member).
 
 The full example is in the repository: [example/autocomplete](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/autocomplete).
 

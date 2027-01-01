@@ -35,6 +35,14 @@ Les conditions s'exécutent dans l'ordre d'ajout et s'arrêtent au premier refus
 
 `addGuard` existe sur les commandes, les sous-commandes, les groupes et les menus contextuels. Les conditions d'une commande s'appliquent aussi à ses sous-commandes.
 
+## Pendant l'autocomplétion
+
+Depuis Mineral 5.5.0, les conditions d'une commande s'exécutent aussi quand Discord demande les choix d'une [autocomplétion](/fr/guides/commandes/autocomplete), c'est-à-dire à chaque frappe. Quand une condition refuse, le membre reçoit une liste vide.
+
+`GuardedInteraction.isAutocomplete` vaut `true` dans ce cas. `Cooldown` laisse passer ces interactions sans démarrer son délai. Une condition qui compte les utilisations doit faire de même, sinon chaque frappe compte comme une utilisation :
+
+<Snippet file="lib/docs/commandes/conditions.dart" region="autocomplete" />
+
 ## Écrire sa condition
 
 Implémentez `Guard` : renvoyez `null` pour accepter, ou le message de refus. `GuardedInteraction` donne `userId`, `guildId`, `channelId`, `roleIds`, `permissions` et `locale` sans requête.

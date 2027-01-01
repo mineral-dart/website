@@ -41,3 +41,57 @@ void declareTravel(Client client) {
       });
   });
 }
+
+List<Choice> inStock(AutocompleteContext ctx) => ['Sword', 'Shield']
+    .where((item) => item.toLowerCase().startsWith(ctx.value.toLowerCase()))
+    .map((item) => Choice(item, item))
+    .toList();
+
+List<Choice> inBag(AutocompleteContext ctx) => ['Potion', 'Sword']
+    .where((item) => item.toLowerCase().startsWith(ctx.value.toLowerCase()))
+    .map((item) => Choice(item, item))
+    .toList();
+
+void declareShop(Client client) {
+  // #region sub_commands
+  client.commands.declare((command) {
+    command
+      ..setName('shop')
+      ..setDescription('Shop')
+      ..addSubCommand((sub) {
+        sub
+          ..setName('buy')
+          ..setDescription('Buy an item')
+          ..addOption(Option.string(
+            name: 'item',
+            description: 'Item',
+            required: true,
+            autocomplete: true,
+            onAutocomplete: inStock,
+          ))
+          ..setHandle((GuildCommandContext ctx, CommandOptions options) async {
+            await ctx.interaction.reply(
+              builder: MessageBuilder.text(options.require<String>('item')),
+            );
+          });
+      })
+      ..addSubCommand((sub) {
+        sub
+          ..setName('sell')
+          ..setDescription('Sell an item')
+          ..addOption(Option.string(
+            name: 'item',
+            description: 'Item',
+            required: true,
+            autocomplete: true,
+            onAutocomplete: inBag,
+          ))
+          ..setHandle((GuildCommandContext ctx, CommandOptions options) async {
+            await ctx.interaction.reply(
+              builder: MessageBuilder.text(options.require<String>('item')),
+            );
+          });
+      });
+  });
+  // #endregion
+}

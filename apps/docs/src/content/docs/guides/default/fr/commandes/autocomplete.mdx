@@ -43,9 +43,19 @@ La fonction reçoit un `AutocompleteContext` :
 
 <Snippet file="lib/docs/commandes/autocomplete.dart" region="other_options" />
 
-:::callout{variant="info"}
-Mineral range les fonctions d'autocomplétion par commande principale puis par nom d'option. Il les lit dans un ordre fixe : les options de la commande principale, puis celles des sous-commandes, puis celles des sous-commandes de groupes. Si deux options autocomplétées d'une même commande portent le même nom, seule la fonction lue en dernier est gardée, quel que soit l'ordre de déclaration : donnez-leur des noms distincts.
-:::
+## Par sous-commande
+
+Chaque sous-commande a ses propres fonctions d'autocomplétion. Deux sous-commandes peuvent donc avoir une option autocomplétée du même nom, avec des fonctions différentes :
+
+<Snippet file="lib/docs/commandes/autocomplete.dart" region="sub_commands" />
+
+Avant Mineral 5.5.0, seule la dernière fonction lue était gardée pour deux options de même nom dans une commande.
+
+## Conditions et erreurs
+
+Les [conditions](/fr/guides/commandes/conditions) de la commande s'exécutent aussi à chaque demande de choix. Quand l'une refuse, Mineral renvoie une liste vide et n'appelle pas `onAutocomplete`. Une condition qui compte les utilisations doit laisser passer `interaction.isAutocomplete` : voir [Pendant l'autocomplétion](/fr/guides/commandes/conditions#pendant-lautocomplétion).
+
+Une erreur levée par `onAutocomplete` est écrite dans le logger, puis transmise à `client.onCommandError` avec le nom de l'option dans `failure.optionName`. Voir [Erreurs](/fr/guides/commandes/erreurs#répondre-au-membre).
 
 L'exemple complet est dans le dépôt : [example/autocomplete](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/autocomplete).
 

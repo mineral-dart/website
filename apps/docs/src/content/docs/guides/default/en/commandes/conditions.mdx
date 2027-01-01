@@ -35,6 +35,14 @@ Guards run in the order they were added and stop at the first refusal. Put `Cool
 
 `addGuard` exists on commands, subcommands, groups and context menus. The guards of a command also apply to its subcommands.
 
+## During autocomplete
+
+Since Mineral 5.5.0, the guards of a command also run when Discord asks for the choices of an [autocomplete](/en/guides/commands/autocomplete), that is, on each keystroke. When a guard refuses, the member receives an empty list.
+
+`GuardedInteraction.isAutocomplete` is `true` in this case. `Cooldown` lets these interactions through without starting its delay. A guard that counts uses must do the same, or every keystroke counts as a use:
+
+<Snippet file="lib/docs_en/commandes/conditions.dart" region="autocomplete" />
+
 ## Write your own guard
 
 Implement `Guard`: return `null` to accept, or the refusal message. `GuardedInteraction` gives `userId`, `guildId`, `channelId`, `roleIds`, `permissions` and `locale` without a request.

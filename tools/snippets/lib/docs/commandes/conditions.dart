@@ -38,3 +38,24 @@ void several(CommandDeclarationBuilder command) {
     ..addGuard(Cooldown(const Duration(seconds: 30)));
   // #endregion
 }
+
+// #region autocomplete
+final class DailyQuota implements Guard {
+  final Map<String, int> _uses = {};
+
+  @override
+  MessageBuilder? check(GuardedInteraction interaction) {
+    if (interaction.isAutocomplete) {
+      return null;
+    }
+
+    final uses = (_uses[interaction.userId.value] ?? 0) + 1;
+    if (uses > 3) {
+      return MessageBuilder.text('Vous avez utilisé cette commande 3 fois.');
+    }
+
+    _uses[interaction.userId.value] = uses;
+    return null;
+  }
+}
+// #endregion
