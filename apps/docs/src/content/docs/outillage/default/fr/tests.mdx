@@ -35,7 +35,7 @@ Le test enregistre la vraie commande `PingCommand` avec `bot.client.register`, l
 
 <Snippet file="lib/docs/mon_bot/test/ping_command_test.dart" label="test/ping_command_test.dart" />
 
-`in_:` place l'interaction dans ce serveur : le handler reçoit un `GuildCommandContext`, avec `ctx.member` et `ctx.guild`. Sans `in_`, l'interaction a lieu en message privé avec le bot et le handler reçoit un `GlobalCommandContext`.
+`in_:` place l'interaction dans ce serveur : le handler reçoit un `GuildCommandContext`, avec `ctx.member` et `ctx.guildId`. Sans `in_`, l'interaction a lieu en message privé avec le bot et le handler reçoit un `GlobalCommandContext`.
 
 Lancez les tests avec la commande habituelle :
 

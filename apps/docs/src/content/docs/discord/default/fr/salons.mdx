@@ -19,7 +19,7 @@ Chaque type de salon a sa classe : `GuildTextChannel`, `GuildVoiceChannel`, `Gui
 
 <Snippet file="lib/docs/discord/salons.dart" region="get" />
 
-Dans une commande, `ctx.channel` est le salon où elle a été lancée. Son type est `Channel?` : testez le type exact avant d'appeler une méthode propre à ce type.
+Dans une commande, `ctx.resolveChannel()` lit le salon où elle a été lancée, dans le cache ou par une requête. Son type est `Channel?` : testez le type exact avant d'appeler une méthode propre à ce type. `ctx.channelId` donne l'identifiant sans requête.
 
 <Snippet file="lib/docs/discord/salons.dart" region="context" />
 

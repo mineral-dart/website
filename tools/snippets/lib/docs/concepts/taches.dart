@@ -39,10 +39,7 @@ Future<void> manage(Client client, Member member) async {
 void function(Client client) {
   // #region handle
   client.scheduler.handle('reminder', (task) async {
-    final user = await client.rest.user.get(
-      task.data['user'] as String,
-      false,
-    );
+    final user = await client.rest.user.get(task.data['user'] as String);
     final dm = await user?.createDm();
     await dm?.send(MessageBuilder.text('Rappel : ${task.data['text']}'));
   });

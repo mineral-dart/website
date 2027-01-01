@@ -5,13 +5,13 @@ Future<void> fromCommand(
   CommandOptions options,
 ) async {
   // #region context
-  final guild = ctx.guild;
+  final guild = await ctx.resolveServer();
   final member = ctx.member;
-  final channel = ctx.channel;
+  final channel = await ctx.resolveChannel<GuildTextChannel>();
 
   await ctx.interaction.reply(
     builder: MessageBuilder.text(
-      '${member.username} sur ${guild.name}, salon ${channel?.id}',
+      '${member.username} sur ${guild.name}, salon ${channel?.name}',
     ),
     ephemeral: true,
   );

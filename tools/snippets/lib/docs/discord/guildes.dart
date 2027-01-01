@@ -2,7 +2,7 @@ import 'package:mineral/api.dart';
 
 Future<void> readGuild(GuildCommandContext ctx, CommandOptions options) async {
   // #region read
-  final guild = ctx.guild;
+  final guild = await ctx.resolveServer();
   final owner = await guild.resolveOwner();
 
   await ctx.interaction.reply(
@@ -32,7 +32,8 @@ Future<void> specialChannels(Guild guild) async {
 
 Future<void> listEvents(GuildCommandContext ctx, CommandOptions options) async {
   // #region scheduled_list
-  final events = await ctx.guild.scheduledEvents.fetch();
+  final guild = await ctx.resolveServer();
+  final events = await guild.scheduledEvents.fetch();
 
   final lines = events.values
       .map((event) => '- **${event.name}** : ${event.scheduledStartTime}')

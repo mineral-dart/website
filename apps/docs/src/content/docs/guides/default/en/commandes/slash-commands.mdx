@@ -60,10 +60,12 @@ Discord also limits a command to 8,000 characters in total. Mineral does not che
 
 A handler receives two arguments:
 
-- **the context**, which describes the interaction. Use `ctx.interaction` to reply; `ctx.channel` is the channel the command came from, when Mineral knows it (otherwise `null`).
+- **the context**, which describes the interaction. Use `ctx.interaction` to reply; `ctx.channelId` is the ID of the channel the command came from.
 - **the options** the member filled in. See [Options](/en/guides/commands/options).
 
-The context type depends on where the command is used. In a server, Mineral passes a `GuildCommandContext`, which also provides `ctx.member` and `ctx.guild`. Outside a server, it passes a `GlobalCommandContext`, which provides `ctx.user`.
+The context type depends on where the command is used. In a server, Mineral passes a `GuildCommandContext`, which also provides `ctx.member` and `ctx.guildId`. Outside a server, it passes a `GlobalCommandContext`, which provides `ctx.user`.
+
+`await ctx.resolveServer()` reads the server and `await ctx.resolveChannel<GuildTextChannel>()` reads the channel, from the cache or with a request. Before Mineral 6.0.0, `ctx.guild` and `ctx.channel` gave them, and Mineral sent up to two requests before each handler.
 
 To reply, call `ctx.interaction.reply`. With `ephemeral: true`, only the member who ran the command sees the reply.
 
@@ -98,7 +100,7 @@ If a global command's handler is typed `GuildCommandContext`, the call fails whe
 <Snippet file="lib/docs_en/commandes/slash_commands.dart" region="contexts" before="global" />
 
 :::callout{variant="warning"}
-With `ApplicationIntegrationType.userInstall`, a member can use the command in a server the bot is not in. The interaction then carries a server, and Mineral builds a `GuildCommandContext` by fetching the server. That fetch may fail for a server the bot has not joined, in which case the handler is not called and the error reaches `onCommandError`. Test this case before relying on it.
+With `ApplicationIntegrationType.userInstall`, a member can use the command in a server the bot is not in. The handler receives a `GuildCommandContext`, but `ctx.resolveServer()` may fail for a server the bot has not joined. Test this case before you rely on it.
 :::
 
 ## Default permissions

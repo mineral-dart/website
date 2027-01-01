@@ -15,7 +15,7 @@ final class PickChannelMenu extends GuildChannelSelectEvent {
 
     await ctx.interaction.reply(
       builder: MessageBuilder.text(
-        '${member?.username} a choisi ${channels.first.name} sur ${guild?.name}.',
+        '${member?.username} a choisi ${channels.first.name} sur ${guild.name}.',
       ),
       ephemeral: true,
     );

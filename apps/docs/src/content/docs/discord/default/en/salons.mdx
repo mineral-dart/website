@@ -19,7 +19,7 @@ Each channel type has its own class: `GuildTextChannel`, `GuildVoiceChannel`, `G
 
 <Snippet file="lib/docs_en/discord/salons.dart" region="get" />
 
-In a command, `ctx.channel` is the channel it was run in. Its type is `Channel?`: check the exact type before calling a method specific to that type.
+In a command, `ctx.resolveChannel()` reads the channel it was run in, from the cache or with a request. Its type is `Channel?`: check the exact type before calling a method specific to that type. `ctx.channelId` gives the ID without a request.
 
 <Snippet file="lib/docs_en/discord/salons.dart" region="context" />
 

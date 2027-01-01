@@ -18,7 +18,7 @@ Future<void> fromContext(
   CommandOptions options,
 ) async {
   // #region context
-  final channel = ctx.channel;
+  final channel = await ctx.resolveChannel();
   if (channel is GuildTextChannel) {
     await channel.setRateLimitPerUser(const Duration(seconds: 10));
   }

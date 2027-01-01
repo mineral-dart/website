@@ -24,7 +24,7 @@ Future<void> write(
   final channel = options.require<GuildTextChannel>('channel');
 
   await settings.update(
-    ctx.guild.id,
+    ctx.guildId,
     (current) => BotSettings(logChannelId: channel.id),
   );
   await ctx.interaction.reply(

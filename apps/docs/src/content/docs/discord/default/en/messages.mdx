@@ -125,7 +125,7 @@ When a message is triggered by a user who is not its author, `message.actorId` g
 
 ## Read messages
 
-`messages.get` reads a message by its ID, or returns `null` if it does not exist. `messages.getOrFail` throws a `StateError` instead. `messages.fetch` reads the channel's recent messages.
+`messages.get` reads a message by its ID, or returns `null` if it does not exist. `messages.getOrFail` throws an `EntityNotFoundException` instead. `messages.fetch` reads the channel's recent messages.
 
 <Snippet file="lib/docs_en/discord/messages.dart" region="fetch" />
 
