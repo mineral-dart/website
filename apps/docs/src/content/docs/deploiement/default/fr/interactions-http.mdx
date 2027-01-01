@@ -50,7 +50,7 @@ La clé publique qui sert à vérifier les signatures est celle de l'application
 | --- | --- |
 | Autre méthode que `POST` | `405` |
 | Corps de plus de 1 Mio | `413` |
-| Corps non reçu en 5 secondes | `408` |
+| Corps non reçu en 5 secondes, ou requête la plus ancienne quand plus de 256 attendent leur corps | `408` |
 | Signature absente ou invalide | `401` |
 | Signature valide, mais corps qui n'est pas un objet JSON | `400` |
 | `PING` | `200`, avec `{"type":1}` |

@@ -50,7 +50,7 @@ The public key that checks the signatures is the one of the application, read at
 | --- | --- |
 | A method other than `POST` | `405` |
 | Body over 1 MiB | `413` |
-| Body not received within 5 seconds | `408` |
+| Body not received within 5 seconds, or the oldest request when more than 256 wait for their body | `408` |
 | Missing or invalid signature | `401` |
 | Valid signature, but the body is not a JSON object | `400` |
 | `PING` | `200`, with `{"type":1}` |
