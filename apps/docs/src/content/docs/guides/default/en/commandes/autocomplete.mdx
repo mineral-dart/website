@@ -35,9 +35,11 @@ The function receives an `AutocompleteContext`:
 - **`interactionId`** and **`userId`**: the ids of the interaction and of the person typing, or `null` when Discord does not send them.
 - **`member`**: the member who is typing, or `null` outside a server.
 - **`user`**: the user who is typing, or `null` in a server. Use `member` in a server.
-- **`guild`**: the server, or `null` in a direct message or when the lookup fails.
+- **`guildId`** and **`channelId`**: the ids of the server (`null` in a direct message) and of the channel.
 
-`interactionId`, `userId`, `member`, `user` and `guild` exist since Mineral 5.3.0.
+`await ctx.resolveGuild()` and `await ctx.resolveChannel()` read the server and the channel, from the cache or with a request. Before Mineral 5.5.0, the server was in `ctx.guild`.
+
+`interactionId`, `userId`, `member` and `user` exist since Mineral 5.3.0.
 
 Use `options` to tailor suggestions to the other fields, for example to suggest cities in the selected country:
 
@@ -56,6 +58,8 @@ Before Mineral 5.5.0, only the last function read was kept for two options of th
 The [guards](/en/guides/commands/guards) of the command also run each time Discord asks for choices. When one refuses, Mineral returns an empty list and does not call `onAutocomplete`. A guard that counts uses must let `interaction.isAutocomplete` through: see [During autocomplete](/en/guides/commands/guards#during-autocomplete).
 
 An error thrown by `onAutocomplete` is written to the logger, then passed to `client.onCommandError` with the name of the option in `failure.optionName`. See [Errors](/en/guides/commands/errors#answer-the-member).
+
+To test your suggestions, see [Testing](/en/tooling/testing#autocomplete).
 
 The full example is in the repository: [example/autocomplete](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/autocomplete).
 

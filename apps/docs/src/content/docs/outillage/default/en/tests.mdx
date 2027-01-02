@@ -49,7 +49,7 @@ Run the tests with the usual command:
 - **Errors**: an exception thrown by a handler does not fail the test. It is collected in `bot.errors`. A command whose context or options cannot be built is collected there too. If your bot sets `onCommandError`, `onComponentError` or `onEventError`, it receives those errors instead of `bot.errors`. See [Read the errors](#read-the-errors).
 - **Interaction without a handler**: `simulateCommand`, `simulateButton` and `simulateModalSubmit` throw a `StateError` when no handler and no test listener takes the interaction. A typo in a name or a forgotten `in_:` therefore fails the test. A payload Mineral cannot process (an unknown server in `simulateGateway`, for instance) makes the simulator throw a `StateError`.
 
-- **Also simulated**: `simulateMessage` for a message written by a user (see [Wait for a message](#wait-for-a-message)), and `simulateSelect` for a select menu. `locale:` and `entitlements:` set the language and the purchases of the user. `TestRoleBuilder.withPermissions` gives its permissions to `ctx.member`.
+- **Also simulated**: `simulateMessage` for a message written by a user (see [Wait for a message](#wait-for-a-message)), `simulateSelect` for a select menu, and `simulateAutocomplete` for the suggestions of an option (see [Autocomplete](#autocomplete)). `locale:` and `entitlements:` set the language and the purchases of the user. `TestRoleBuilder.withPermissions` gives its permissions to `ctx.member`.
 - **Also recorded**: `kicks`, `unbans`, `channelCreations`, `channelUpdates`, `channelDeletions`, `channelPermissionChanges` and `threadMemberChanges`. A reply made with `update` has `isUpdate` set to `true`.
 
 `simulateConfirmation` answers `ctx.interaction.confirm`. The handler waits for this click: do not wait for the end of the command first.
@@ -79,6 +79,14 @@ A test that expects no error can also write `expect(bot.errors, isEmpty)`, like 
 `simulateMessage` sends a message as the `from:` user would write it, in the `in_:` guild or in a direct message without `in_`. It calls the `messageCreate` handlers, and answers a handler that waits with [`ctx.waitForMessage`](/en/guides/components/interactive#wait-for-an-answer). `simulateCommand` returns when the handler waits: simulate the message afterwards, without waiting for the end of the command first. The same goes for `waitForButton` and `waitForSelect` with `simulateButton` and `simulateSelect`.
 
 <Snippet file="lib/docs_en/mon_bot/test/wait_test.dart" region="message" />
+
+## Autocomplete
+
+`simulateAutocomplete` types the text `typed:` in the option `option:` of a command, and returns the choices that Discord receives. `options:` gives the other options already filled in.
+
+<Snippet file="lib/docs_en/mon_bot/test/search_command_test.dart" region="autocomplete" />
+
+The list is empty when a [guard](/en/guides/commands/guards) refuses the member, or when `onAutocomplete` throws: the error is then in `bot.errors`. An option without `onAutocomplete`, or a guild command without `in_:`, throws a `StateError`.
 
 ## Test listeners
 
