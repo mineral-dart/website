@@ -79,6 +79,12 @@ When the bot gains access to a channel, Discord sends it the list of that channe
 
 A thread is created with an auto-archive duration: `setAutoArchiveDuration` on the thread builder is sent to Discord since Mineral 5.2.0. Before, it had no effect at creation.
 
+## Thread fields
+
+`PublicThreadChannel` and `PrivateThreadChannel` share the fields of `ThreadChannel`, with the same types: `ownerId` (a `Snowflake?`), `parentId`, `lastPinTimestamp` (a `DateTime?`), the counters and `flags`. The counters and `flags` are `0` when Discord sends nothing, and `position` is `0`. `resolveOwner()` returns a `User?`, `null` without an owner.
+
+A thread has no `bitrate`, `userLimit`, `rtcRegion` or `channelId`: Discord ignores them, and `parentId` gives the parent channel. It has no `setDescription`, `setCategory`, `setNsfw`, `setDefaultAutoArchiveDuration` or `setDefaultThreadRateLimitPerUser` either. `setAutoArchiveDuration` sets the time before the thread is archived automatically.
+
 ## Full reference
 
 - [`ThreadChannel`](https://pub.dev/documentation/mineral/latest/mineral/ThreadChannel-class.html)

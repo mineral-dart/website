@@ -27,10 +27,6 @@ Dans une commande, `ctx.resolveChannel()` lit le salon où elle a été lancée,
 
 <Snippet file="lib/docs/discord/salons.dart" region="category" />
 
-:::callout{variant="info"}
-Le champ `category` des salons (`GuildTextChannel`, `GuildVoiceChannel`, `GuildAnnouncementChannel`, `GuildForumChannel`, `GuildStageChannel`) est déprécié : Mineral ne le remplit pas, il vaut `null`. Avant Mineral 5.2.0, le lire levait une `LateInitializationError`. Utilisez `resolveCategory`.
-:::
-
 ## Salons masqués
 
 Un salon que le bot ne peut pas voir arrive sous le nom `___hidden___`, avec seulement sa structure. `channel.isObfuscated` le détecte : filtrez ces salons avant de les afficher. `channel.properties.channelFlags` donne les `ChannelFlag` du salon : `pinned` (fil épinglé en haut d'un forum), `requireTag`, `hideMediaDownloadOptions`, `obfuscated` et `spoiler`.

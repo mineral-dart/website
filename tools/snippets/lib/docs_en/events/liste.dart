@@ -12,7 +12,7 @@ void registerVoiceStatus(Client client) {
     }
   });
 
-  client.events.guild.threadListSync((threads, guild) async {
+  client.events.guild.threadListSync((guild, threads) async {
     client.logger.info('${threads.length} threads synced on ${guild.name}');
   });
   // #endregion

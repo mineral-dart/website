@@ -36,7 +36,7 @@ From a `User`, `toMember` returns the matching member in a server:
 The bot needs the `Permission.managerUsernames` permission (Discord's `MANAGE_NICKNAMES` bit), and its role must be above the member's.
 
 :::callout{variant="info"}
-`member.edit(MemberBuilder(...))` sends the builder's nickname since Mineral 5.2.0. Before, it sent the member's current nickname. To mute or deafen, prefer the [voice](/en/discord/voice#act-on-a-member-in-voice) methods. Do not use `setUsername`: Discord does not let a bot change a member's username.
+`member.edit(MemberBuilder(...))` sends the builder's nickname since Mineral 5.2.0. Before, it sent the member's current nickname. To mute or deafen, prefer the [voice](/en/discord/voice#act-on-a-member-in-voice) methods. A member's username cannot be changed: Discord does not let a bot do it. `setNickname` changes the nickname shown in the server.
 :::
 
 ## Change the bot's profile

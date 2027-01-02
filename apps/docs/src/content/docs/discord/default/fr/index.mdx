@@ -19,7 +19,7 @@ Dans une commande de serveur, le contexte donne le serveur, le membre qui a lanc
 
 <Snippet file="lib/docs/discord/acces.dart" region="context" />
 
-Un event donne les entités qui le concernent. `memberAdd` reçoit le membre et son serveur :
+Un event donne les entités qui le concernent. `memberAdd` reçoit le serveur et le membre :
 
 <Snippet file="lib/docs/discord/acces.dart" region="event" />
 
@@ -42,6 +42,14 @@ Sans cache, chaque lecture passe par l'API REST. Voir [Le client](/fr/guides/con
 :::callout{variant="info"}
 Depuis Mineral 5.3.0, `get` renvoie `null` quand Discord répond 404, par exemple pour un identifiant inconnu. Avant, l'appel levait une exception. Depuis Mineral 5.5.0, cela vaut pour tout ce qui se lit par identifiant, y compris `client.rest`. `getOrFail`, et un `resolve` dont le type n'est pas nullable, lèvent une `EntityNotFoundException`, qui donne `entity` et `id`. Toute autre erreur lève une `HttpStatusException`, qui donne `statusCode` et `code`, le code d'erreur de Discord : voir [Erreurs](/fr/guides/commandes/erreurs#reconnaître-une-erreur-de-discord).
 :::
+
+## Modifier une entité
+
+Chaque setter, ainsi que `edit` et `update`, renvoie l'entité mise à jour : `final renamed = await channel.setName('general');`. L'objet que vous avez en main ne change pas. Gardez la valeur renvoyée.
+
+## Comparer des entités
+
+Deux objets de la même entité sont égaux quand ils ont le même identifiant. Pour un membre, il faut le même identifiant et le même serveur. `contains` et `Set` fonctionnent donc avec des entités. Un objet lu avant une modification reste égal à celui lu après : comparez leurs champs pour voir ce qui a changé.
 
 ## Les guides
 

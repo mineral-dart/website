@@ -96,11 +96,11 @@ Outside the client, the `Components` mixin, imported from `package:mineral/conta
 
 | Context | Members |
 | --- | --- |
-| `ButtonContext` | `channelId`, `messageId`, `guildId`, `member` |
-| `SelectContext` | `channelId`, `messageId`, `guildId`, `memberId`, `resolveMessage()`, `resolveMember()` |
-| `ModalContext` | `guildId`, `member` |
+| `ButtonContext` | `userId`, `guildId`, `channelId`, `member`, `user`, `resolveGuild()`, `resolveChannel<T>()`, `messageId`, `resolveMessage()` |
+| `SelectContext` | `userId`, `guildId`, `channelId`, `member`, `user`, `resolveGuild()`, `resolveChannel<T>()`, `messageId`, `resolveMessage()` |
+| `ModalContext` | `userId`, `guildId`, `channelId`, `member`, `user`, `resolveGuild()`, `resolveChannel<T>()` |
 
-In a direct message, `guildId`, `member`, `memberId` and the result of `resolveMember()` are `null`. For methods specific to servers or direct messages, check the type:
+In a server, `member` is set and `user` is `null`; in a direct message, it is the other way round. In a direct message, `guildId`, `member` and the result of `resolveGuild()` are `null`. `resolveMessage()` returns `null` when the message no longer exists. For methods specific to servers or direct messages, check the type:
 
 <Snippet file="lib/docs_en/mon_bot/lib/locate/locate_button.dart" label="lib/locate/locate_button.dart" />
 

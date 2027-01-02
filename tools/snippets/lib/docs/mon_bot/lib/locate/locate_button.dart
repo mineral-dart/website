@@ -14,7 +14,11 @@ final class LocateButton implements InteractiveButton {
       return;
     }
 
-    final channel = await ctx.resolveChannel();
+    final channel = await ctx.resolveChannel<GuildTextChannel>();
+    if (channel == null) {
+      return;
+    }
+
     await ctx.interaction.reply(
       builder: MessageBuilder.text('Salon : ${channel.name}'),
       ephemeral: true,

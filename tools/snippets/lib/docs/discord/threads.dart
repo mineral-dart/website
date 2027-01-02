@@ -71,7 +71,7 @@ Future<void> listThreads(Guild guild, GuildTextChannel channel) async {
 
 void syncThreads(Client client) {
   // #region list_sync
-  client.events.guild.threadListSync((threads, guild) async {
+  client.events.guild.threadListSync((guild, threads) async {
     client.logger.info('${threads.length} fils synchronisés sur ${guild.name}');
   });
   // #endregion

@@ -10,12 +10,11 @@ final class PickChannelMenu extends GuildChannelSelectEvent {
     GuildSelectContext ctx,
     List<GuildChannel> channels,
   ) async {
-    final member = await ctx.resolveMember();
     final guild = await ctx.resolveGuild();
 
     await ctx.interaction.reply(
       builder: MessageBuilder.text(
-        '${member?.username} picked ${channels.first.name} on ${guild.name}.',
+        '${ctx.member.username} picked ${channels.first.name} on ${guild.name}.',
       ),
       ephemeral: true,
     );

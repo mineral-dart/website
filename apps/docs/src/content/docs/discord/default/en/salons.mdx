@@ -27,10 +27,6 @@ In a command, `ctx.resolveChannel()` reads the channel it was run in, from the c
 
 <Snippet file="lib/docs_en/discord/salons.dart" region="category" />
 
-:::callout{variant="info"}
-The `category` field of channels (`GuildTextChannel`, `GuildVoiceChannel`, `GuildAnnouncementChannel`, `GuildForumChannel`, `GuildStageChannel`) is deprecated: Mineral does not fill it, it is `null`. Before Mineral 5.2.0, reading it threw a `LateInitializationError`. Use `resolveCategory`.
-:::
-
 ## Hidden channels
 
 A channel the bot cannot view arrives under the name `___hidden___`, with only its structure. `channel.isObfuscated` detects it: filter these channels out before displaying them. `channel.properties.channelFlags` gives the channel's `ChannelFlag` values: `pinned` (a thread pinned to the top of a forum), `requireTag`, `hideMediaDownloadOptions`, `obfuscated` and `spoiler`.

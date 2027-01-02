@@ -88,7 +88,7 @@ Pour un sélecteur de couleur :
 Avant Mineral 5.5.0, le handler recevait une map, dont le type dépendait des champs : `GuildModalSubmitEvent<Map<String, String>>` devient `GuildModalSubmitEvent`, et `data['subject']` devient `values.require<String>('subject')`. `values.toMap()` donne la map.
 :::
 
-Le handler reçoit un `GuildModalContext`, qui donne le membre dans `ctx.member`. Répondez avec `ctx.interaction.reply`.
+Le handler reçoit un `GuildModalContext`, qui donne le membre dans `ctx.member`, avec `userId`, `guildId`, `channelId`, `resolveGuild()` et `resolveChannel<T>()`. Répondez avec `ctx.interaction.reply`.
 
 Depuis Mineral 5.3.0, `ctx.channelPermissions` donne les permissions du bot et du membre dans chaque salon choisi dans un menu de salons de la modale. Voir [Menus de sélection](/fr/guides/composants/menus-selection#permissions-dans-un-salon-choisi).
 
@@ -98,7 +98,7 @@ Contrairement aux boutons et aux menus, un handler de modale sans `customId` re�
 
 ## En message privé
 
-`client.events.private.modalSubmit` et la classe `PrivateModalSubmitEvent` fonctionnent de la même façon. Le contexte est un `PrivateModalContext`, qui donne l'utilisateur dans `ctx.user`.
+`client.events.private.modalSubmit` et la classe `PrivateModalSubmitEvent` fonctionnent de la même façon. Le contexte est un `PrivateModalContext`, qui donne l'utilisateur dans `ctx.user`, avec les mêmes `userId`, `channelId` et `resolveChannel<T>()`.
 
 ## Exemple
 

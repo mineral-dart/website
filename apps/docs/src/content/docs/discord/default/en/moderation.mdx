@@ -51,15 +51,15 @@ Discord stops the bot from acting on a member placed above it. It does not know 
 
 <Snippet file="lib/docs_en/discord/moderation.dart" region="timeout" />
 
-`member.isExcluded` tells whether the member is timed out, and `member.excludedUntil` gives the end of the timeout (`null` otherwise). They read the state of the `Member` as of when it was loaded: after `exclude`, read the member again with `force: true` to see the new value. `member.timeout` is deprecated: it could still report a timeout after its end. Without `duration`, `exclude` times the member out for 28 days, the longest Discord accepts. Before Mineral 5.3.0, that call had no effect.
+`member.isExcluded` tells whether the member is timed out, and `member.excludedUntil` gives the end of the timeout (`null` otherwise). They read the state of the `Member` as of when it was loaded: after `exclude`, read the member again with `force: true` to see the new value. Without `duration`, `exclude` times the member out for 28 days, the longest Discord accepts. Before Mineral 5.3.0, that call had no effect.
 
-`member.edit` also times out, with the `exclude` parameter of `MemberBuilder`: `Exclusion.set(duration: ...)` times the member out, `Exclusion.remove` lifts the timeout. `MemberBuilder.isExcluded` and `MemberBuilder.exclude()` are deprecated: they never had an effect.
+`member.edit` also times out, with the `exclude` parameter of `MemberBuilder`: `Exclusion.set(duration: ...)` times the member out, `Exclusion.remove` lifts the timeout.
 
 <Snippet file="lib/docs_en/discord/moderation.dart" region="exclusion" />
 
 ## Track bans
 
-`GuildBanAddEvent` and `GuildBanRemoveEvent` receive the user and the server. They require the `Intent.guildModeration` intent.
+`GuildBanAddEvent` and `GuildBanRemoveEvent` receive the server and the user. They require the `Intent.guildModeration` intent.
 
 <Snippet file="lib/docs_en/mon_bot/lib/moderation/ban_logger.dart" label="lib/moderation/ban_logger.dart" />
 

@@ -20,7 +20,7 @@ Future<void> fromCommand(
 
 void fromEvent(Client client) {
   // #region event
-  client.events.guild.memberAdd((member, guild) async {
+  client.events.guild.memberAdd((guild, member) async {
     final owner = await guild.resolveOwner();
     client.logger.info('${member.username} joined ${guild.name} ($owner)');
   });

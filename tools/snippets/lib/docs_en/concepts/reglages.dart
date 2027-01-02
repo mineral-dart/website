@@ -36,7 +36,7 @@ Future<void> write(
 
 void read(Client client, GuildStore<BotSettings> settings) {
   // #region read
-  client.events.guild.memberAdd((member, guild) async {
+  client.events.guild.memberAdd((guild, member) async {
     final current = await settings.get(guild.id);
     final channelId = current.logChannelId;
     if (channelId == null) {

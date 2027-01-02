@@ -37,7 +37,7 @@ Future<void> presence(Member member) async {
 
 // #region member_add
 void welcome(Client client) {
-  client.events.guild.memberAdd((member, guild) async {
+  client.events.guild.memberAdd((guild, member) async {
     final channel = await guild.channels.resolveSystemChannel();
     await channel?.send(
       MessageBuilder.text('Bienvenue sur ${guild.name}, $member !'),

@@ -46,7 +46,7 @@ MessageBuilder entityMenus() {
 
 void registerFunctional(Client client) {
   // #region role_functional
-  client.events.guild.selectRole((ctx, roles) async {
+  client.events.guild.roleSelect((ctx, roles) async {
     final names = roles.map((role) => role.name).join(', ');
 
     await ctx.interaction.reply(
@@ -59,7 +59,7 @@ void registerFunctional(Client client) {
 
 void registerChannelPermissions(Client client) {
   // #region channel_permissions
-  client.events.guild.selectChannel((ctx, channels) async {
+  client.events.guild.channelSelect((ctx, channels) async {
     final channel = channels.first;
     final canSend =
         ctx.channelPermissions[channel.id]?.bot?.has(Permission.sendMessages) ??

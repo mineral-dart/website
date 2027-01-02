@@ -36,7 +36,7 @@ Depuis un `User`, `toMember` renvoie le membre correspondant dans un serveur :
 Le bot a besoin de la permission `Permission.managerUsernames` (le bit `MANAGE_NICKNAMES` de Discord), et son rôle doit être au-dessus de celui du membre.
 
 :::callout{variant="info"}
-`member.edit(MemberBuilder(...))` envoie le pseudo du builder depuis Mineral 5.2.0. Avant, il renvoyait le pseudo actuel du membre. Pour couper le micro ou le son, préférez les méthodes de [la voix](/fr/discord/voix#agir-sur-un-membre-en-vocal). N'utilisez pas `setUsername` : Discord ne permet pas à un bot de changer le nom d'utilisateur d'un membre.
+`member.edit(MemberBuilder(...))` envoie le pseudo du builder depuis Mineral 5.2.0. Avant, il renvoyait le pseudo actuel du membre. Pour couper le micro ou le son, préférez les méthodes de [la voix](/fr/discord/voix#agir-sur-un-membre-en-vocal). Le nom d'utilisateur d'un membre ne se change pas : Discord ne le permet pas à un bot. `setNickname` change le pseudo affiché dans le serveur.
 :::
 
 ## Changer le profil du bot

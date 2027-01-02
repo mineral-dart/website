@@ -8,7 +8,11 @@ final class QuoteButton extends GuildButtonClickEvent {
   @override
   Future<void> handle(GuildButtonContext ctx) async {
     final message = await ctx.resolveMessage();
-    final channel = await ctx.resolveChannel();
+    final channel = await ctx.resolveChannel<GuildTextChannel>();
+    if (message == null || channel == null) {
+      return;
+    }
+
 
     await ctx.interaction.reply(
       builder: MessageBuilder.text(

@@ -15,7 +15,7 @@ import Snippet from '@/components/snippet.astro'
 
 ## Pick the storage
 
-By default, tasks are in memory and lost when the bot stops. `FileStorage` keeps them in a JSON file. Only one process may use a file. Since `mineral_cache` 3.1.0, `RedisStorage` keeps them in Redis: see [Storage in Redis](/en/tooling/cache#storage-in-redis).
+By default, tasks are in memory and lost when the bot stops. `FileStorage`, exported by `package:mineral/mineral.dart`, keeps them in a JSON file. Only one process may use a file. Since `mineral_cache` 3.1.0, `RedisStorage` keeps them in Redis: see [Storage in Redis](/en/tooling/cache#storage-in-redis).
 
 <Snippet file="lib/docs_en/concepts/taches.dart" region="storage" />
 

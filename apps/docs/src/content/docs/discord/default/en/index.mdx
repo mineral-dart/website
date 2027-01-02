@@ -19,7 +19,7 @@ In a server command, the context gives you the server, the member who ran the co
 
 <Snippet file="lib/docs_en/discord/acces.dart" region="context" />
 
-An event gives you the entities it concerns. `memberAdd` receives the member and their server:
+An event gives you the entities it concerns. `memberAdd` receives the server and the member:
 
 <Snippet file="lib/docs_en/discord/acces.dart" region="event" />
 
@@ -42,6 +42,14 @@ Without a cache, every read goes through the REST API. See [The client](/en/guid
 :::callout{variant="info"}
 Since Mineral 5.3.0, `get` returns `null` when Discord answers 404, for example for an unknown ID. Before, the call threw an exception. Since Mineral 5.5.0, this applies to everything that is read by ID, `client.rest` included. `getOrFail`, and a `resolve` whose type is not nullable, throw an `EntityNotFoundException`, which gives `entity` and `id`. Any other error throws an `HttpStatusException`, which gives `statusCode` and `code`, the error code of Discord: see [Errors](/en/guides/commands/errors#recognise-a-discord-error).
 :::
+
+## Edit an entity
+
+Every setter, and `edit` and `update`, returns the updated entity: `final renamed = await channel.setName('general');`. The object you hold does not change. Keep the value that is returned.
+
+## Compare entities
+
+Two objects of the same entity are equal when they have the same ID. For a member, they need the same ID and the same server. `contains` and `Set` therefore work with entities. An object read before a change stays equal to the one read after it: compare their fields to see what changed.
 
 ## The guides
 

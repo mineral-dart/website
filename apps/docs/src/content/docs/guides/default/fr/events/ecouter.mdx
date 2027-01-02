@@ -19,7 +19,7 @@ La classe étend le contrat de l'event, par exemple `GuildMemberAddEvent`, et im
 
 <Snippet file="lib/docs/mon_bot/lib/welcome/member_join.dart" label="lib/welcome/member_join.dart" />
 
-Les arguments de `handle` dépendent de l'event. Ici, `GuildMemberAddEvent` reçoit le membre et le serveur. La [liste des events](/fr/guides/events/liste) donne les arguments de chaque contrat.
+Les arguments de `handle` dépendent de l'event. Ici, `GuildMemberAddEvent` reçoit le serveur et le membre. Dans un event de serveur, le serveur est toujours le premier argument. La [liste des events](/fr/guides/events/liste) donne les arguments de chaque contrat.
 
 Enregistrez la classe sur le client, directement ou depuis un [provider](/fr/guides/concepts/providers) :
 
