@@ -1,7 +1,7 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 
-final class SuggestionModal implements InteractiveModal<Map<String, dynamic>> {
+final class SuggestionModal implements InteractiveModal {
   @override
   String get customId => 'suggestion';
 
@@ -11,9 +11,9 @@ final class SuggestionModal implements InteractiveModal<Map<String, dynamic>> {
     ..addTextInput(customId: 'idea', label: 'Votre idée', isRequired: true);
 
   @override
-  Future<void> handle(ModalContext ctx, Map<String, dynamic> values) async {
+  Future<void> handle(ModalContext ctx, ModalValues values) async {
     await ctx.interaction.reply(
-      builder: MessageBuilder.text('Reçu : ${values['idea']}'),
+      builder: MessageBuilder.text('Reçu : ${values.require<String>('idea')}'),
       ephemeral: true,
     );
   }

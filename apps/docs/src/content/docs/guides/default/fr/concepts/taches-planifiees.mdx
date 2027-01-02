@@ -15,7 +15,7 @@ import Snippet from '@/components/snippet.astro'
 
 ## Choisir le stockage
 
-Sans réglage, les tâches sont en mémoire et perdues à l'arrêt. `FileStorage` les garde dans un fichier JSON. Un fichier ne sert qu'à un seul processus. Depuis `mineral_cache` 3.1.0, `RedisStorage` les garde dans Redis : voir [Stockage dans Redis](/fr/outillage/cache#stockage-dans-redis).
+Sans réglage, les tâches sont en mémoire et perdues à l'arrêt. `FileStorage`, exporté par `package:mineral/mineral.dart`, les garde dans un fichier JSON. Un fichier ne sert qu'à un seul processus. Depuis `mineral_cache` 3.1.0, `RedisStorage` les garde dans Redis : voir [Stockage dans Redis](/fr/outillage/cache#stockage-dans-redis).
 
 <Snippet file="lib/docs/concepts/taches.dart" region="storage" />
 

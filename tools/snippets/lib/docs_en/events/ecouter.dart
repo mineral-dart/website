@@ -14,7 +14,7 @@ Future<void> registerClass() async {
 
 void registerFunctional(Client client) {
   // #region functional
-  client.events.guild.memberAdd((member, guild) async {
+  client.events.guild.memberAdd((guild, member) async {
     final channel = await guild.channels.resolveSystemChannel();
     if (channel == null) {
       return;

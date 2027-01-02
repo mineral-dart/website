@@ -53,10 +53,11 @@ Mineral compares the handler's `customId` with the clicked button's. A button ha
 
 ## The click context
 
-The handler receives a `GuildButtonContext`. It provides `customId`, `channelId` and `messageId`, and two methods:
+The handler receives a `GuildButtonContext`. It provides `customId`, `userId`, `guildId`, `channelId` and `messageId`, the `member` who clicked, and three methods:
 
-- `resolveChannel()` returns the message's channel;
-- `resolveMessage()` returns the message that carries the button.
+- `resolveGuild()` returns the server;
+- `resolveChannel<T>()` returns the message's channel;
+- `resolveMessage()` returns the message that carries the button, or `null` if it no longer exists.
 
 <Snippet file="lib/docs_en/mon_bot/lib/quote/quote_button.dart" label="lib/quote/quote_button.dart" />
 
@@ -66,7 +67,7 @@ The handler receives a `GuildButtonContext`. It provides `customId`, `channelId`
 
 Two methods acknowledge the interaction without sending a message right away: `ctx.interaction.wait()` shows "the bot is thinking", and you then respond with `ctx.interaction.editReply`; `ctx.interaction.noReply()` acknowledges silently, leaving the message unchanged. The reply announced by `wait()` is visible only to whoever clicked; `wait(ephemeral: false)` makes it visible to everyone.
 
-Since Mineral 5.3.0, `GuildButtonContext` also provides `member`, the member who clicked, and `guildId`. The member comes from the interaction: reading it makes no request. In a direct message, `PrivateButtonContext` adds `authorId` and `resolveAuthor()`, and its `guildId` is `null`.
+The `member` comes from the interaction: reading it makes no request. In a direct message, `PrivateButtonContext` gives the user in `user`, and its `guildId` is `null`. `resolveMessage()` works there too.
 
 `message.components` returns the message's components as typed classes (`Container`, `TextDisplay`, `Button`...), and `message.rawComponents` the maps Discord sent. `MessageBuilder.fromComponents(message.components)` rebuilds a message that you then edit with `message.edit`.
 

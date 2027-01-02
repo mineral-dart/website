@@ -5,13 +5,13 @@ Future<void> fromCommand(
   CommandOptions options,
 ) async {
   // #region context
-  final guild = ctx.guild;
+  final guild = await ctx.resolveGuild();
   final member = ctx.member;
-  final channel = ctx.channel;
+  final channel = await ctx.resolveChannel<GuildTextChannel>();
 
   await ctx.interaction.reply(
     builder: MessageBuilder.text(
-      '${member.username} sur ${guild.name}, salon ${channel?.id}',
+      '${member.username} sur ${guild.name}, salon ${channel?.name}',
     ),
     ephemeral: true,
   );
@@ -20,7 +20,7 @@ Future<void> fromCommand(
 
 void fromEvent(Client client) {
   // #region event
-  client.events.guild.memberAdd((member, guild) async {
+  client.events.guild.memberAdd((guild, member) async {
     final owner = await guild.resolveOwner();
     client.logger.info('${member.username} a rejoint ${guild.name} ($owner)');
   });

@@ -49,10 +49,14 @@ Implémentez `Guard` : renvoyez `null` pour accepter, ou le message de refus. `G
 
 <Snippet file="lib/docs/mon_bot/lib/tickets/require_staff.dart" label="lib/tickets/require_staff.dart" />
 
-## Sur un composant
+## Sur un composant ou un event
 
 Un [composant interactif](/fr/guides/composants/routage#composants-interactifs) implémente `Guarded`. La liste est lue une fois, à l'enregistrement :
 
 <Snippet file="lib/docs/mon_bot/lib/tickets/take_ticket_button.dart" label="lib/tickets/take_ticket_button.dart" />
 
-Les conditions ne s'appliquent pas aux classes d'events comme `GuildButtonClickEvent`.
+Depuis Mineral 5.5.0, la classe d'un event de bouton, de modale ou de menu accepte aussi `Guarded`. Avant, ses conditions étaient ignorées :
+
+<Snippet file="lib/docs/commandes/conditions.dart" region="event" />
+
+`client.register` lève une `ArgumentError` pour toute autre classe `Guarded`, comme une commande ou un `GuildMessageCreateEvent`. Les fonctions données à `client.events` n'ont pas de conditions.

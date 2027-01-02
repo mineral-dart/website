@@ -23,7 +23,7 @@ Discord envoie le même event pour un message publié sur un serveur et pour un 
 
 Les deux types partagent l'essentiel : `content`, `authorIsBot`, `embeds`, `reply`, `edit`, `forward`… Ils diffèrent sur ce qui dépend du contexte :
 
-- **`GuildMessage`** donne `guildId`, `resolveMember()` pour l'auteur en tant que membre, et `resolveServer()` pour le serveur.
+- **`GuildMessage`** donne `guildId`, `resolveMember()` pour l'auteur en tant que membre, et `resolveGuild()` pour le serveur.
 - **`PrivateMessage`** donne `resolveUser()` pour l'auteur.
 
 Sur un serveur :
@@ -62,7 +62,7 @@ La même séparation existe pour d'autres events. Leur classe commence par `Guil
 - réactions : `messageReactionAdd`, `messageReactionRemove`, `messageReactionRemoveAll`, `messageReactionRemoveEmoji` ;
 - votes de sondage : `pollVoteAdd`, `pollVoteRemove` ;
 - salons : `channelCreate`, `channelPinsUpdate` ;
-- composants : `buttonClick`, `modalSubmit`, `selectText`. Le menu de sélection d'utilisateurs s'appelle `selectMember` sur un serveur et `selectUser` en privé.
+- composants : `buttonClick`, `modalSubmit`, `textSelect`. Le menu de sélection d'utilisateurs s'appelle `memberSelect` sur un serveur et `userSelect` en privé.
 
 Les contextes de composants suivent la même règle : `GuildButtonContext` et `PrivateButtonContext`, `GuildModalContext` et `PrivateModalContext`, `GuildSelectContext` et `PrivateSelectContext`.
 

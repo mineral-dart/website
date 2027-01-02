@@ -46,7 +46,7 @@ void events(Client client) {
       return;
     }
 
-    final user = await client.rest.user.get(userId.value, false);
+    final user = await client.rest.user.get(userId);
     final dm = await user?.createDm();
     await dm?.send(MessageBuilder.text('Merci pour votre achat !'));
   });

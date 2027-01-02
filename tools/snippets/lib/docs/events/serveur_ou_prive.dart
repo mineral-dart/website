@@ -8,7 +8,7 @@ void registerFunctional(Client client) {
       return;
     }
 
-    final guild = await message.resolveServer();
+    final guild = await message.resolveGuild();
     client.logger.info('Message sur ${guild.name} : ${message.content}');
   });
 

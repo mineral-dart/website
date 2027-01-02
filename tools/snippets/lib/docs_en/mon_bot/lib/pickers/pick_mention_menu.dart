@@ -8,7 +8,7 @@ final class PickMentionMenu extends GuildMentionableSelectEvent {
   @override
   Future<void> handle(
     GuildSelectContext ctx,
-    List<dynamic> mentionables,
+    List<Object> mentionables,
   ) async {
     final users = mentionables.whereType<User>().length;
     final roles = mentionables.whereType<Role>().length;

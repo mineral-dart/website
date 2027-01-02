@@ -4,5 +4,5 @@ import 'package:mineral/events.dart';
 
 final class WelcomeMember extends GuildMemberAddEvent {
   @override
-  Future<void> handle(Member member, Guild guild) async {}
+  Future<void> handle(Guild guild, Member member) async {}
 }

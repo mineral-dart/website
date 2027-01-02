@@ -22,9 +22,9 @@ ModalBuilder modalWithMenus() {
 
 void registerFunctional(Client client) {
   // #region submit_functional
-  client.events.guild.modalSubmit<Map<String, dynamic>>((ctx, data) async {
-    final severity = data['severity'] as List<String>;
-    final members = (data['target_user_select'] as List).whereType<Member>();
+  client.events.guild.modalSubmit((ctx, values) async {
+    final severity = values.list<String>('severity');
+    final members = values.list<Member>('target_user_select');
 
     await ctx.interaction.reply(
       builder: MessageBuilder.text(
@@ -92,11 +92,11 @@ ModalBuilder modalWithOptionalSelect() {
 
 void registerValues(Client client) {
   // #region submit_values
-  client.events.guild.modalSubmit<Map<String, dynamic>>((ctx, data) async {
-    final priority = data['priority'] as String?;
-    final areas = data['areas'] as List<String>;
-    final notify = data['notify'] as bool;
-    final proofs = data['proofs'] as List<Attachment>;
+  client.events.guild.modalSubmit((ctx, values) async {
+    final priority = values.get<String>('priority');
+    final areas = values.list<String>('areas');
+    final notify = values.require<bool>('notify');
+    final proofs = values.list<Attachment>('proofs');
 
     await ctx.interaction.reply(
       builder: MessageBuilder.text(
@@ -125,8 +125,8 @@ ModalBuilder modalWithColor() {
 
 void registerColor(Client client) {
   // #region color_submit
-  client.events.guild.modalSubmit<Map<String, dynamic>>((ctx, data) async {
-    final accent = data['accent'] as Color?;
+  client.events.guild.modalSubmit((ctx, values) async {
+    final accent = values.get<Color>('accent');
 
     await ctx.interaction.reply(
       builder: MessageBuilder.text(

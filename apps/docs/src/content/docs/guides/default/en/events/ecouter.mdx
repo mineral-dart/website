@@ -19,7 +19,7 @@ The class extends the event contract, for example `GuildMemberAddEvent`, and imp
 
 <Snippet file="lib/docs_en/mon_bot/lib/welcome/member_join.dart" label="lib/welcome/member_join.dart" />
 
-The arguments of `handle` depend on the event. Here, `GuildMemberAddEvent` receives the member and the server. The [event list](/en/guides/events/list) gives the arguments of each contract.
+The arguments of `handle` depend on the event. Here, `GuildMemberAddEvent` receives the server and the member. In a server event, the server is always the first argument. The [event list](/en/guides/events/list) gives the arguments of each contract.
 
 Register the class on the client, directly or from a [provider](/en/guides/concepts/providers):
 

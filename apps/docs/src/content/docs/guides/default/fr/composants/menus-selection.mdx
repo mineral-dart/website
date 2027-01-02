@@ -40,11 +40,11 @@ Chaque type de menu a son event. Le handler reçoit le contexte et les valeurs d
 
 | Menu | Classe (serveur) | Méthode (serveur) | Valeurs |
 | --- | --- | --- | --- |
-| `SelectMenu.text` | `GuildTextSelectEvent` | `selectText` | `List<String> values` |
-| `SelectMenu.user` | `GuildMemberSelectEvent` | `selectMember` | `List<Member> members` |
-| `SelectMenu.role` | `GuildRoleSelectEvent` | `selectRole` | `List<Role> roles` |
-| `SelectMenu.channel` | `GuildChannelSelectEvent` | `selectChannel` | `List<GuildChannel> channels` |
-| `SelectMenu.mentionable` | `GuildMentionableSelectEvent` | — | `List<dynamic> mentionables` |
+| `SelectMenu.text` | `GuildTextSelectEvent` | `textSelect` | `List<String> values` |
+| `SelectMenu.user` | `GuildMemberSelectEvent` | `memberSelect` | `List<Member> members` |
+| `SelectMenu.role` | `GuildRoleSelectEvent` | `roleSelect` | `List<Role> roles` |
+| `SelectMenu.channel` | `GuildChannelSelectEvent` | `channelSelect` | `List<GuildChannel> channels` |
+| `SelectMenu.mentionable` | `GuildMentionableSelectEvent` | `mentionableSelect` | `List<Object> mentionables` |
 
 En classe, redéfinissez `customId` :
 
@@ -54,7 +54,7 @@ En fonction, passez le `customId` à la méthode de `client.events.guild` :
 
 <Snippet file="lib/docs/composants/menus_selection.dart" region="role_functional" />
 
-Le menu `SelectMenu.mentionable` n'a pas de méthode : utilisez la classe. La liste mélange des `User` et des `Role`, filtrez-la avec `whereType` :
+La liste du menu `SelectMenu.mentionable` mélange des `User` et des `Role` : filtrez-la avec `whereType`. Voici la version en classe :
 
 <Snippet file="lib/docs/mon_bot/lib/pickers/pick_mention_menu.dart" label="lib/pickers/pick_mention_menu.dart" />
 
@@ -64,11 +64,12 @@ Mineral compare le `customId` du handler à celui du menu. Un handler de menu sa
 
 ## Le contexte de la sélection
 
-Sur un serveur, le handler reçoit un `GuildSelectContext`. En plus de `customId`, il donne `guildId`, `memberId` et `channelId`, et des méthodes pour charger les entités :
+Sur un serveur, le handler reçoit un `GuildSelectContext`. En plus de `customId`, il donne `userId`, `guildId` et `channelId`, le `member` qui a choisi, et des méthodes pour charger les entités :
 
-- `resolveMember()` : le membre qui a choisi ;
-- `resolveServer()` : le serveur ;
+- `resolveGuild()` : le serveur ;
 - `resolveChannel<T>()` : le salon du message.
+
+Le `member` vient de l'interaction : sa lecture ne fait aucune requête.
 
 <Snippet file="lib/docs/mon_bot/lib/pickers/pick_channel_menu.dart" label="lib/pickers/pick_channel_menu.dart" />
 
@@ -84,7 +85,7 @@ Depuis Mineral 5.3.0, `ctx.channelPermissions` associe l'identifiant de chaque s
 
 ## En message privé
 
-`client.events.private` propose `selectText` et `selectUser`. La classe `PrivateMentionableSelectEvent` couvre le menu `SelectMenu.mentionable`. Le contexte est un `PrivateSelectContext`, avec `userId` et `resolveUser()`.
+`client.events.private` propose `textSelect`, `userSelect` et `mentionableSelect`. Le contexte est un `PrivateSelectContext`, avec `userId` et `user`. Les mentionables sont une `List<User>`.
 
 Les menus de rôles et de salons n'ont pas d'event privé. Voir [Serveur ou privé](/fr/guides/events/serveur-ou-prive) et la [liste des events](/fr/guides/events/liste).
 

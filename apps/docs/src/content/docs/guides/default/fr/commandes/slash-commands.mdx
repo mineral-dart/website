@@ -60,10 +60,12 @@ Discord limite aussi une commande à 8 000 caractères au total. Mineral ne vér
 
 Un handler reçoit deux arguments :
 
-- **le contexte**, qui décrit l'interaction. `ctx.interaction` sert à répondre, `ctx.channel` donne le salon d'où vient la commande, quand Mineral le connaît (sinon `null`).
+- **le contexte**, qui décrit l'interaction. `ctx.interaction` sert à répondre, `ctx.channelId` donne l'identifiant du salon d'où vient la commande.
 - **les options** saisies par le membre. Voir [Options](/fr/guides/commandes/options).
 
-Le type du contexte dépend de l'endroit où la commande est utilisée. Sur un serveur, Mineral passe un `GuildCommandContext`, qui donne aussi `ctx.member` et `ctx.guild`. En dehors d'un serveur, il passe un `GlobalCommandContext`, qui donne `ctx.user`.
+Le type du contexte dépend de l'endroit où la commande est utilisée. Sur un serveur, Mineral passe un `GuildCommandContext`, qui donne aussi `ctx.member` et `ctx.guildId`. En dehors d'un serveur, il passe un `GlobalCommandContext`, qui donne `ctx.user`.
+
+`await ctx.resolveGuild()` lit le serveur et `await ctx.resolveChannel<GuildTextChannel>()` lit le salon, dans le cache ou par une requête. Avant Mineral 5.5.0, `ctx.guild` et `ctx.channel` les donnaient, et Mineral envoyait jusqu'à deux requêtes avant chaque handler. `resolveGuild()` s'appelait `resolveServer()`.
 
 Pour répondre, appelez `ctx.interaction.reply`. Le paramètre `ephemeral: true` rend la réponse visible du seul membre qui a lancé la commande.
 
@@ -98,7 +100,7 @@ Si le handler d'une commande globale est typé `GuildCommandContext`, son appel 
 <Snippet file="lib/docs/commandes/slash_commands.dart" region="contexts" before="global" />
 
 :::callout{variant="warning"}
-Avec `ApplicationIntegrationType.userInstall`, un membre peut utiliser la commande sur un serveur où le bot n'est pas. L'interaction porte alors un serveur, et Mineral prépare un `GuildCommandContext` en lisant le serveur. Cette lecture risque d'échouer pour un serveur que le bot n'a pas rejoint : le handler n'est alors pas appelé, et l'erreur arrive dans `onCommandError`. Testez ce cas avant de vous y fier.
+Avec `ApplicationIntegrationType.userInstall`, un membre peut utiliser la commande sur un serveur où le bot n'est pas. Le handler reçoit un `GuildCommandContext`, mais `ctx.resolveGuild()` risque d'échouer pour un serveur que le bot n'a pas rejoint. Testez ce cas avant de vous y fier.
 :::
 
 ## Permissions par défaut

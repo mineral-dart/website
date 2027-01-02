@@ -58,7 +58,7 @@ Le sélecteur de couleur :
 
 ## Recevoir les réponses
 
-En classe, étendez `GuildModalSubmitEvent<Map<String, dynamic>>` et redéfinissez `customId` :
+En classe, étendez `GuildModalSubmitEvent` et redéfinissez `customId` :
 
 <Snippet file="lib/docs/mon_bot/lib/reports/report_modal.dart" label="lib/reports/report_modal.dart" />
 
@@ -66,7 +66,7 @@ En fonction, utilisez `client.events.guild.modalSubmit` :
 
 <Snippet file="lib/docs/composants/modals.dart" region="submit_functional" />
 
-La map associe le `customId` de chaque champ à sa valeur :
+Le handler reçoit une `ModalValues`. `require<T>` lit un champ obligatoire et lève une `ArgumentError` si le membre n'a rien choisi, `get<T>` renvoie `null` dans ce cas, et `list<T>` lit plusieurs choix. Chaque champ se lit par son `customId` :
 
 - un champ de saisie donne une `String`, vide si le champ n'est pas rempli ;
 - un groupe de boutons radio donne la `String` choisie, ou `null` si rien n'est choisi ;
@@ -76,7 +76,7 @@ La map associe le `customId` de chaque champ à sa valeur :
 - un envoi de fichiers donne une `List<Attachment>`, vide si rien n'est envoyé ;
 - un menu donne une liste. Mineral résout les entités d'après le type du menu : un menu d'utilisateurs, de rôles, de salons ou de mentionnables donne des membres (ou des utilisateurs en message privé), des rôles, des salons ou un mélange, et un menu de texte donne les valeurs brutes, des `String`. Avant Mineral 5.5.0, Mineral lisait le `customId` : il devait contenir `user_select`, `role_select`, `channel_select` ou `mentionable_select`.
 
-Un menu envoyé sans valeur donne une liste vide, jamais une chaîne vide.
+Un menu envoyé sans valeur donne une liste vide, jamais une chaîne vide. Une entité que Discord ne connaît pas est absente de la liste.
 
 <Snippet file="lib/docs/composants/modals.dart" region="submit_values" />
 
@@ -85,10 +85,10 @@ Pour un sélecteur de couleur :
 <Snippet file="lib/docs/composants/modals.dart" region="color_submit" />
 
 :::callout{variant="info"}
-Déclarez la map en `Map<String, dynamic>` dès que la modale contient autre chose que des champs de saisie. Une modale qui ne contient que des champs de saisie transmet une `Map<String, String>`, que votre handler peut aussi déclarer.
+Avant Mineral 5.5.0, le handler recevait une map, dont le type dépendait des champs : `GuildModalSubmitEvent<Map<String, String>>` devient `GuildModalSubmitEvent`, et `data['subject']` devient `values.require<String>('subject')`. `values.toMap()` donne la map.
 :::
 
-Le handler reçoit un `GuildModalContext`, qui donne le membre dans `ctx.member`. Répondez avec `ctx.interaction.reply`.
+Le handler reçoit un `GuildModalContext`, qui donne le membre dans `ctx.member`, avec `userId`, `guildId`, `channelId`, `resolveGuild()` et `resolveChannel<T>()`. Répondez avec `ctx.interaction.reply`.
 
 Depuis Mineral 5.3.0, `ctx.channelPermissions` donne les permissions du bot et du membre dans chaque salon choisi dans un menu de salons de la modale. Voir [Menus de sélection](/fr/guides/composants/menus-selection#permissions-dans-un-salon-choisi).
 
@@ -98,7 +98,7 @@ Contrairement aux boutons et aux menus, un handler de modale sans `customId` re�
 
 ## En message privé
 
-`client.events.private.modalSubmit` et la classe `PrivateModalSubmitEvent` fonctionnent de la même façon. Le contexte est un `PrivateModalContext`, qui donne l'utilisateur dans `ctx.user`.
+`client.events.private.modalSubmit` et la classe `PrivateModalSubmitEvent` fonctionnent de la même façon. Le contexte est un `PrivateModalContext`, qui donne l'utilisateur dans `ctx.user`, avec les mêmes `userId`, `channelId` et `resolveChannel<T>()`.
 
 ## Exemple
 

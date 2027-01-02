@@ -21,7 +21,7 @@ Future<void> fromCommand(
   CommandOptions options,
 ) async {
   // #region command
-  final channel = ctx.channel;
+  final channel = await ctx.resolveChannel();
   if (channel is! GuildTextChannel) {
     return;
   }

@@ -49,10 +49,14 @@ Implement `Guard`: return `null` to accept, or the refusal message. `GuardedInte
 
 <Snippet file="lib/docs_en/mon_bot/lib/tickets/require_staff.dart" label="lib/tickets/require_staff.dart" />
 
-## On a component
+## On a component or an event
 
 An [interactive component](/en/guides/components/routing#interactive-components) implements `Guarded`. The list is read once, on registration:
 
 <Snippet file="lib/docs_en/mon_bot/lib/tickets/take_ticket_button.dart" label="lib/tickets/take_ticket_button.dart" />
 
-Guards do not apply to event classes such as `GuildButtonClickEvent`.
+Since Mineral 5.5.0, the class of a button, modal or menu event accepts `Guarded` too. Before, its guards were ignored:
+
+<Snippet file="lib/docs_en/commandes/conditions.dart" region="event" />
+
+`client.register` throws an `ArgumentError` for any other `Guarded` class, such as a command or a `GuildMessageCreateEvent`. The functions given to `client.events` have no guards.

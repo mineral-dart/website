@@ -34,7 +34,7 @@ For details on each type, see the [API documentation](https://pub.dev/documentat
 | `VoiceDisconnectEvent` | `events.voiceDisconnect` | `VoiceState state` |
 | `VoiceJoinEvent` | `events.voiceJoin` | `VoiceState state` |
 | `VoiceLeaveEvent` | `events.voiceLeave` | `VoiceState state` |
-| `VoiceMoveEvent` | `events.voiceMove` | `VoiceState? before, VoiceState after` |
+| `VoiceMoveEvent` | `events.voiceMove` | `VoiceState before, VoiceState after` |
 | `VoiceStateUpdateEvent` | `events.voiceStateUpdate` | `VoiceState state` |
 | `EntitlementCreateEvent` | `events.entitlementCreate` | `Entitlement entitlement` |
 | `EntitlementUpdateEvent` | `events.entitlementUpdate` | `Entitlement entitlement` |
@@ -48,8 +48,8 @@ For details on each type, see the [API documentation](https://pub.dev/documentat
 | Class | Method | Handler arguments |
 | --- | --- | --- |
 | `GuildAuditLogEvent` | `events.guild.auditLog` | `AuditLog audit` |
-| `GuildBanAddEvent` | `events.guild.banAdd` | `User user, Guild guild` |
-| `GuildBanRemoveEvent` | `events.guild.banRemove` | `User user, Guild guild` |
+| `GuildBanAddEvent` | `events.guild.banAdd` | `Guild guild, User user` |
+| `GuildBanRemoveEvent` | `events.guild.banRemove` | `Guild guild, User user` |
 | `GuildButtonClickEvent` | `events.guild.buttonClick` (`customId`) | `GuildButtonContext ctx` |
 | `GuildChannelCreateEvent` | `events.guild.channelCreate` | `GuildChannel channel` |
 | `GuildChannelDeleteEvent` | `events.guild.channelDelete` | `GuildChannel? channel` |
@@ -58,11 +58,11 @@ For details on each type, see the [API documentation](https://pub.dev/documentat
 | `GuildCreateEvent` | `events.guild.guildCreate` | `Guild guild` |
 | `GuildDeleteEvent` | `events.guild.guildDelete` | `Guild? guild` |
 | `GuildUpdateEvent` | `events.guild.guildUpdate` | `Guild? before, Guild after` |
-| `GuildEmojisUpdateEvent` | `events.guild.emojisUpdate` | `Map<Snowflake, Emoji> emojis, Guild guild` |
+| `GuildEmojisUpdateEvent` | `events.guild.emojisUpdate` | `Guild guild, Map<Snowflake, Emoji> emojis` |
 | `GuildStickersUpdateEvent` | `events.guild.stickersUpdate` | `Guild guild, Map<Snowflake, Sticker> stickers` |
-| `GuildMemberAddEvent` | `events.guild.memberAdd` | `Member member, Guild guild` |
+| `GuildMemberAddEvent` | `events.guild.memberAdd` | `Guild guild, Member member` |
 | `GuildMemberChunkEvent` | `events.guild.memberChunk` | `Guild guild, List<Member> members` |
-| `GuildMemberRemoveEvent` | `events.guild.memberRemove` | `User? user, Guild guild` |
+| `GuildMemberRemoveEvent` | `events.guild.memberRemove` | `Guild guild, User? user` |
 | `GuildMemberUpdateEvent` | `events.guild.memberUpdate` | `Guild guild, Member? before, Member after` |
 | `GuildMessageCreateEvent` | `events.guild.messageCreate` | `GuildMessage message` |
 | `GuildMessageUpdateEvent` | `events.guild.messageUpdate` | `GuildMessage? before, GuildMessage after` |
@@ -72,28 +72,28 @@ For details on each type, see the [API documentation](https://pub.dev/documentat
 | `GuildMessageReactionRemoveEvent` | `events.guild.messageReactionRemove` | `MessageReaction reaction` |
 | `GuildMessageReactionRemoveAllEvent` | `events.guild.messageReactionRemoveAll` | `Guild guild, GuildTextChannel channel, Message message` |
 | `GuildMessageReactionRemoveEmojiEvent` | `events.guild.messageReactionRemoveEmoji` | `Guild guild, GuildTextChannel channel, Message message, PartialEmoji emoji` |
-| `GuildModalSubmitEvent` | `events.guild.modalSubmit` (`customId`) | `GuildModalContext ctx, T data` |
+| `GuildModalSubmitEvent` | `events.guild.modalSubmit` (`customId`) | `GuildModalContext ctx, ModalValues data` |
 | `GuildPollVoteAddEvent` | `events.guild.pollVoteAdd` | `PollAnswerVote<Message> answer, User user` |
 | `GuildPollVoteRemoveEvent` | `events.guild.pollVoteRemove` | `PollAnswerVote<Message> answer, User user` |
 | `GuildPresenceUpdateEvent` | `events.guild.presenceUpdate` | `Member member, Presence presence` |
-| `GuildRolesCreateEvent` | `events.guild.roleCreate` | `Guild guild, Role role` |
-| `GuildRolesDeleteEvent` | `events.guild.roleDelete` | `Guild guild, Role? role` |
-| `GuildRolesUpdateEvent` | `events.guild.roleUpdate` | `Guild guild, Role? before, Role after` |
+| `GuildRoleCreateEvent` | `events.guild.roleCreate` | `Guild guild, Role role` |
+| `GuildRoleDeleteEvent` | `events.guild.roleDelete` | `Guild guild, Role? role` |
+| `GuildRoleUpdateEvent` | `events.guild.roleUpdate` | `Guild guild, Role? before, Role after` |
 | `GuildRuleCreateEvent` | `events.guild.ruleCreate` | `AutoModerationRule rule` |
 | `GuildRuleDeleteEvent` | `events.guild.ruleDelete` | `AutoModerationRule rule` |
 | `GuildRuleExecutionEvent` | `events.guild.ruleExecution` | `RuleExecution execution` |
 | `GuildRuleUpdateEvent` | `events.guild.ruleUpdate` | `AutoModerationRule? before, AutoModerationRule after` |
-| `GuildChannelSelectEvent` | `events.guild.selectChannel` (`customId`) | `GuildSelectContext ctx, List<GuildChannel> channels` |
-| `GuildMemberSelectEvent` | `events.guild.selectMember` (`customId`) | `GuildSelectContext ctx, List<Member> members` |
-| `GuildMentionableSelectEvent` | — | `GuildSelectContext ctx, List<dynamic> mentionables` |
-| `GuildRoleSelectEvent` | `events.guild.selectRole` (`customId`) | `GuildSelectContext ctx, List<Role> roles` |
-| `GuildTextSelectEvent` | `events.guild.selectText` (`customId`) | `GuildSelectContext ctx, List<String> values` |
-| `GuildThreadCreateEvent` | `events.guild.threadCreate` | `Guild guild, ThreadChannel channel` |
-| `GuildThreadDeleteEvent` | `events.guild.threadDelete` | `ThreadChannel? thread, Guild guild` |
-| `GuildThreadListSyncEvent` | `events.guild.threadListSync` | `List<ThreadChannel> threads, Guild guild` |
-| `GuildThreadMemberAddEvent` | `events.guild.threadMemberAdd` | `ThreadChannel thread, Guild guild, Member member` |
-| `GuildThreadMemberRemoveEvent` | `events.guild.threadMemberRemove` | `ThreadChannel thread, Guild guild, Member member` |
-| `GuildThreadMemberUpdateEvent` | `events.guild.threadMemberUpdate` | `ThreadChannel thread, Guild guild, Member member` |
+| `GuildChannelSelectEvent` | `events.guild.channelSelect` (`customId`) | `GuildSelectContext ctx, List<GuildChannel> channels` |
+| `GuildMemberSelectEvent` | `events.guild.memberSelect` (`customId`) | `GuildSelectContext ctx, List<Member> members` |
+| `GuildMentionableSelectEvent` | `events.guild.mentionableSelect` (`customId`) | `GuildSelectContext ctx, List<Object> mentionables` |
+| `GuildRoleSelectEvent` | `events.guild.roleSelect` (`customId`) | `GuildSelectContext ctx, List<Role> roles` |
+| `GuildTextSelectEvent` | `events.guild.textSelect` (`customId`) | `GuildSelectContext ctx, List<String> values` |
+| `GuildThreadCreateEvent` | `events.guild.threadCreate` | `Guild guild, ThreadChannel thread` |
+| `GuildThreadDeleteEvent` | `events.guild.threadDelete` | `Guild guild, ThreadChannel? thread` |
+| `GuildThreadListSyncEvent` | `events.guild.threadListSync` | `Guild guild, List<ThreadChannel> threads` |
+| `GuildThreadMemberAddEvent` | `events.guild.threadMemberAdd` | `Guild guild, ThreadChannel thread, Member member` |
+| `GuildThreadMemberRemoveEvent` | `events.guild.threadMemberRemove` | `Guild guild, ThreadChannel thread, Member member` |
+| `GuildThreadMemberUpdateEvent` | `events.guild.threadMemberUpdate` | `Guild guild, ThreadChannel thread, Member member` |
 | `GuildWebhooksUpdateEvent` | `events.guild.webhooksUpdate` | `Guild guild, GuildChannel? channel` |
 | `GuildThreadUpdateEvent` | `events.guild.threadUpdate` | `Guild guild, ThreadChannel? before, ThreadChannel after` |
 | `GuildApplicationCommandPermissionsUpdateEvent` | `events.guild.applicationCommandPermissionsUpdate` | `Guild guild, GuildApplicationCommandPermissions permissions` |
@@ -119,11 +119,15 @@ For details on each type, see the [API documentation](https://pub.dev/documentat
 | `VoiceChannelStartTimeUpdateEvent` | `events.guild.voiceChannelStartTimeUpdate` | `Guild guild, GuildVoiceChannel channel, DateTime? startTime` |
 | `GuildChannelInfoEvent` | `events.guild.channelInfo` | `Guild guild, List<ChannelInfo> channels` |
 
-For `GuildModalSubmitEvent`, `T` is the type of the modal data, which you choose: for example `GuildModalSubmitEvent<Map<String, dynamic>>` (see [Receive the responses](/en/guides/components/modals#receive-the-responses)).
+`ModalValues` gives the responses of the modal with their type (see [Receive the responses](/en/guides/components/modals#receive-the-responses)).
 
 Since Mineral 5.3.0, `memberUpdate` receives `(guild, before, after)`, like the other update events. It used to be `(guild, after, before)`. `before` is `null` when the member was not cached: Discord only sends the new state. A function without parameter types does not make the compiler report the swap: check the order.
 
 Likewise, `before` is `null` in `channelUpdate` and `threadUpdate`, and `thread` in `threadDelete`, when the channel or thread was not cached. With a cache, `threadUpdate` and `threadDelete` are emitted even then. Before Mineral 5.3.0, they were not emitted for a thread missing from the cache.
+
+In an update event, `before == after` is `true`: two objects of the same entity are equal when they have the same ID. To find out what changed, compare their fields, for example `before?.name != after.name`. A color, permissions or an embed can also be compared with `==`: they are equal when their content is the same.
+
+The three thread member events give `guild`, `thread`, then `member`.
 
 ## Voice channel status and thread sync
 
@@ -157,9 +161,9 @@ To read the current state of this data (status and start time), request it with 
 | `PrivateMessageReactionRemoveEvent` | `events.private.messageReactionRemove` | `MessageReaction reaction` |
 | `PrivateMessageReactionRemoveAllEvent` | `events.private.messageReactionRemoveAll` | `PrivateChannel channel, Message message` |
 | `PrivateMessageReactionRemoveEmojiEvent` | `events.private.messageReactionRemoveEmoji` | `PrivateChannel channel, Message message, PartialEmoji emoji` |
-| `PrivateModalSubmitEvent` | `events.private.modalSubmit` (`customId`) | `PrivateModalContext ctx, T data` |
+| `PrivateModalSubmitEvent` | `events.private.modalSubmit` (`customId`) | `PrivateModalContext ctx, ModalValues data` |
 | `PrivatePollVoteAddEvent` | `events.private.pollVoteAdd` | `PollAnswerVote<Message> answer, User user` |
 | `PrivatePollVoteRemoveEvent` | `events.private.pollVoteRemove` | `PollAnswerVote<Message> answer, User user` |
-| `PrivateMentionableSelectEvent` | — | `PrivateSelectContext ctx, List<dynamic> mentionables` |
-| `PrivateTextSelectEvent` | `events.private.selectText` (`customId`) | `PrivateSelectContext ctx, List<String> values` |
-| `PrivateUserSelectEvent` | `events.private.selectUser` (`customId`) | `PrivateSelectContext ctx, List<User> users` |
+| `PrivateMentionableSelectEvent` | `events.private.mentionableSelect` (`customId`) | `PrivateSelectContext ctx, List<User> mentionables` |
+| `PrivateTextSelectEvent` | `events.private.textSelect` (`customId`) | `PrivateSelectContext ctx, List<String> values` |
+| `PrivateUserSelectEvent` | `events.private.userSelect` (`customId`) | `PrivateSelectContext ctx, List<User> users` |

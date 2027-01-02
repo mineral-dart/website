@@ -35,9 +35,11 @@ La fonction reçoit un `AutocompleteContext` :
 - **`interactionId`** et **`userId`** : les identifiants de l'interaction et de la personne qui tape, ou `null` si Discord n'en envoie pas.
 - **`member`** : le membre qui tape, ou `null` en dehors d'un serveur.
 - **`user`** : l'utilisateur qui tape, ou `null` sur un serveur. Utilisez `member` sur un serveur.
-- **`guild`** : le serveur, ou `null` en message privé ou si sa lecture échoue.
+- **`guildId`** et **`channelId`** : les identifiants du serveur (`null` en message privé) et du salon.
 
-`interactionId`, `userId`, `member`, `user` et `guild` existent depuis Mineral 5.3.0.
+`await ctx.resolveGuild()` et `await ctx.resolveChannel()` lisent le serveur et le salon, dans le cache ou par une requête. Avant Mineral 5.5.0, le serveur était dans `ctx.guild`.
+
+`interactionId`, `userId`, `member` et `user` existent depuis Mineral 5.3.0.
 
 `options` permet d'adapter les suggestions aux autres champs, par exemple proposer les villes du pays choisi :
 
@@ -56,6 +58,8 @@ Avant Mineral 5.5.0, seule la dernière fonction lue était gardée pour deux op
 Les [conditions](/fr/guides/commandes/conditions) de la commande s'exécutent aussi à chaque demande de choix. Quand l'une refuse, Mineral renvoie une liste vide et n'appelle pas `onAutocomplete`. Une condition qui compte les utilisations doit laisser passer `interaction.isAutocomplete` : voir [Pendant l'autocomplétion](/fr/guides/commandes/conditions#pendant-lautocomplétion).
 
 Une erreur levée par `onAutocomplete` est écrite dans le logger, puis transmise à `client.onCommandError` avec le nom de l'option dans `failure.optionName`. Voir [Erreurs](/fr/guides/commandes/erreurs#répondre-au-membre).
+
+Pour tester vos suggestions, voir [Tests](/fr/outillage/tests#autocomplétion).
 
 L'exemple complet est dans le dépôt : [example/autocomplete](https://github.com/mineral-dart/mineral/tree/main/packages/core/example/autocomplete).
 

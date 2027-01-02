@@ -11,7 +11,7 @@ import Snippet from '@/components/snippet.astro'
 
 # Serveurs
 
-Discord appelle un serveur une *guild*. Mineral le représente par la classe `Guild`. Vous l'obtenez par `ctx.guild` dans une commande de serveur, ou en argument des events de serveur.
+Discord appelle un serveur une *guild*. Mineral le représente par la classe `Guild`. Vous l'obtenez par `await ctx.resolveGuild()` dans une commande de serveur, ou en argument des events de serveur.
 
 ## Lire un serveur
 

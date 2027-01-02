@@ -17,7 +17,7 @@ Future<void> timeout(Member member) async {
     reason: 'Langage inapproprié',
   );
 
-  final guild = await member.resolveServer();
+  final guild = await member.resolveGuild();
   final updated = await guild.members.get(member.id.value, force: true);
   if (updated != null && updated.isExcluded) {
     print('Exclu jusqu\'au ${updated.excludedUntil}');
@@ -111,3 +111,21 @@ Future<void> kick(GuildCommandContext ctx, CommandOptions options) async {
   await target.kick(reason: 'Spam répété');
 }
 // #endregion
+
+Future<void> createRule(Guild guild, GuildTextChannel alerts) async {
+  // #region create_rule
+  await guild.settings.rulesManager.create(
+    guildId: guild.id,
+    name: 'Pas de spam',
+    eventType: AutoModerationEventType.messageSend,
+    triggerType: TriggerType.spam,
+    actions: [
+      Action(type: ActionType.blockMessage),
+      Action(
+        type: ActionType.sendAlertMessage,
+        metadata: ActionMetadata(channelId: alerts.id),
+      ),
+    ],
+  );
+  // #endregion
+}

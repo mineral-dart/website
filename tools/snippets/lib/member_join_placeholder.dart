@@ -24,7 +24,7 @@ final class OnMemberJoin extends GuildMemberAddEvent {
   final _env = EnvPlaceholder(keys: {'RULES_CHANNEL_ID'});
 
   @override
-  Future<void> handle(Member member, Guild guild) async {
+  Future<void> handle(Guild guild, Member member) async {
     final placeholder = Placeholder(
       identifier: 'member',
       values: {'name': member.username},

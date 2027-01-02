@@ -97,7 +97,7 @@ A received message lets you reply (`reply`), edit (`edit`), react (`reactions.ad
 
 <Snippet file="lib/docs_en/discord/messages.dart" region="actions" />
 
-`reactions` also provides `remove`, `removeAll`, `removeForEmoji`, `removeForUser` and `getUsersForEmoji`. Its type is `ReactionManager`; `ReactionManger` is deprecated.
+`reactions` also provides `remove`, `removeAll`, `removeForEmoji`, `removeForUser` and `getUsersForEmoji`. Its type is `ReactionManager`.
 
 Since Mineral 5.3.0, `guildId` can be read on messages returned by `send`, `sendPoll`, `reply`, `forward`, `updateAttachments`, `messages.get`, `messages.fetch`, `messages.fetchPins` and the message search. Before, it threw.
 
@@ -125,7 +125,7 @@ When a message is triggered by a user who is not its author, `message.actorId` g
 
 ## Read messages
 
-`messages.get` reads a message by its ID, or returns `null` if it does not exist. `messages.getOrFail` throws a `StateError` instead. `messages.fetch` reads the channel's recent messages.
+`messages.get` reads a message by its ID, or returns `null` if it does not exist. `messages.getOrFail` throws an `EntityNotFoundException` instead. `messages.fetch` reads the channel's recent messages.
 
 <Snippet file="lib/docs_en/discord/messages.dart" region="fetch" />
 

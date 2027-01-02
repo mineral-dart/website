@@ -79,6 +79,12 @@ Quand le bot a accès à un salon, Discord lui envoie la liste des fils actifs d
 
 Un fil se crée avec une durée d'archivage automatique : `setAutoArchiveDuration` sur le builder du fil est transmise à Discord depuis Mineral 5.2.0. Avant, elle n'avait pas d'effet à la création.
 
+## Les champs d'un fil
+
+`PublicThreadChannel` et `PrivateThreadChannel` partagent les champs de `ThreadChannel`, avec les mêmes types : `ownerId` (un `Snowflake?`), `parentId`, `lastPinTimestamp` (un `DateTime?`), les compteurs et `flags`. Les compteurs et `flags` valent `0` quand Discord n'envoie rien, et `position` vaut `0`. `resolveOwner()` renvoie un `User?`, `null` sans propriétaire.
+
+Un fil n'a ni `bitrate`, `userLimit`, `rtcRegion` ni `channelId` : Discord les ignore, et `parentId` donne le salon parent. Il n'a pas non plus `setDescription`, `setCategory`, `setNsfw`, `setDefaultAutoArchiveDuration` ni `setDefaultThreadRateLimitPerUser`. `setAutoArchiveDuration` règle la durée avant l'archivage automatique.
+
 ## Référence complète
 
 - [`ThreadChannel`](https://pub.dev/documentation/mineral/latest/mineral/ThreadChannel-class.html)

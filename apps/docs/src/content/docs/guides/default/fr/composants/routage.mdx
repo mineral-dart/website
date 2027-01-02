@@ -64,7 +64,7 @@ Un composant interactif réunit dans une classe le `customId`, la construction d
 | --- | --- | --- |
 | `InteractiveButton` | `Button` | `ButtonContext ctx` |
 | `InteractiveSelectMenu<T>` | `SelectMenu<T>` | `SelectContext ctx, T values` |
-| `InteractiveModal<T>` | `ModalBuilder` | `ModalContext ctx, T values` |
+| `InteractiveModal` | `ModalBuilder` | `ModalContext ctx, ModalValues values` |
 
 Un bouton interactif :
 
@@ -96,17 +96,17 @@ Hors du client, le mixin `Components`, importé depuis `package:mineral/containe
 
 | Contexte | Membres |
 | --- | --- |
-| `ButtonContext` | `channelId`, `messageId`, `guildId`, `member` |
-| `SelectContext` | `channelId`, `messageId`, `guildId`, `memberId`, `resolveMessage()`, `resolveMember()` |
-| `ModalContext` | `guildId`, `member` |
+| `ButtonContext` | `userId`, `guildId`, `channelId`, `member`, `user`, `resolveGuild()`, `resolveChannel<T>()`, `messageId`, `resolveMessage()` |
+| `SelectContext` | `userId`, `guildId`, `channelId`, `member`, `user`, `resolveGuild()`, `resolveChannel<T>()`, `messageId`, `resolveMessage()` |
+| `ModalContext` | `userId`, `guildId`, `channelId`, `member`, `user`, `resolveGuild()`, `resolveChannel<T>()` |
 
-En message privé, `guildId`, `member`, `memberId` et le résultat de `resolveMember()` valent `null`. Pour les méthodes propres au serveur ou au message privé, testez le type :
+Sur un serveur, `member` est renseigné et `user` vaut `null` ; en message privé, c'est l'inverse. En message privé, `guildId`, `member` et le résultat de `resolveGuild()` valent `null`. `resolveMessage()` renvoie `null` quand le message n'existe plus. Pour les méthodes propres au serveur ou au message privé, testez le type :
 
 <Snippet file="lib/docs/mon_bot/lib/locate/locate_button.dart" label="lib/locate/locate_button.dart" />
 
 ### Modale et menu interactifs
 
-Pour une modale, déclarez `T` en `Map<String, dynamic>`, pour la même raison que dans [Modales](/fr/guides/composants/modals#recevoir-les-réponses) :
+Une modale interactive reçoit les réponses dans une `ModalValues`, comme dans [Modales](/fr/guides/composants/modals#recevoir-les-réponses) :
 
 <Snippet file="lib/docs/mon_bot/lib/suggestions/suggestion_modal.dart" label="lib/suggestions/suggestion_modal.dart" />
 

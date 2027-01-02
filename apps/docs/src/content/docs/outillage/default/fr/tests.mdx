@@ -35,7 +35,7 @@ Le test enregistre la vraie commande `PingCommand` avec `bot.client.register`, l
 
 <Snippet file="lib/docs/mon_bot/test/ping_command_test.dart" label="test/ping_command_test.dart" />
 
-`in_:` place l'interaction dans ce serveur : le handler reçoit un `GuildCommandContext`, avec `ctx.member` et `ctx.guild`. Sans `in_`, l'interaction a lieu en message privé avec le bot et le handler reçoit un `GlobalCommandContext`.
+`in_:` place l'interaction dans ce serveur : le handler reçoit un `GuildCommandContext`, avec `ctx.member` et `ctx.guildId`. Sans `in_`, l'interaction a lieu en message privé avec le bot et le handler reçoit un `GlobalCommandContext`.
 
 Lancez les tests avec la commande habituelle :
 
@@ -49,7 +49,7 @@ Lancez les tests avec la commande habituelle :
 - **Erreurs** : une exception levée par un handler ne fait pas échouer le test. Elle est rangée dans `bot.errors`. Une commande dont le contexte ou les options ne peuvent pas être construits y est rangée aussi. Si votre bot définit `onCommandError`, `onComponentError` ou `onEventError`, il reçoit ces erreurs à la place de `bot.errors`. Voir [Lire les erreurs](#lire-les-erreurs).
 - **Interaction sans handler** : `simulateCommand`, `simulateButton` et `simulateModalSubmit` lèvent une `StateError` si aucun handler ni listener de test ne prend l'interaction. Une faute dans un nom ou un `in_:` oublié fait donc échouer le test. Un paquet que Mineral ne sait pas traiter (un serveur inconnu dans `simulateGateway`, par exemple) fait lever une `StateError` au simulateur.
 
-- **Aussi simulés** : `simulateMessage` pour un message écrit par un utilisateur (voir [Attendre un message](#attendre-un-message)), et `simulateSelect` pour un menu de sélection. `locale:` et `entitlements:` fixent la langue et les achats de l'utilisateur. `TestRoleBuilder.withPermissions` donne ses permissions à `ctx.member`.
+- **Aussi simulés** : `simulateMessage` pour un message écrit par un utilisateur (voir [Attendre un message](#attendre-un-message)), `simulateSelect` pour un menu de sélection, et `simulateAutocomplete` pour les suggestions d'une option (voir [Autocomplétion](#autocomplétion)). `locale:` et `entitlements:` fixent la langue et les achats de l'utilisateur. `TestRoleBuilder.withPermissions` donne ses permissions à `ctx.member`.
 - **Aussi enregistrés** : `kicks`, `unbans`, `channelCreations`, `channelUpdates`, `channelDeletions`, `channelPermissionChanges` et `threadMemberChanges`. Une réponse faite avec `update` a `isUpdate` à `true`.
 
 `simulateConfirmation` répond à `ctx.interaction.confirm`. Le handler attend ce clic : n'attendez pas la fin de la commande avant.
@@ -79,6 +79,14 @@ Un test qui n'attend aucune erreur peut aussi écrire `expect(bot.errors, isEmpt
 `simulateMessage` envoie un message comme l'écrirait l'utilisateur `from:`, dans le serveur `in_:` ou en message privé sans `in_`. Il appelle les handlers de `messageCreate`, et répond à un handler qui attend avec [`ctx.waitForMessage`](/fr/guides/composants/interactifs#attendre-une-réponse). `simulateCommand` rend la main quand le handler attend : simulez le message ensuite, sans attendre la fin de la commande avant. Le test vaut pour `waitForButton` et `waitForSelect` avec `simulateButton` et `simulateSelect`.
 
 <Snippet file="lib/docs/mon_bot/test/wait_test.dart" region="message" />
+
+## Autocomplétion
+
+`simulateAutocomplete` tape le texte `typed:` dans l'option `option:` d'une commande, et renvoie les choix que Discord reçoit. `options:` donne les autres options déjà remplies.
+
+<Snippet file="lib/docs/mon_bot/test/search_command_test.dart" region="autocomplete" />
+
+La liste est vide quand une [condition](/fr/guides/commandes/conditions) refuse le membre, ou quand `onAutocomplete` lève une erreur : elle est alors dans `bot.errors`. Une option sans `onAutocomplete`, ou une commande de serveur sans `in_:`, lève une `StateError`.
 
 ## Listeners de test
 
