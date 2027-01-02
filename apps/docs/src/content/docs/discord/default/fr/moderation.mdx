@@ -51,7 +51,7 @@ Discord empêche le bot d'agir sur un membre placé au-dessus de lui. Il ne sait
 
 <Snippet file="lib/docs/discord/moderation.dart" region="timeout" />
 
-`member.isExcluded` indique si le membre est exclu, et `member.excludedUntil` donne la fin de l'exclusion (`null` sinon). Ils lisent l'état du `Member` au moment où il a été chargé : après `exclude`, relisez le membre avec `force: true` pour voir la nouvelle valeur. Sans `duration`, `exclude` exclut le membre pendant 28 jours, le maximum de Discord. Avant Mineral 5.3.0, cet appel n'avait pas d'effet.
+`member.isExcluded` indique si le membre est exclu, et `member.excludedUntil` donne la fin de l'exclusion (`null` sinon). Ils lisent l'état du `Member` au moment où il a été chargé : pour voir la nouvelle valeur, utilisez le membre renvoyé par `exclude`. Sans `duration`, `exclude` exclut le membre pendant 28 jours, le maximum de Discord. Avant Mineral 5.3.0, cet appel n'avait pas d'effet.
 
 `member.edit` exclut aussi, avec le paramètre `exclude` de `MemberBuilder` : `Exclusion.set(duration: ...)` exclut le membre, `Exclusion.remove` lève l'exclusion.
 
