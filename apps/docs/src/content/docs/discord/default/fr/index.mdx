@@ -49,7 +49,7 @@ Chaque setter, ainsi que `edit` et `update`, renvoie l'entité mise à jour : `f
 
 ## Comparer des entités
 
-Deux objets de la même entité sont égaux quand ils ont le même identifiant. Pour un membre, il faut le même identifiant et le même serveur. `contains` et `Set` fonctionnent donc avec des entités. Un objet lu avant une modification reste égal à celui lu après : comparez leurs champs pour voir ce qui a changé.
+Deux objets de la même entité sont égaux quand ils ont le même identifiant. Pour un membre, il faut le même identifiant et le même serveur. `contains` et `Set` fonctionnent donc avec des entités. Un objet lu avant une modification reste égal à celui lu après : `after.hasSameValues(before)` compare toutes leurs valeurs et indique si quelque chose a changé.
 
 ## Les guides
 

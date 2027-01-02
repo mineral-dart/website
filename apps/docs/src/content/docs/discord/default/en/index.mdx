@@ -49,7 +49,7 @@ Every setter, and `edit` and `update`, returns the updated entity: `final rename
 
 ## Compare entities
 
-Two objects of the same entity are equal when they have the same ID. For a member, they need the same ID and the same server. `contains` and `Set` therefore work with entities. An object read before a change stays equal to the one read after it: compare their fields to see what changed.
+Two objects of the same entity are equal when they have the same ID. For a member, they need the same ID and the same server. `contains` and `Set` therefore work with entities. An object read before a change stays equal to the one read after it: `after.hasSameValues(before)` compares all their values and tells whether something changed.
 
 ## The guides
 

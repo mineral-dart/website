@@ -125,7 +125,7 @@ Since Mineral 5.3.0, `memberUpdate` receives `(guild, before, after)`, like the 
 
 Likewise, `before` is `null` in `channelUpdate` and `threadUpdate`, and `thread` in `threadDelete`, when the channel or thread was not cached. With a cache, `threadUpdate` and `threadDelete` are emitted even then. Before Mineral 5.3.0, they were not emitted for a thread missing from the cache.
 
-In an update event, `before == after` is `true`: two objects of the same entity are equal when they have the same ID. To find out what changed, compare their fields, for example `before?.name != after.name`.
+In an update event, `before == after` is `true`: two objects of the same entity are equal when they have the same ID. `after.hasSameValues(before)` compares all their values: it is `true` when nothing changed, and `false` when `before` is `null`. For a single field, compare it directly, for example `before?.name != after.name`.
 
 The three thread member events give `guild`, `thread`, then `member`.
 
