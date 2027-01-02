@@ -29,7 +29,7 @@ Depuis un serveur, les managers retrouvent une entité par son identifiant :
 
 `guild.channels.get` prend le type de salon attendu en paramètre. Si le salon a un autre type, l'appel lève une `SerializationException`.
 
-Un identifiant Discord ne contient que des chiffres. Une méthode qui reçoit autre chose lève une `ArgumentError`, sans envoyer de requête. Depuis Mineral 6.0.0, chaque méthode accepte un `String`, un `Snowflake` ou un `int`.
+Un identifiant Discord ne contient que des chiffres. Une méthode qui reçoit autre chose lève une `ArgumentError`, sans envoyer de requête. Depuis Mineral 5.5.0, chaque méthode accepte un `String`, un `Snowflake` ou un `int`.
 
 ## Cache et `force`
 
@@ -40,7 +40,7 @@ Si un cache est branché sur le client, les méthodes `get` le lisent d'abord. `
 Sans cache, chaque lecture passe par l'API REST. Voir [Le client](/fr/guides/concepts/client#encodage-cache-et-logger).
 
 :::callout{variant="info"}
-Depuis Mineral 5.3.0, `get` renvoie `null` quand Discord répond 404, par exemple pour un identifiant inconnu. Avant, l'appel levait une exception. Depuis Mineral 6.0.0, cela vaut pour tout ce qui se lit par identifiant, y compris `client.rest`. `getOrFail`, et un `resolve` dont le type n'est pas nullable, lèvent une `EntityNotFoundException`, qui donne `entity` et `id`. Toute autre erreur lève une `HttpStatusException`, qui donne `statusCode` et `code`, le code d'erreur de Discord : voir [Erreurs](/fr/guides/commandes/erreurs#reconnaître-une-erreur-de-discord).
+Depuis Mineral 5.3.0, `get` renvoie `null` quand Discord répond 404, par exemple pour un identifiant inconnu. Avant, l'appel levait une exception. Depuis Mineral 5.5.0, cela vaut pour tout ce qui se lit par identifiant, y compris `client.rest`. `getOrFail`, et un `resolve` dont le type n'est pas nullable, lèvent une `EntityNotFoundException`, qui donne `entity` et `id`. Toute autre erreur lève une `HttpStatusException`, qui donne `statusCode` et `code`, le code d'erreur de Discord : voir [Erreurs](/fr/guides/commandes/erreurs#reconnaître-une-erreur-de-discord).
 :::
 
 ## Les guides

@@ -29,7 +29,7 @@ From a server, the managers look up an entity by its ID:
 
 `guild.channels.get` takes the expected channel type as a type parameter. If the channel has a different type, the call throws a `SerializationException`.
 
-A Discord ID contains only digits. A method that receives anything else throws an `ArgumentError`, without sending a request. Since Mineral 6.0.0, every method accepts a `String`, a `Snowflake` or an `int`.
+A Discord ID contains only digits. A method that receives anything else throws an `ArgumentError`, without sending a request. Since Mineral 5.5.0, every method accepts a `String`, a `Snowflake` or an `int`.
 
 ## Cache and `force`
 
@@ -40,7 +40,7 @@ If a cache is plugged into the client, the `get` methods read it first. `force: 
 Without a cache, every read goes through the REST API. See [The client](/en/guides/concepts/client#encoding-cache-and-logger).
 
 :::callout{variant="info"}
-Since Mineral 5.3.0, `get` returns `null` when Discord answers 404, for example for an unknown ID. Before, the call threw an exception. Since Mineral 6.0.0, this applies to everything that is read by ID, `client.rest` included. `getOrFail`, and a `resolve` whose type is not nullable, throw an `EntityNotFoundException`, which gives `entity` and `id`. Any other error throws an `HttpStatusException`, which gives `statusCode` and `code`, the error code of Discord: see [Errors](/en/guides/commands/errors#recognise-a-discord-error).
+Since Mineral 5.3.0, `get` returns `null` when Discord answers 404, for example for an unknown ID. Before, the call threw an exception. Since Mineral 5.5.0, this applies to everything that is read by ID, `client.rest` included. `getOrFail`, and a `resolve` whose type is not nullable, throw an `EntityNotFoundException`, which gives `entity` and `id`. Any other error throws an `HttpStatusException`, which gives `statusCode` and `code`, the error code of Discord: see [Errors](/en/guides/commands/errors#recognise-a-discord-error).
 :::
 
 ## The guides

@@ -85,7 +85,7 @@ Pour un sélecteur de couleur :
 <Snippet file="lib/docs/composants/modals.dart" region="color_submit" />
 
 :::callout{variant="info"}
-Avant Mineral 6.0.0, le handler recevait une map, dont le type dépendait des champs : `GuildModalSubmitEvent<Map<String, String>>` devient `GuildModalSubmitEvent`, et `data['subject']` devient `values.require<String>('subject')`. `values.toMap()` donne la map.
+Avant Mineral 5.5.0, le handler recevait une map, dont le type dépendait des champs : `GuildModalSubmitEvent<Map<String, String>>` devient `GuildModalSubmitEvent`, et `data['subject']` devient `values.require<String>('subject')`. `values.toMap()` donne la map.
 :::
 
 Le handler reçoit un `GuildModalContext`, qui donne le membre dans `ctx.member`. Répondez avec `ctx.interaction.reply`.

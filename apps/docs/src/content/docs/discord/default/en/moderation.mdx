@@ -91,7 +91,7 @@ When AutoMod applies a rule, `GuildRuleExecutionEvent` receives the details: mem
 
 Rule execution requires the `Intent.autoModerationExecution` intent. The rule create, update and delete events (`ruleCreate`, `ruleUpdate`, `ruleDelete`) require `Intent.autoModerationConfiguration`.
 
-`rulesManager.create` creates a rule. `ActionMetadata` gives the action what it needs: `channelId` for an alert, `duration` (in seconds) for a timeout, `customMessage` for a block. Before Mineral 6.0.0, an action with a metadata threw an exception.
+`rulesManager.create` creates a rule. `ActionMetadata` gives the action what it needs: `channelId` for an alert, `duration` (in seconds) for a timeout, `customMessage` for a block. Before Mineral 5.5.0, an action with a metadata threw an exception.
 
 <Snippet file="lib/docs_en/discord/moderation.dart" region="create_rule" />
 

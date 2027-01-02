@@ -65,7 +65,7 @@ Un handler reçoit deux arguments :
 
 Le type du contexte dépend de l'endroit où la commande est utilisée. Sur un serveur, Mineral passe un `GuildCommandContext`, qui donne aussi `ctx.member` et `ctx.guildId`. En dehors d'un serveur, il passe un `GlobalCommandContext`, qui donne `ctx.user`.
 
-`await ctx.resolveGuild()` lit le serveur et `await ctx.resolveChannel<GuildTextChannel>()` lit le salon, dans le cache ou par une requête. Avant Mineral 6.0.0, `ctx.guild` et `ctx.channel` les donnaient, et Mineral envoyait jusqu'à deux requêtes avant chaque handler. `resolveGuild()` s'appelait `resolveServer()`.
+`await ctx.resolveGuild()` lit le serveur et `await ctx.resolveChannel<GuildTextChannel>()` lit le salon, dans le cache ou par une requête. Avant Mineral 5.5.0, `ctx.guild` et `ctx.channel` les donnaient, et Mineral envoyait jusqu'à deux requêtes avant chaque handler. `resolveGuild()` s'appelait `resolveServer()`.
 
 Pour répondre, appelez `ctx.interaction.reply`. Le paramètre `ephemeral: true` rend la réponse visible du seul membre qui a lancé la commande.
 

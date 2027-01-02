@@ -45,7 +45,7 @@ Les events vocaux sont sur `client.events`, pas sur `client.events.guild`. Ils d
 | `voiceDisconnect` | le membre se déconnecte du vocal | état avant |
 | `voiceStateUpdate` | à chaque changement | état après |
 
-Un déplacement déclenche `voiceLeave`, `voiceJoin`, `voiceMove`, puis `voiceStateUpdate`. Un membre qui coupe son micro ne déclenche que `voiceStateUpdate`. Avant Mineral 6.0.0, `voiceMove` était aussi déclenché dans ce cas.
+Un déplacement déclenche `voiceLeave`, `voiceJoin`, `voiceMove`, puis `voiceStateUpdate`. Un membre qui coupe son micro ne déclenche que `voiceStateUpdate`. Avant Mineral 5.5.0, `voiceMove` était aussi déclenché dans ce cas.
 
 :::callout{variant="info"}
 Ces events comparent le nouvel état à l'état précédent, que Mineral garde en mémoire, avec ou sans cache. Il est rempli à la connexion au serveur : sans l'intent `Intent.guildVoiceStates`, il reste vide.

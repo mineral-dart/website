@@ -45,7 +45,7 @@ Voice events are on `client.events`, not on `client.events.guild`. They require 
 | `voiceDisconnect` | the member disconnects from voice | state before |
 | `voiceStateUpdate` | on every change | state after |
 
-A move fires `voiceLeave`, `voiceJoin`, `voiceMove`, then `voiceStateUpdate`. A member who mutes themselves only fires `voiceStateUpdate`. Before Mineral 6.0.0, `voiceMove` fired in that case too.
+A move fires `voiceLeave`, `voiceJoin`, `voiceMove`, then `voiceStateUpdate`. A member who mutes themselves only fires `voiceStateUpdate`. Before Mineral 5.5.0, `voiceMove` fired in that case too.
 
 :::callout{variant="info"}
 These events compare the new state with the previous state, which Mineral keeps in memory, with or without a cache. It is filled when the server becomes available: without the `Intent.guildVoiceStates` intent, it stays empty.
