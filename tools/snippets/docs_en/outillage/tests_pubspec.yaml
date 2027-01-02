@@ -4,4 +4,4 @@ dev_dependencies:
     git:
       url: https://github.com/mineral-dart/mineral
       path: packages/test
-      ref: 922a327770d880187676a8883926aa1d27577271
+      ref: c4bba609269bd83c579f34c219f536b44b6a86bd
