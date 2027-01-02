@@ -64,7 +64,7 @@ Un composant interactif réunit dans une classe le `customId`, la construction d
 | --- | --- | --- |
 | `InteractiveButton` | `Button` | `ButtonContext ctx` |
 | `InteractiveSelectMenu<T>` | `SelectMenu<T>` | `SelectContext ctx, T values` |
-| `InteractiveModal<T>` | `ModalBuilder` | `ModalContext ctx, T values` |
+| `InteractiveModal` | `ModalBuilder` | `ModalContext ctx, ModalValues values` |
 
 Un bouton interactif :
 
@@ -106,7 +106,7 @@ En message privé, `guildId`, `member`, `memberId` et le résultat de `resolveMe
 
 ### Modale et menu interactifs
 
-Pour une modale, déclarez `T` en `Map<String, dynamic>`, pour la même raison que dans [Modales](/fr/guides/composants/modals#recevoir-les-réponses) :
+Une modale interactive reçoit les réponses dans une `ModalValues`, comme dans [Modales](/fr/guides/composants/modals#recevoir-les-réponses) :
 
 <Snippet file="lib/docs/mon_bot/lib/suggestions/suggestion_modal.dart" label="lib/suggestions/suggestion_modal.dart" />
 

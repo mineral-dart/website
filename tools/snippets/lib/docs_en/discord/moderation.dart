@@ -114,3 +114,21 @@ Future<void> kick(GuildCommandContext ctx, CommandOptions options) async {
   await target.kick(reason: 'Repeated spam');
 }
 // #endregion
+
+Future<void> createRule(Guild guild, GuildTextChannel alerts) async {
+  // #region create_rule
+  await guild.settings.rulesManager.create(
+    guildId: guild.id,
+    name: 'No spam',
+    eventType: AutoModerationEventType.messageSend,
+    triggerType: TriggerType.spam,
+    actions: [
+      Action(type: ActionType.blockMessage),
+      Action(
+        type: ActionType.sendAlertMessage,
+        metadata: ActionMetadata(channelId: alerts.id),
+      ),
+    ],
+  );
+  // #endregion
+}

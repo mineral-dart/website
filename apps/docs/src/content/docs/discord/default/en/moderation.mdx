@@ -91,9 +91,9 @@ When AutoMod applies a rule, `GuildRuleExecutionEvent` receives the details: mem
 
 Rule execution requires the `Intent.autoModerationExecution` intent. The rule create, update and delete events (`ruleCreate`, `ruleUpdate`, `ruleDelete`) require `Intent.autoModerationConfiguration`.
 
-:::callout{variant="info"}
-`rulesManager.create` takes a `TriggerType`, an `AutoModerationEventType` and a list of `Action`. Both enums are exported by `package:mineral`, but `ActionType`, `ActionMetadata` and `TriggerMetadata` are not (see [#544](https://github.com/mineral-dart/mineral/issues/544)): you cannot write an action. Create rules in the server settings.
-:::
+`rulesManager.create` creates a rule. `ActionMetadata` gives the action what it needs: `channelId` for an alert, `duration` (in seconds) for a timeout, `customMessage` for a block. Before Mineral 6.0.0, an action with a metadata threw an exception.
+
+<Snippet file="lib/docs_en/discord/moderation.dart" region="create_rule" />
 
 ## Full reference
 

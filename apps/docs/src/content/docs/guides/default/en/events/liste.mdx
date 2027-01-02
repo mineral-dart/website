@@ -34,7 +34,7 @@ For details on each type, see the [API documentation](https://pub.dev/documentat
 | `VoiceDisconnectEvent` | `events.voiceDisconnect` | `VoiceState state` |
 | `VoiceJoinEvent` | `events.voiceJoin` | `VoiceState state` |
 | `VoiceLeaveEvent` | `events.voiceLeave` | `VoiceState state` |
-| `VoiceMoveEvent` | `events.voiceMove` | `VoiceState? before, VoiceState after` |
+| `VoiceMoveEvent` | `events.voiceMove` | `VoiceState before, VoiceState after` |
 | `VoiceStateUpdateEvent` | `events.voiceStateUpdate` | `VoiceState state` |
 | `EntitlementCreateEvent` | `events.entitlementCreate` | `Entitlement entitlement` |
 | `EntitlementUpdateEvent` | `events.entitlementUpdate` | `Entitlement entitlement` |
@@ -72,7 +72,7 @@ For details on each type, see the [API documentation](https://pub.dev/documentat
 | `GuildMessageReactionRemoveEvent` | `events.guild.messageReactionRemove` | `MessageReaction reaction` |
 | `GuildMessageReactionRemoveAllEvent` | `events.guild.messageReactionRemoveAll` | `Guild guild, GuildTextChannel channel, Message message` |
 | `GuildMessageReactionRemoveEmojiEvent` | `events.guild.messageReactionRemoveEmoji` | `Guild guild, GuildTextChannel channel, Message message, PartialEmoji emoji` |
-| `GuildModalSubmitEvent` | `events.guild.modalSubmit` (`customId`) | `GuildModalContext ctx, T data` |
+| `GuildModalSubmitEvent` | `events.guild.modalSubmit` (`customId`) | `GuildModalContext ctx, ModalValues data` |
 | `GuildPollVoteAddEvent` | `events.guild.pollVoteAdd` | `PollAnswerVote<Message> answer, User user` |
 | `GuildPollVoteRemoveEvent` | `events.guild.pollVoteRemove` | `PollAnswerVote<Message> answer, User user` |
 | `GuildPresenceUpdateEvent` | `events.guild.presenceUpdate` | `Member member, Presence presence` |
@@ -119,7 +119,7 @@ For details on each type, see the [API documentation](https://pub.dev/documentat
 | `VoiceChannelStartTimeUpdateEvent` | `events.guild.voiceChannelStartTimeUpdate` | `Guild guild, GuildVoiceChannel channel, DateTime? startTime` |
 | `GuildChannelInfoEvent` | `events.guild.channelInfo` | `Guild guild, List<ChannelInfo> channels` |
 
-For `GuildModalSubmitEvent`, `T` is the type of the modal data, which you choose: for example `GuildModalSubmitEvent<Map<String, dynamic>>` (see [Receive the responses](/en/guides/components/modals#receive-the-responses)).
+`ModalValues` gives the responses of the modal with their type (see [Receive the responses](/en/guides/components/modals#receive-the-responses)).
 
 Since Mineral 5.3.0, `memberUpdate` receives `(guild, before, after)`, like the other update events. It used to be `(guild, after, before)`. `before` is `null` when the member was not cached: Discord only sends the new state. A function without parameter types does not make the compiler report the swap: check the order.
 
@@ -157,7 +157,7 @@ To read the current state of this data (status and start time), request it with 
 | `PrivateMessageReactionRemoveEvent` | `events.private.messageReactionRemove` | `MessageReaction reaction` |
 | `PrivateMessageReactionRemoveAllEvent` | `events.private.messageReactionRemoveAll` | `PrivateChannel channel, Message message` |
 | `PrivateMessageReactionRemoveEmojiEvent` | `events.private.messageReactionRemoveEmoji` | `PrivateChannel channel, Message message, PartialEmoji emoji` |
-| `PrivateModalSubmitEvent` | `events.private.modalSubmit` (`customId`) | `PrivateModalContext ctx, T data` |
+| `PrivateModalSubmitEvent` | `events.private.modalSubmit` (`customId`) | `PrivateModalContext ctx, ModalValues data` |
 | `PrivatePollVoteAddEvent` | `events.private.pollVoteAdd` | `PollAnswerVote<Message> answer, User user` |
 | `PrivatePollVoteRemoveEvent` | `events.private.pollVoteRemove` | `PollAnswerVote<Message> answer, User user` |
 | `PrivateMentionableSelectEvent` | — | `PrivateSelectContext ctx, List<dynamic> mentionables` |

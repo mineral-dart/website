@@ -1,14 +1,14 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/events.dart';
 
-final class ReportModal extends GuildModalSubmitEvent<Map<String, dynamic>> {
+final class ReportModal extends GuildModalSubmitEvent {
   @override
   String? get customId => 'submit_report';
 
   @override
-  Future<void> handle(GuildModalContext ctx, Map<String, dynamic> data) async {
-    final subject = data['subject'] as String;
-    final details = data['details'] as String;
+  Future<void> handle(GuildModalContext ctx, ModalValues values) async {
+    final subject = values.require<String>('subject');
+    final details = values.require<String>('details');
 
     await ctx.interaction.reply(
       builder: MessageBuilder.text(

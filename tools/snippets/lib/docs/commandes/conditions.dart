@@ -1,4 +1,5 @@
 import 'package:mineral/api.dart';
+import 'package:mineral/events.dart';
 
 void daily(Client client) {
   // #region cooldown
@@ -57,5 +58,21 @@ final class DailyQuota implements Guard {
     _uses[interaction.userId.value] = uses;
     return null;
   }
+}
+// #endregion
+
+// #region event
+final class CloseTicket extends GuildButtonClickEvent implements Guarded {
+  @override
+  String? get customId => 'ticket:close';
+
+  @override
+  List<Guard> get guards => [
+        RequirePermissions([Permission.manageChannels]),
+      ];
+
+  @override
+  Future<void> handle(GuildButtonContext ctx) =>
+      ctx.interaction.reply(builder: MessageBuilder.text('Ticket fermé.'));
 }
 // #endregion

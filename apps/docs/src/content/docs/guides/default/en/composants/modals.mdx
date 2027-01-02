@@ -58,7 +58,7 @@ The color picker:
 
 ## Receive the responses
 
-With a class, extend `GuildModalSubmitEvent<Map<String, dynamic>>` and override `customId`:
+With a class, extend `GuildModalSubmitEvent` and override `customId`:
 
 <Snippet file="lib/docs_en/mon_bot/lib/reports/report_modal.dart" label="lib/reports/report_modal.dart" />
 
@@ -66,7 +66,7 @@ With a function, use `client.events.guild.modalSubmit`:
 
 <Snippet file="lib/docs_en/composants/modals.dart" region="submit_functional" />
 
-The map associates each field's `customId` with its value:
+The handler receives a `ModalValues`. `require<T>` reads a mandatory field and throws an `ArgumentError` when nothing was chosen, `get<T>` returns `null` in that case, and `list<T>` reads several choices. Each field is read by its `customId`:
 
 - an input field gives a `String`, empty if the field was left blank;
 - a radio group gives the chosen `String`, or `null` if nothing is chosen;
@@ -76,7 +76,7 @@ The map associates each field's `customId` with its value:
 - a file upload gives a `List<Attachment>`, empty if nothing is uploaded;
 - a menu gives a list. Mineral resolves the entities based on the type of the menu: a user, role, channel or mentionable menu gives members (or users in a direct message), roles, channels, or a mix, and a text menu gives the raw values, as `String`s. Before Mineral 5.5.0, Mineral read the `customId`: it had to contain `user_select`, `role_select`, `channel_select` or `mentionable_select`.
 
-A menu submitted without values gives an empty list, never an empty string.
+A menu submitted without values gives an empty list, never an empty string. An entity that Discord does not know is left out of the list.
 
 <Snippet file="lib/docs_en/composants/modals.dart" region="submit_values" />
 
@@ -85,7 +85,7 @@ For a color picker:
 <Snippet file="lib/docs_en/composants/modals.dart" region="color_submit" />
 
 :::callout{variant="info"}
-Declare the map as `Map<String, dynamic>` as soon as the modal holds anything other than input fields. A modal that only holds input fields passes a `Map<String, String>`, which your handler can declare too.
+Before Mineral 6.0.0, the handler received a map, whose type depended on the fields: `GuildModalSubmitEvent<Map<String, String>>` becomes `GuildModalSubmitEvent`, and `data['subject']` becomes `values.require<String>('subject')`. `values.toMap()` gives the map.
 :::
 
 The handler receives a `GuildModalContext`, which gives you the member in `ctx.member`. Respond with `ctx.interaction.reply`.

@@ -44,9 +44,9 @@ final class FeedbackButton extends GuildButtonClickEvent {
   Future<void> handle(GuildButtonContext ctx) async {}
 }
 
-final class FeedbackModal extends GuildModalSubmitEvent<Map<String, String>> {
+final class FeedbackModal extends GuildModalSubmitEvent {
   @override
-  Future<void> handle(GuildModalContext ctx, Map<String, String> data) async {}
+  Future<void> handle(GuildModalContext ctx, ModalValues values) async {}
 }
 
 // #region welcome_provider
